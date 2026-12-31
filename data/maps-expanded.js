@@ -8,7 +8,8 @@ window.STRATBOOK_DATA.mapsExpanded = [
     priority: "Expand Week 3",
     metaNote2026: "Jan 2026 Premier S4 overhaul: old center bridge drop into Canals is BLOCKED. New drop hole sits next to flipped Mid double doors closer to CT side, letting CTs contest Water aggressively. Z-cave nade hole added on A and E-box utility hole added on B. T-sides must smoke Mid/Drop deliberately before taking Water.",
     csnadesUrl: "https://csnades.gg/anubis",
-    cs2appUrl: "https://cs2.app/nades/anubis",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Anubis",
+    instantGuideUrl: "https://csnades.gg/guides/anubis-t-instant-mid-smokes",
     workshopPrefire: "setpos.gg Anubis / Yprac Anubis Prefire",
     positions: {
       ctDefaultName: "1-2-2 Water-Contest Hybrid",
@@ -377,7 +378,8 @@ window.STRATBOOK_DATA.mapsExpanded = [
     priority: "Expand Week 3",
     metaNote2026: "Returned July 2026 (Premier S5) replacing Overpass. Source 2 rebuild with crisp visibility; late 2026 patch removed the outside A-site boost. Mid control (Garage, Z/Connector, Vent, Highway) is the tactical heartbeat of every round.",
     csnadesUrl: "https://csnades.gg/cache",
-    cs2appUrl: "https://cs2.app/nades/cache",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Cache",
+    instantGuideUrl: "https://csnades.gg/guides/cache-ct-instant-garage-smokes",
     workshopPrefire: "setpos.gg Cache / Yprac Cache Prefire",
     positions: {
       ctDefaultName: "2-1-2 Mid-Control Standard",
@@ -746,7 +748,8 @@ window.STRATBOOK_DATA.mapsExpanded = [
     priority: "Permaban Candidate",
     metaNote2026: "Classic vertical control map (Outside/Yard AWP + Garage support, Ramp solo anchor, Heaven/A anchor, Vent/Secret rotator). #1 Permaban candidate for a brand-new ESEA team until core 3-map chemistry is locked.",
     csnadesUrl: "https://csnades.gg/nuke",
-    cs2appUrl: "https://cs2.app/nades/nuke",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Nuke",
+    instantGuideUrl: "https://csnades.gg/nuke?recommended=true",
     workshopPrefire: "setpos.gg Nuke / Yprac Nuke Prefire",
     positions: {
       ctDefaultName: "2 Outside / 1 Ramp / 2 A-Vent",

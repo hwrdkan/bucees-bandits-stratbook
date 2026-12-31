@@ -15,25 +15,32 @@ window.STRATBOOK_DATA.meta = {
   ],
   tools: [
     {
-      name: "stratbook.pro",
-      url: "https://stratbook.pro",
-      cost: "Free tier (paid optional for team cloud)",
-      bestUse: "Shared 2D strat board and roster callout reference",
-      howWeUseIt: "Mirror our 4 core strats per map so subs and starters see identical visual timings."
+      name: "stratbook.pro (Live Room)",
+      url: "https://stratbook.pro/map",
+      cost: "100% Free (Ko-fi supported)",
+      bestUse: "Multiplayer real-time 2D tactics board with Create Room links and all 7 ESEA S60 maps",
+      howWeUseIt: "Open a free room link during team meetings when all 5 players need to draw live together."
     },
     {
-      name: "csnades.gg",
-      url: "https://csnades.gg",
-      cost: "Free",
-      bestUse: "Fast 64-tick subtick CS2 lineup lookup with video clips",
-      howWeUseIt: "Link every mandatory team smoke and flash so any player can verify a lineup in 10 seconds."
+      name: "csnades.gg (Lineups & Instant Guides)",
+      url: "https://csnades.gg/guides",
+      cost: "100% Free",
+      bestUse: "Sub-tick CS2 smokes, molotovs, flashes, solo combos, and Instant Spawn Smoke guides",
+      howWeUseIt: "Every map in our Nade tab links straight to verified csnades.gg filters and instant smoke guides."
     },
     {
-      name: "cs2.app",
-      url: "https://cs2.app",
-      cost: "Free",
-      bestUse: "Interactive map radar, lineup database, and callout trainer",
-      howWeUseIt: "Used during Day 1 prep to standardize callouts and verify CT/T default spacing."
+      name: "cs2.app (Nades, Tactics & POVs)",
+      url: "https://www.cs2.app/nade-directory",
+      cost: "100% Free",
+      bestUse: "985+ lineups, 406+ pro POVs (/pov-directory), Tactic Directory (/tactic-directory), and 899+ Pro Settings",
+      howWeUseIt: "Study 1-2 pro POVs per week matching your exact CT anchor/rotator spot."
+    },
+    {
+      name: "cs2.app (Crosshair, Binds & Sens Tools)",
+      url: "https://www.cs2.app/binds-generator",
+      cost: "100% Free",
+      bestUse: "Crosshair Generator (/crosshair-generator), Binds Generator (/binds-generator), Sens Converter (/sens-converter), Demo Viewer (/demo-viewer)",
+      howWeUseIt: "Standardize team jump-throws, radar zoom, and sens/eDPI across all 5 players."
     }
   ],
   workshopMaps: [

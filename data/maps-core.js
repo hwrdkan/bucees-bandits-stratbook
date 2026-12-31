@@ -11,7 +11,8 @@ window.STRATBOOK_DATA.mapsCore = [
     priority: "Core Week 1",
     metaNote2026: "CS2 volumetric smokes reward fast Mid-Con fights and HE smoke-breaks on Window. Win Mid early to unlock 4-man splits while slyme punishes B-Apts or Palace rotators.",
     csnadesUrl: "https://csnades.gg/mirage",
-    cs2appUrl: "https://cs2.app/maps/mirage",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Mirage",
+    instantGuideUrl: "https://csnades.gg/guides/mirage-instant-window-smokes",
     workshopPrefire: "setpos.gg Mirage Prefire + Yprac Mirage",
     positions: {
       ctDefaultName: "2-1-2 Dynamic Mid (Con + Short Flex)",
@@ -383,7 +384,8 @@ window.STRATBOOK_DATA.mapsCore = [
     priority: "Core Week 1",
     metaNote2026: "Banana control dictates the entire economy of Inferno. Win early Banana util trades with dl337 + slyme on CT and dl337 + tmike on T, then abuse late-round smoke fades.",
     csnadesUrl: "https://csnades.gg/inferno",
-    cs2appUrl: "https://cs2.app/maps/inferno",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Inferno",
+    instantGuideUrl: "https://csnades.gg/guides/inferno-ct-instant-bottom-mid-smokes",
     workshopPrefire: "setpos.gg Inferno Prefire + Yprac Inferno",
     positions: {
       ctDefaultName: "2B - 3A (Arch AWP Flex)",
@@ -756,7 +758,8 @@ window.STRATBOOK_DATA.mapsCore = [
     priority: "Core Week 1",
     metaNote2026: "Ancient is won in Mid and Cave. Master the T-Spawn Insta-Redroom smoke (slyme) and CT early Mid HE/molly denial so your team controls Cave and Donut rotations.",
     csnadesUrl: "https://csnades.gg/ancient",
-    cs2appUrl: "https://cs2.app/maps/ancient",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Ancient",
+    instantGuideUrl: "https://csnades.gg/guides/ancient-instant-t-top-mid-smokes",
     workshopPrefire: "setpos.gg Ancient Prefire + Yprac Ancient",
     positions: {
       ctDefaultName: "1A - 2Mid - 2B (Donut + Cave Rotators)",
@@ -1127,7 +1130,8 @@ window.STRATBOOK_DATA.mapsCore = [
     priority: "Expand Week 3",
     metaNote2026: "Dust II rewards crisp Long Doors utility duels and fast Mid-to-B splits. Use spawn-dependent Long aggression with dl337 + tmike, and let mystic dominate Mid/A AWP lanes.",
     csnadesUrl: "https://csnades.gg/dust2",
-    cs2appUrl: "https://cs2.app/maps/dust2",
+    cs2appUrl: "https://www.cs2.app/nade-directory?map=Dust2",
+    instantGuideUrl: "https://csnades.gg/guides/dust2",
     workshopPrefire: "setpos.gg Dust2 Prefire + Yprac Dust2",
     positions: {
       ctDefaultName: "2 Long - 1 Short - 1 Mid AWP - 1 B",
