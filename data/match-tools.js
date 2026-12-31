@@ -156,50 +156,76 @@ window.STRATBOOK_DATA.matchTools = {
       {
         id: "b1",
         time: "0:00 - 0:15 (15m)",
-        title: "Block 1: Solo Warmup & Role Check (Before Lobby)",
-        steps: [
-          "Open Portal -> pick tonight's map -> tap My Role & Nades -> read your CT spot & T default.",
-          "5 min Aim Botz (100 taps + 100 bursts) + 10 min Free Multi-CFG FFA DM (play.pracc.com or warmupserver.net).",
-          "Check your 2-3 mandatory nades for tonight's map in My Nade Checklist."
-        ],
-        ctaLabel: "Open My Role & Nades",
-        ctaAction: "jump-role-nades"
-      },
-      {
-        id: "b2",
-        time: "0:15 - 0:30 (15m)",
-        title: "Block 2: Utility Lock-In (Practice Competitive -> exec prac)",
+        title: "Block 1: Utility Lock-In (All 5 on T Side -> exec prac)",
         steps: [
           "Host invites all 4 -> Play -> Practice -> Competitive -> load tonight's map -> type exec prac in console.",
-          "Each player throws their 2-3 assigned smokes/mollies 3 times in a row until zero misses.",
-          "If anyone forgets a pixel, click the utility pill in Match Mode -> open csnades.gg clip."
+          "Everyone opens My Role & Nades -> throws their 2-3 assigned smokes/mollies 3 times in a row until zero misses.",
+          "Tap any utility pill in Match Mode to open csnades.gg if anyone forgets a pixel."
         ],
         ctaLabel: "Copy prac.cfg",
         ctaAction: "copy-cfg-prac"
       },
       {
-        id: "b3",
-        time: "0:30 - 0:50 (20m)",
-        title: "Block 3: Timed Dry-Runs (exec dryrun)",
+        id: "b2",
+        time: "0:15 - 0:30 (15m)",
+        title: "Block 2: T-Side Executes vs. 5 Shooting CT Bots (exec bots)",
         steps: [
-          "Host types exec dryrun (real 1:55 timer + real 4-nade limit). Everyone switches Portal to Match Mode.",
-          "Run 3 clean reps each: (1) T Pistol, (2) T Default (mystic7 opener + dl337/tmike Buddy trade), (3) T A-Exec, (4) T B-Exec/Split.",
-          "Final 5 min: Switch to CT side -> stand in your exact CT spots -> walk through A Retake & B Retake sync + Kit call."
+          "Host types exec bots -> flies in noclip (N) and taps P 5 times to place CT bots in site angles -> taps [ to turn live shooting ON.",
+          "Everyone opens Match Mode with their own name selected (3-step YOUR PLAY card).",
+          "Run 3 clean reps of Pistol, Default (mystic7 opener + dl337/tmike Buddy trade), A Exec, and B Split against live shooting bots."
+        ],
+        ctaLabel: "Copy bots.cfg",
+        ctaAction: "copy-cfg-bots"
+      },
+      {
+        id: "b3",
+        time: "0:30 - 0:45 (15m)",
+        title: "Block 3: 3v2 Half-Map CT Holds & Retakes (exec dryrun)",
+        steps: [
+          "Host types exec dryrun (real 1:55 clock + 4-nade limit). Split your 5 humans into 2 CTs vs. 3 Ts on ONE site!",
+          "CT Hold Drill: 2 CTs hold their real locked-in site spots (e.g., dl337 + slyme5 on B) while 3 Ts execute at them with real smokes/flashes, then swap to A.",
+          "Final 5 min: 2 Ts defend post-plant vs. 3 CTs drilling A/B Retakes (Kit call + Molotov -> Flash -> 3-man swing)."
         ],
         ctaLabel: "Open Match Mode",
         ctaAction: "jump-match-mode"
       },
       {
         id: "b4",
-        time: "0:50 - 1:30 (40m)",
-        title: "Block 4: Live Scrim / FACEIT 5-Stack + 5m Debrief",
+        time: "0:45 - 1:30 (45m)",
+        title: "Block 4: Live FACEIT 5-Stack / Free Executes Server + 5m Debrief",
         steps: [
-          "Queue 1-2 matches trying to play tonight's map. Goal is execution, NOT scoreboard!",
-          "Only 2 scrim rules: (1) Plactusss calls 1 of the 4 Portal strats every T gun round; (2) dl337 NEVER dry-peeks without tmike within 1.5s + a flash.",
+          "Queue 1-2 FACEIT matches / Pracc.com scrims on tonight's map, OR join an empty NA Executes/Retakes server on xplay.gg or cybershoke.net.",
+          "Only 2 rules during scrims: (1) Plactusss calls 1 of the 4 Portal strats every T gun round; (2) dl337 NEVER dry-peeks without tmike within 1.5s + flash.",
           "5-min post-game debrief (zero blame): Name 1 thing that worked and 1 leak to fix next session."
         ],
         ctaLabel: "Open Map Veto",
         ctaAction: "jump-veto"
+      }
+    ],
+    hostGuide: [
+      {
+        step: "1. Save the 3 Config Files Once (2 Min)",
+        detail: "Open 'Quick Practice Configs' below, copy prac.cfg, bots.cfg, and dryrun.cfg, and save them as plain text files inside: C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\ (Make sure Windows does NOT add .txt at the end!)."
+      },
+      {
+        step: "2. Launch Built-In Practice Competitive (10 Sec)",
+        detail: "Invite all 4 teammates to your normal CS2 lobby -> Play -> Practice -> Competitive -> pick tonight's map -> GO. No dedicated server, no port forwarding, and 100% VAC-safe."
+      },
+      {
+        step: "3. Run Team Drills With 3 Console Commands",
+        detail: "Open console (~) and type: 'exec prac' for infinite nades/cam | 'exec bots' to spawn 5 CT bots for T-side executes | 'exec dryrun' for timed 1:55 executes and 3v2 Half-Map CT holds."
+      },
+      {
+        step: "4. Host Bot Hotkeys (After Typing exec bots)",
+        detail: "N = Fly (noclip) | P = Drop CT bot right at your crosshair (place 5 bots in 8 seconds) | [ = Toggle bots shooting back ON/OFF | ] = Toggle bot crouch | O = Reset round cleanly."
+      },
+      {
+        step: "5. Why 3v2 Half-Map Beats Bots for CT Defense",
+        detail: "Built-in CS2 bots cannot throw real smokes or flashes when attacking. Putting 2 CTs in their real site spots vs. 3 teammates executing at them gives you real human flashes, trades, and retake timing for $0."
+      },
+      {
+        step: "6. Free Public Executes & Retakes Servers (Zero Setup)",
+        detail: "If nobody wants to host, open xplay.gg or cybershoke.net (free tier), pick a low-pop NA 'Executes' or 'Retakes' server, and have all 5 join together."
       }
     ]
   }

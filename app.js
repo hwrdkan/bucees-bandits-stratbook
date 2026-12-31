@@ -186,6 +186,44 @@ mp_restartgame 1
 say "[BUCEES BANDITS] DRY-RUN loaded! 15s Freeze Time | 1:55 Round Clock | Full Comms"`
     },
     {
+      id: "bots",
+      filename: "bots.cfg",
+      usage: "exec bots",
+      pathNote: "game/csgo/cfg/bots.cfg (5 CT site bots + 1-key placement & shooting toggle)",
+      content: `// ============================================================================
+// Bucees Bandits | 1-Command Site Bot Setup (Built-In Practice Competitive)
+// Path: ...\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\bots.cfg
+// Usage in console: exec bots
+// ============================================================================
+
+sv_cheats 1
+mp_autoteambalance 0
+mp_limitteams 30
+bot_quota_mode normal
+bot_join_team ct
+bot_kick
+
+// Spawn 5 CT bots frozen and passive while you place them
+bot_stop 1
+bot_dont_shoot 1
+bot_crouch 0
+bot_difficulty 3
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+
+// 1-Key Host Controls
+bind "n" "noclip"
+bind "p" "bot_place"
+bind "[" "toggle bot_dont_shoot 0 1"
+bind "]" "toggle bot_crouch 0 1"
+bind "o" "mp_restartgame 1"
+
+say "[BUCEES BANDITS] 5 CT BOTS READY! N=Fly | P=Place Bot | [=Toggle Shooting | ]=Crouch | O=Reset"`
+    },
+    {
       id: "esea_scrim",
       filename: "esea_scrim.cfg",
       usage: "exec esea_scrim",
@@ -1868,6 +1906,31 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
           <details class="card prep-accordion">
             <summary class="prep-accordion-summary">
               <div>
+                <span class="prep-accordion-title">How Any Teammate Hosts Practice (Step-by-Step Guide)</span>
+                <span class="prep-accordion-sub">Zero dedicated server needed: built-in CS2 Practice + exec prac / bots / dryrun + 3v2 drills</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${(regimen.hostGuide || []).length} Steps</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-2">
+                ${(regimen.hostGuide || []).map((g) => `
+                  <article class="resource-card">
+                    <div>
+                      <h4 style="margin-bottom:6px;color:var(--cyan)">${esc(g.step)}</h4>
+                      <p>${esc(g.detail)}</p>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </details>
+
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
                 <span class="prep-accordion-title">4-Week ESEA Season 60 Map Rotation</span>
                 <span class="prep-accordion-sub">Which map to drill each night (Core 3 -> Nuke -> Mirage/Inferno)</span>
               </div>
@@ -1893,7 +1956,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
                 <span class="prep-accordion-sub">${esc(activeCfg.pathNote)} | Console: ${esc(activeCfg.usage)}</span>
               </div>
               <span class="prep-accordion-meta">
-                <span class="count-pill">4 Configs</span>
+                <span class="count-pill">${CONFIG_FILES.length} Configs</span>
                 ${ICONS.chevron}
               </span>
             </summary>
@@ -2133,6 +2196,11 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       }
       case "copy-cfg-prac": {
         const cfg = CONFIG_FILES.find((c) => c.id === "prac");
+        if (cfg) copyToClipboard(cfg.content, cfg.filename);
+        break;
+      }
+      case "copy-cfg-bots": {
+        const cfg = CONFIG_FILES.find((c) => c.id === "bots");
         if (cfg) copyToClipboard(cfg.content, cfg.filename);
         break;
       }
