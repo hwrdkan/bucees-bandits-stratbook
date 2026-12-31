@@ -3,253 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bucees Bandits | ESEA Season 60 Team Portal</title>
+  <title>Bucees Bandits | CS2 ESEA S60 Team Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <!-- Ambient Dynamic Spotlight Layer -->
-  <div class="ambient-glow" aria-hidden="true"></div>
-
-  <!-- Team Passcode Gate Modal -->
-  <div class="passcode-overlay hidden" id="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+  <!-- Passcode Gate -->
+  <div id="passcode-overlay" class="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
     <div class="passcode-card">
-      <div class="passcode-badge-row">
-        <span class="live-status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          ESEA S60
-        </span>
-        <span class="passcode-sub-badge">PRIVATE PORTAL</span>
-      </div>
-      <div class="passcode-icon-wrap" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      <div class="passcode-emblem" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+          <path d="m9 12 2 2 4-4"/>
         </svg>
       </div>
-      <h1 class="passcode-title" id="passcode-title">Bucees Bandits Team Portal</h1>
-      <p class="passcode-desc">ESEA Season 60 playbook, 2D tactics board, personal FACEIT hubs, and practice configs.</p>
+      <div class="passcode-badge">
+        <span class="status-dot"></span>
+        <span>ESEA SEASON 60 TEAM PORTAL</span>
+      </div>
+      <h1 id="passcode-title" class="passcode-title">BUCEES BANDITS</h1>
+      <p class="passcode-sub">Enter the team passcode to unlock match playbooks, role sheets, and utility lineups.</p>
       <form id="passcode-form" class="passcode-form" autocomplete="off">
-        <label for="passcode-input" class="passcode-label">Team Passcode</label>
-        <div class="passcode-input-row">
-          <input
-            type="password"
-            id="passcode-input"
-            class="passcode-input"
-            placeholder="Enter team passcode..."
-            autocomplete="off"
-            spellcheck="false"
-            required
-          >
-          <button type="submit" class="passcode-submit-btn" id="passcode-submit">
-            <span>Unlock</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="m12 5 7 7-7 7"></path>
-            </svg>
-          </button>
-        </div>
-        <div class="passcode-error hidden" id="passcode-error" role="alert">Incorrect passcode. Try again.</div>
+        <label for="passcode-input" class="sr-only">Team Passcode</label>
+        <input
+          id="passcode-input"
+          class="passcode-input"
+          type="password"
+          placeholder="Team passcode"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        >
+        <button type="submit" class="btn btn-primary btn-block">Unlock Portal</button>
       </form>
-      <div class="passcode-hint">Ask team captain (Plactusss) for passcode</div>
+      <p id="passcode-error" class="passcode-error" aria-live="polite"></p>
     </div>
   </div>
 
-  <!-- 2-Column Tactical App Shell -->
-  <div class="app-shell" id="app-shell">
-    <!-- Left Tactical Sidebar Rail -->
-    <aside class="sidebar-rail" id="sidebar-rail" aria-label="Roster and Map Navigation">
-      <div class="sidebar-brand">
-        <div class="brand-lockup">
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell">
+    <header class="top-header">
+      <div class="header-inner">
+        <!-- Brand -->
+        <div class="header-brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="22" y1="12" x2="18" y2="12"></line>
-              <line x1="6" y1="12" x2="2" y2="12"></line>
-              <line x1="12" y1="6" x2="12" y2="2"></line>
-              <line x1="12" y1="22" x2="12" y2="18"></line>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="22" y1="12" x2="17" y2="12"/>
+              <line x1="7" y1="12" x2="2" y2="12"/>
+              <line x1="12" y1="7" x2="12" y2="2"/>
+              <line x1="12" y1="22" x2="12" y2="17"/>
             </svg>
           </div>
           <div class="brand-text">
             <span class="brand-name">BUCEES BANDITS</span>
-            <span class="brand-sub">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span id="league-meta">ESEA S60</span>
+            <span class="season-pill">
+              <span class="status-dot"></span>
+              <span>ESEA S60</span>
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          id="lock-portal-btn"
-          class="icon-btn lock-btn"
-          title="Lock Team Portal"
-          aria-label="Lock Team Portal"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </button>
-      </div>
 
-      <div class="sidebar-scroll">
-        <!-- Perspective Switcher -->
-        <section class="rail-section" aria-label="Perspective Switcher">
-          <div class="rail-section-head">
-            <span class="rail-label">WHO ARE YOU?</span>
-            <span class="rail-hint"><kbd>0</kbd> All</span>
-          </div>
-          <div class="perspective-list" id="player-pills" role="group" aria-label="Select Player or IGL View"></div>
-        </section>
+        <!-- 3 Clean Workspace Pills -->
+        <nav class="workspace-nav" aria-label="Primary Workspaces">
+          <button type="button" class="ws-pill is-active" data-workspace="match">Match Mode</button>
+          <button type="button" class="ws-pill" data-workspace="role">My Role &amp; Nades</button>
+          <button type="button" class="ws-pill" data-workspace="prep">Team Prep</button>
+        </nav>
 
-        <!-- Season 60 Map Rail -->
-        <section class="rail-section" aria-label="ESEA Season 60 Maps">
-          <div class="rail-section-head">
-            <span class="rail-label">ESEA S60 MAPS</span>
-            <span class="rail-hint"><kbd>1-7</kbd></span>
-          </div>
-          <nav class="map-rail-list" id="map-pills" aria-label="Map Selector"></nav>
-        </section>
-      </div>
-    </aside>
-
-    <!-- Main Content Column -->
-    <div class="main-column" id="main-column">
-      <!-- Ultra-Slim Frosted Top Bar -->
-      <header class="topbar" id="topbar">
-        <div class="topbar-left">
-          <button
-            type="button"
-            id="mobile-rail-toggle"
-            class="mobile-rail-btn"
-            aria-expanded="false"
-            aria-controls="sidebar-rail"
-            title="Toggle Maps & Players"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
+        <!-- Right Controls -->
+        <div class="header-actions">
+          <div class="player-select-wrap">
+            <span id="player-select-dot" class="player-dot" aria-hidden="true"></span>
+            <label for="player-select" class="sr-only">Who are you?</label>
+            <select id="player-select" class="player-select" aria-label="Select your player view">
+              <option value="all">IGL View (All 5)</option>
+              <option value="plactus">Plactusss (IGL)</option>
+              <option value="tmike">txm1ke (Rifler)</option>
+              <option value="mystic">mystic7 (AWP)</option>
+              <option value="dl337">dL337 (Entry)</option>
+              <option value="slyme">slyme5 (Util / Lurk)</option>
+            </select>
+            <svg class="select-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
             </svg>
-            <span class="mobile-rail-current" id="mobile-rail-current">Menu</span>
-          </button>
-
-          <nav class="nav-segmented" id="view-tabs" aria-label="Primary Navigation">
-            <button type="button" class="nav-tab" data-tab="playbook">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-              </svg>
-              <span>Playbook</span>
-              <span class="nav-keys"><kbd>T</kbd><kbd>C</kbd></span>
-            </button>
-            <button type="button" class="nav-tab" data-tab="board">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                <path d="M8 16 16 8"></path>
-                <path d="M11 8h5v5"></path>
-              </svg>
-              <span>Tactics Board</span>
-              <span class="nav-keys"><kbd>B</kbd></span>
-            </button>
-            <button type="button" class="nav-tab" data-tab="myhub">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              <span>My Hub</span>
-              <span class="nav-keys"><kbd>P</kbd></span>
-            </button>
-            <button type="button" class="nav-tab" data-tab="nades">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="8"></circle>
-                <circle cx="12" cy="12" r="3"></circle>
-                <line x1="12" y1="2" x2="12" y2="4"></line>
-              </svg>
-              <span>Nades</span>
-              <span class="nav-keys"><kbd>N</kbd></span>
-            </button>
-            <button type="button" class="nav-tab" data-tab="hq">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
-              </svg>
-              <span>Team HQ</span>
-              <span class="nav-keys"><kbd>H</kbd></span>
-            </button>
-          </nav>
-        </div>
-
-        <div class="topbar-right">
-          <div class="search-wrap">
-            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input
-              type="search"
-              id="quick-search"
-              class="search-input"
-              placeholder="Search strats, nades..."
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Quick search strats and nades"
-            >
-            <kbd class="search-key" aria-hidden="true">/</kbd>
-            <button type="button" id="search-clear" class="search-clear hidden" title="Clear search (Esc)" aria-label="Clear search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18"></path>
-                <path d="m6 6 12 12"></path>
-              </svg>
-            </button>
           </div>
 
-          <button
-            type="button"
-            id="freeze-toggle"
-            class="freeze-pill"
-            aria-pressed="false"
-            title="Toggle Freeze-Time Focus Mode (M)"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          <div class="popover-anchor">
+            <button type="button" id="shortcuts-btn" class="icon-btn" title="Keyboard shortcuts" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="shortcuts-popover">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </button>
+            <div id="shortcuts-popover" class="shortcuts-popover" role="dialog" aria-label="Keyboard shortcuts" hidden>
+              <div class="popover-head">
+                <span class="popover-title">Freeze-Time Shortcuts</span>
+                <button type="button" id="shortcuts-close" class="icon-btn-sm" aria-label="Close shortcuts">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <div class="shortcut-list">
+                <div class="shortcut-row"><span>Switch Map (Priority Order)</span><kbd>1 - 7</kbd></div>
+                <div class="shortcut-row"><span>T-Side / CT-Side</span><span><kbd>T</kbd> <kbd>C</kbd></span></div>
+                <div class="shortcut-row"><span>Select Strat 1 to 4</span><span><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></span></div>
+                <div class="shortcut-row"><span>Toggle Focus Mode</span><kbd>M</kbd></div>
+                <div class="shortcut-row"><span>Close Drawer / Popover</span><kbd>Esc</kbd></div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="lock-portal-btn" class="icon-btn" title="Lock portal" aria-label="Lock portal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <span class="freeze-label">Freeze</span>
-            <kbd>M</kbd>
           </button>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <!-- Main Workspace -->
-      <main class="workspace" id="workspace">
-        <section class="view-root" id="view-root" aria-live="polite"></section>
-      </main>
-
-      <!-- Slim Shortcut Footer -->
-      <footer class="footer-bar" id="footer-bar">
-        <div class="shortcut-legend">
-          <span class="legend-item"><kbd>1-7</kbd> Maps</span>
-          <span class="legend-item"><kbd>T</kbd>/<kbd>C</kbd> Side</span>
-          <span class="legend-item"><kbd>B</kbd> Board</span>
-          <span class="legend-item"><kbd>P</kbd> Hub</span>
-          <span class="legend-item"><kbd>N</kbd> Nades</span>
-          <span class="legend-item"><kbd>H</kbd>/<kbd>V</kbd> HQ</span>
-          <span class="legend-item"><kbd>M</kbd> Freeze</span>
-          <span class="legend-item"><kbd>/</kbd> Search</span>
-          <span class="legend-item"><kbd>0</kbd> All 5</span>
-        </div>
-        <div class="status-meta" id="data-status">Loading stratbook data...</div>
-      </footer>
-    </div>
+    <!-- Main Centered Workspace Container -->
+    <main id="workspace-root" class="workspace-main" tabindex="-1"></main>
   </div>
 
-  <!-- Mobile Sidebar Backdrop -->
-  <div class="mobile-backdrop hidden" id="mobile-backdrop" aria-hidden="true"></div>
+  <!-- Slide-Over Nade Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="nade-drawer" class="nade-drawer" role="dialog" aria-modal="true" aria-labelledby="nade-drawer-title" hidden>
+    <div class="drawer-header">
+      <div>
+        <span id="nade-drawer-eyebrow" class="drawer-eyebrow">UTILITY LINEUPS</span>
+        <h2 id="nade-drawer-title" class="drawer-title">Key Nades</h2>
+      </div>
+      <button type="button" id="drawer-close-btn" class="icon-btn" aria-label="Close utility drawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="nade-drawer-body" class="drawer-body"></div>
+    <div id="nade-drawer-footer" class="drawer-footer"></div>
+  </aside>
 
-  <script src="data/roster.js?v=2"></script>
-  <script src="data/maps-core.js?v=2"></script>
-  <script src="data/maps-expanded.js?v=2"></script>
-  <script src="data/faceit-stats.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Data Scripts (Offline file:// compatible, zero fetch) -->
+  <script src="data/roster.js?v=3"></script>
+  <script src="data/maps-core.js?v=3"></script>
+  <script src="data/maps-expanded.js?v=3"></script>
+  <script src="data/faceit-stats.js?v=3"></script>
+  <script src="data/match-tools.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

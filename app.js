@@ -5,67 +5,80 @@
   const META = RAW_DATA.meta || {};
   const PLAYERS = Array.isArray(RAW_DATA.players) ? RAW_DATA.players : [];
   const FACEIT_AUDIT = RAW_DATA.faceitAudit || {};
-  const ALL_MAPS = [
-    ...(window.STRATBOOK_DATA?.mapsCore || []),
-    ...(window.STRATBOOK_DATA?.mapsExpanded || [])
+  const MATCH_TOOLS = RAW_DATA.matchTools || {};
+  const RAW_MAPS = [
+    ...(RAW_DATA.mapsCore || []),
+    ...(RAW_DATA.mapsExpanded || [])
   ];
+
+  // Priority order matching Bucees Bandits ESEA S60 veto plan
+  const MAP_PRIORITY_ORDER = [
+    "cache",
+    "ancient",
+    "dust2",
+    "nuke",
+    "mirage",
+    "inferno",
+    "anubis"
+  ];
+
+  const ALL_MAPS = MAP_PRIORITY_ORDER
+    .map((id) => RAW_MAPS.find((m) => m && m.id === id))
+    .filter(Boolean)
+    .concat(RAW_MAPS.filter((m) => m && !MAP_PRIORITY_ORDER.includes(m.id)));
+
+  const MAP_TIERS = {
+    cache: { short: "CORE", badge: "CORE 3", color: "#22c55e" },
+    ancient: { short: "CORE", badge: "CORE 3", color: "#22c55e" },
+    dust2: { short: "CORE", badge: "CORE 3", color: "#22c55e" },
+    nuke: { short: "SLEEPER", badge: "SLEEPER", color: "#38bdf8" },
+    mirage: { short: "REBUILD", badge: "REBUILD", color: "#f59e0b" },
+    inferno: { short: "REBUILD", badge: "REBUILD", color: "#f59e0b" },
+    anubis: { short: "BAN", badge: "PERMABAN", color: "#ef4444" }
+  };
 
   const STORAGE_KEYS = {
     unlocked: "bb_portal_unlocked",
+    workspace: "bb_v3_workspace",
     mapId: "cs2_esea_sb_map_v1",
-    tab: "cs2_esea_sb_tab_v1",
     side: "cs2_esea_sb_side_v1",
     player: "cs2_esea_sb_player_v1",
-    freeze: "cs2_esea_sb_freeze_v1",
-    radarSide: "cs2_esea_sb_radar_side_v1",
-    mastered: "cs2_esea_sb_mastered_v1"
+    focus: "cs2_esea_sb_freeze_v1",
+    mastered: "cs2_esea_sb_mastered_v1",
+    prepTab: "bb_v3_prep_tab"
   };
 
   const PORTAL_PASSCODE = "bucees";
-  const VALID_TABS = new Set(["playbook", "board", "myhub", "nades", "hq"]);
+  const VALID_WORKSPACES = new Set(["match", "role", "prep"]);
+  const VALID_PREP_TABS = new Set(["veto", "economy", "audit", "configs"]);
 
-  // Season 60 Veto Tier Metadata
-  const MAP_TIERS = {
-    cache: { label: "CORE", color: "#22c55e" },
-    ancient: { label: "CORE", color: "#22c55e" },
-    dust2: { label: "CORE", color: "#22c55e" },
-    nuke: { label: "SLEEPER", color: "#38bdf8" },
-    mirage: { label: "REBUILD", color: "#f59e0b" },
-    inferno: { label: "REBUILD", color: "#f59e0b" },
-    anubis: { label: "BAN", color: "#ef4444" }
+  const VETO_SEQUENCES = {
+    bo1: [
+      { actor: "Bucees Bandits", action: "BAN" },
+      { actor: "Opponent", action: "BAN" },
+      { actor: "Bucees Bandits", action: "BAN" },
+      { actor: "Opponent", action: "BAN" },
+      { actor: "Bucees Bandits", action: "BAN" },
+      { actor: "Opponent", action: "BAN" }
+    ],
+    bo3: [
+      { actor: "Bucees Bandits", action: "BAN" },
+      { actor: "Opponent", action: "BAN" },
+      { actor: "Bucees Bandits", action: "PICK" },
+      { actor: "Opponent", action: "PICK" },
+      { actor: "Bucees Bandits", action: "BAN" },
+      { actor: "Opponent", action: "BAN" }
+    ]
   };
 
-  const ROLE_SHORT = {
-    plactus: "IGL",
-    tmike: "Rifler",
-    mystic: "AWP",
-    dl337: "Entry",
-    slyme: "Util/Lurk"
-  };
-
-  // Crisp inline Lucide-style SVG Icons (zero raw emojis)
   const ICONS = {
-    users: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-    crosshair: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>`,
-    shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>`,
-    flame: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-    grid: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
     external: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
-    move: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>`,
-    arrow: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`,
-    cloud: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
-    zap: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-    bomb: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95"/></svg>`,
-    undo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`,
-    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
-    download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-    copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-    alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     chevron: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
-    clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-    terminal: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
-    server: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`,
-    calendar: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+    copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+    flame: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+    maximize: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
+    refresh: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
   };
 
   const CONFIG_FILES = [
@@ -259,7 +272,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     }
   ];
 
-  // Safe localStorage wrappers for file:// compatibility
+  // Safe localStorage helpers (file:// safe)
   function readStore(key, fallback) {
     try {
       const val = window.localStorage.getItem(key);
@@ -273,7 +286,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     try {
       window.localStorage.setItem(key, value);
     } catch (_err) {
-      // Ignore storage quota or restricted file:// environments
+      // Ignore storage errors
     }
   }
 
@@ -285,7 +298,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     }
   }
 
-  function loadMasteredMap() {
+  function loadMastered() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEYS.mastered);
       if (!raw) return {};
@@ -296,74 +309,48 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     }
   }
 
-  function saveMasteredMap(mapObj) {
+  function saveMastered(obj) {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.mastered, JSON.stringify(mapObj));
+      window.localStorage.setItem(STORAGE_KEYS.mastered, JSON.stringify(obj));
     } catch (_err) {
       // Ignore storage errors
     }
   }
 
-  // Normalize legacy stored tab names gracefully
-  function resolveInitialTab(savedTab) {
-    if (VALID_TABS.has(savedTab)) return savedTab;
-    if (savedTab === "t" || savedTab === "ct") return "playbook";
-    if (savedTab === "pos") return "myhub";
-    if (savedTab === "hub") return "hq";
-    return "playbook";
-  }
-
-  const savedTabRaw = readStore(STORAGE_KEYS.tab, "playbook");
-  const savedSideRaw = readStore(STORAGE_KEYS.side, savedTabRaw === "ct" ? "ct" : "t");
-  const initialMapId = readStore(STORAGE_KEYS.mapId, "");
-  const hasSavedMap = ALL_MAPS.some((m) => m && m.id === initialMapId);
-  const initialPlayer = readStore(STORAGE_KEYS.player, "all");
-  const initialRadarSide = readStore(STORAGE_KEYS.radarSide, "ct");
-  const initialUnlocked = readStore(STORAGE_KEYS.unlocked, "0") === "1";
+  // Initial State
+  const savedWorkspace = readStore(STORAGE_KEYS.workspace, "match");
+  const savedMapId = readStore(STORAGE_KEYS.mapId, "");
+  const savedSide = readStore(STORAGE_KEYS.side, "t");
+  const savedPlayer = readStore(STORAGE_KEYS.player, "all");
+  const savedPrepTab = readStore(STORAGE_KEYS.prepTab, "veto");
 
   const state = {
-    isUnlocked: initialUnlocked,
-    selectedMapId: hasSavedMap ? initialMapId : (ALL_MAPS[0]?.id || ""),
-    activeTab: resolveInitialTab(savedTabRaw),
-    playbookSide: savedSideRaw === "ct" ? "ct" : "t",
-    selectedStratIdx: 0, // 0..3 or "all"
-    focusPlayer: initialPlayer === "all" || PLAYERS.some((p) => p.id === initialPlayer)
-      ? initialPlayer
-      : "all",
-    freezeMode: readStore(STORAGE_KEYS.freeze, "0") === "1",
-    searchQuery: "",
-    radarSide: ["ct", "t", "both"].includes(initialRadarSide) ? initialRadarSide : "ct",
+    isUnlocked: readStore(STORAGE_KEYS.unlocked, "0") === "1",
+    workspace: VALID_WORKSPACES.has(savedWorkspace) ? savedWorkspace : "match",
+    mapId: ALL_MAPS.some((m) => m.id === savedMapId) ? savedMapId : (ALL_MAPS[0]?.id || "cache"),
+    side: savedSide === "ct" ? "ct" : "t",
+    stratIdx: 0,
+    playerId: savedPlayer === "all" || PLAYERS.some((p) => p.id === savedPlayer) ? savedPlayer : "all",
+    rolePreviewPlayerId: PLAYERS.some((p) => p.id === savedPlayer) ? savedPlayer : "dl337",
+    focusMode: readStore(STORAGE_KEYS.focus, "0") === "1",
+    showAllTeammates: false,
+    showTimeline: false,
+    masteredNades: loadMastered(),
     nadeSideFilter: "ALL",
     nadeTypeFilter: "ALL",
-    nadePlayerFilter: "ALL",
     nadeMasteryFilter: "ALL",
-    masteredNades: loadMasteredMap(),
-    hoveredPinPlayer: null,
-    selectedCfgId: "prac",
-    hqSection: "audit", // "audit" | "configs" | "servers" | "schedule"
-    boardTool: "move",
-    boardsByMap: {},
-    mobileRailOpen: false
+    nadeOnlyMine: false,
+    prepTab: VALID_PREP_TABS.has(savedPrepTab) ? savedPrepTab : "veto",
+    cfgId: "prac",
+    vetoFormat: "bo1",
+    vetoActions: [], // [{ mapId, actor, action }]
+    drawer: {
+      open: false,
+      playerId: null,
+      utilText: ""
+    },
+    shortcutsOpen: false
   };
-
-  // Board interactive drag state
-  const boardDrag = {
-    active: false,
-    mode: null,
-    tokenIndex: -1,
-    offsetX: 0,
-    offsetY: 0,
-    startX: 0,
-    startY: 0,
-    currX: 0,
-    currY: 0,
-    snapshotBeforeDrag: null
-  };
-
-  const BOARD_W = 860;
-  const BOARD_H = 540;
-  const BOARD_PAD_X = 48;
-  const BOARD_PAD_Y = 38;
 
   // DOM References
   const els = {
@@ -371,24 +358,29 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     passcodeForm: document.getElementById("passcode-form"),
     passcodeInput: document.getElementById("passcode-input"),
     passcodeError: document.getElementById("passcode-error"),
+    workspaceNavBtns: Array.from(document.querySelectorAll(".ws-pill")),
+    playerSelect: document.getElementById("player-select"),
+    playerSelectDot: document.getElementById("player-select-dot"),
+    shortcutsBtn: document.getElementById("shortcuts-btn"),
+    shortcutsPopover: document.getElementById("shortcuts-popover"),
+    shortcutsClose: document.getElementById("shortcuts-close"),
     lockPortalBtn: document.getElementById("lock-portal-btn"),
-    leagueMeta: document.getElementById("league-meta"),
-    mapPills: document.getElementById("map-pills"),
-    playerPills: document.getElementById("player-pills"),
-    viewTabs: document.getElementById("view-tabs"),
-    quickSearch: document.getElementById("quick-search"),
-    searchClear: document.getElementById("search-clear"),
-    freezeToggle: document.getElementById("freeze-toggle"),
-    viewRoot: document.getElementById("view-root"),
-    dataStatus: document.getElementById("data-status"),
-    mobileRailToggle: document.getElementById("mobile-rail-toggle"),
-    mobileRailCurrent: document.getElementById("mobile-rail-current"),
-    mobileBackdrop: document.getElementById("mobile-backdrop")
+    workspaceRoot: document.getElementById("workspace-root"),
+    drawerBackdrop: document.getElementById("drawer-backdrop"),
+    nadeDrawer: document.getElementById("nade-drawer"),
+    drawerEyebrow: document.getElementById("nade-drawer-eyebrow"),
+    drawerTitle: document.getElementById("nade-drawer-title"),
+    drawerBody: document.getElementById("nade-drawer-body"),
+    drawerFooter: document.getElementById("nade-drawer-footer"),
+    drawerCloseBtn: document.getElementById("drawer-close-btn"),
+    toast: document.getElementById("toast")
   };
 
-  // Utilities
-  function esc(val) {
-    return String(val ?? "")
+  let toastTimer = null;
+
+  // Helpers
+  function esc(value) {
+    return String(value ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -396,2750 +388,1524 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       .replace(/'/g, "&#39;");
   }
 
-  function hexToRgba(hex, alpha) {
-    const clean = String(hex || "").replace("#", "");
-    if (clean.length !== 6) return `rgba(56, 189, 248, ${alpha})`;
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  function showToast(message) {
+    if (!els.toast) return;
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      els.toast.hidden = true;
+    }, 2200);
   }
 
-  function getSelectedMap() {
-    return ALL_MAPS.find((m) => m && m.id === state.selectedMapId) || ALL_MAPS[0] || null;
+  function getActiveMap() {
+    return ALL_MAPS.find((m) => m.id === state.mapId) || ALL_MAPS[0];
   }
 
-  function getMapTier(map) {
-    const id = String(map?.id || "").toLowerCase();
-    if (MAP_TIERS[id]) return MAP_TIERS[id];
-    const p = String(map?.priority || "").toLowerCase();
-    if (p.includes("ban")) return { label: "BAN", color: "#ef4444" };
-    if (p.includes("core")) return { label: "CORE", color: "#22c55e" };
-    return { label: "POOL", color: "#38bdf8" };
+  function getPlayerById(id) {
+    return PLAYERS.find((p) => p.id === id) || null;
   }
 
-  function getPlayer(playerId) {
-    const key = String(playerId || "").trim().toLowerCase();
-    const found = PLAYERS.find(
-      (p) => String(p.id).toLowerCase() === key || String(p.name).toLowerCase() === key
-    );
-    const auditEntry = found && FACEIT_AUDIT.players ? FACEIT_AUDIT.players[found.id] : null;
-    if (found) {
-      return {
-        ...found,
-        displayName: auditEntry?.handle || found.name,
-        shortRole: ROLE_SHORT[found.id] || found.shortTag || found.role || ""
-      };
-    }
-    return {
-      id: playerId || "unknown",
-      name: playerId || "Player",
-      displayName: playerId || "Player",
-      role: "",
-      shortRole: "",
-      color: "#94a3b8",
-      shortTag: String(playerId || "PLY").slice(0, 3).toUpperCase(),
-      ctArchetype: "",
-      tArchetype: "",
-      coreDuties: [],
-      proStudyRefs: []
-    };
+  function getHandle(playerId) {
+    const audit = FACEIT_AUDIT.players?.[playerId];
+    if (audit && audit.handle) return audit.handle;
+    const p = getPlayerById(playerId);
+    return p ? p.name : playerId;
   }
 
-  function getOrderedPlayerIds(assignmentObj) {
-    const seen = new Set();
-    const ordered = [];
-    for (const p of PLAYERS) {
-      if (p && p.id && !seen.has(p.id)) {
-        seen.add(p.id);
-        ordered.push(p.id);
-      }
-    }
-    if (assignmentObj && typeof assignmentObj === "object") {
-      for (const key of Object.keys(assignmentObj)) {
-        if (!seen.has(key)) {
-          seen.add(key);
-          ordered.push(key);
-        }
-      }
-    }
-    return ordered;
-  }
-
-  function getFocusClass(playerId) {
-    if (state.focusPlayer === "all") return "";
-    return String(playerId).toLowerCase() === String(state.focusPlayer).toLowerCase()
-      ? "is-focused"
-      : "is-dimmed";
-  }
-
-  function toArray(val) {
-    if (Array.isArray(val)) return val;
-    if (val === undefined || val === null || val === "") return [];
-    return [val];
-  }
-
-  function matchesSearch(haystackParts) {
-    const q = state.searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    const joined = haystackParts
-      .flat(3)
-      .filter((x) => x !== undefined && x !== null)
-      .map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x)))
-      .join(" ")
-      .toLowerCase();
-    return joined.includes(q);
+  function normalizeNadeType(rawType) {
+    const clean = String(rawType || "").trim().toLowerCase();
+    if (clean === "molotov" || clean === "molly" || clean === "incendiary") return "Molly";
+    if (clean === "smoke") return "Smoke";
+    if (clean === "flash" || clean === "flashbang") return "Flash";
+    if (clean === "he" || clean === "he grenade") return "HE";
+    return rawType || "Utility";
   }
 
   function getNadeKey(mapId, nade) {
-    return `${mapId}::${nade?.side || ""}::${nade?.type || ""}::${nade?.name || ""}`;
+    return `${mapId}::${nade.side}::${nade.name}`;
   }
 
-  function copyText(text, btnEl) {
-    const markCopied = () => {
-      if (!btnEl) return;
-      const orig = btnEl.dataset.origHtml || btnEl.innerHTML;
-      btnEl.dataset.origHtml = orig;
-      btnEl.textContent = "Copied!";
-      btnEl.classList.add("is-copied");
-      window.setTimeout(() => {
-        btnEl.innerHTML = orig;
-        btnEl.classList.remove("is-copied");
-      }, 1400);
-    };
+  function isNadeMastered(mapId, nade) {
+    return Boolean(state.masteredNades[getNadeKey(mapId, nade)]);
+  }
 
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
-        fallbackCopy(text, markCopied);
-      });
+  function toggleNadeMastered(mapId, nade) {
+    const key = getNadeKey(mapId, nade);
+    if (state.masteredNades[key]) {
+      delete state.masteredNades[key];
     } else {
-      fallbackCopy(text, markCopied);
+      state.masteredNades[key] = true;
+    }
+    saveMastered(state.masteredNades);
+  }
+
+  function getPlayerNadeStats(playerId) {
+    let total = 0;
+    let mastered = 0;
+    ALL_MAPS.forEach((map) => {
+      (map.keyNades || []).forEach((nade) => {
+        if (nade.player === playerId) {
+          total += 1;
+          if (isNadeMastered(map.id, nade)) mastered += 1;
+        }
+      });
+    });
+    return { total, mastered, pct: total ? Math.round((mastered / total) * 100) : 0 };
+  }
+
+  function copyToClipboard(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(`Copied ${label}`),
+        () => fallbackCopy(text, label)
+      );
+    } else {
+      fallbackCopy(text, label);
     }
   }
 
-  function fallbackCopy(text, onSuccess) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
-    ta.style.left = "-9999px";
-    ta.style.top = "0";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
-    ta.focus();
     ta.select();
     try {
       document.execCommand("copy");
-      if (onSuccess) onSuccess();
+      showToast(`Copied ${label}`);
     } catch (_err) {
-      // Ignore if copy blocked
+      showToast("Copy blocked by browser");
     }
     document.body.removeChild(ta);
   }
 
-  // Dynamic Ambient Spotlight Tint
-  function updateAmbientTint() {
-    let hex = state.playbookSide === "ct" ? "#38bdf8" : "#f59e0b";
-    if (state.focusPlayer !== "all") {
-      const p = getPlayer(state.focusPlayer);
-      if (p && p.color) hex = p.color;
-    } else if (state.activeTab === "hq" || state.activeTab === "board") {
-      hex = "#38bdf8";
-    }
-    document.documentElement.style.setProperty("--ambient-tint", hexToRgba(hex, 0.14));
-  }
-
-  // Passcode Gate Controls
-  function applyLockState() {
-    const locked = !state.isUnlocked;
-    document.body.classList.toggle("is-locked", locked);
-    if (els.passcodeOverlay) {
-      els.passcodeOverlay.classList.toggle("hidden", !locked);
-    }
-    if (locked && els.passcodeInput) {
-      els.passcodeInput.value = "";
-      if (els.passcodeError) els.passcodeError.classList.add("hidden");
+  // Passcode Gate
+  function syncGate() {
+    if (state.isUnlocked) {
+      els.passcodeOverlay.hidden = true;
+      document.body.classList.remove("is-locked");
+    } else {
+      els.passcodeOverlay.hidden = false;
+      document.body.classList.add("is-locked");
+      closeNadeDrawer();
+      setShortcutsOpen(false);
       window.setTimeout(() => {
-        els.passcodeInput.focus();
+        els.passcodeInput && els.passcodeInput.focus();
       }, 30);
     }
   }
 
-  function unlockPortal() {
-    state.isUnlocked = true;
-    writeStore(STORAGE_KEYS.unlocked, "1");
-    applyLockState();
+  function handleUnlockSubmit(evt) {
+    evt.preventDefault();
+    const entered = String(els.passcodeInput.value || "").trim().toLowerCase();
+    if (entered === PORTAL_PASSCODE) {
+      state.isUnlocked = true;
+      writeStore(STORAGE_KEYS.unlocked, "1");
+      els.passcodeInput.value = "";
+      els.passcodeError.textContent = "";
+      syncGate();
+      renderAll();
+    } else {
+      els.passcodeError.textContent = "Incorrect team passcode. Try again.";
+      els.passcodeInput.select();
+    }
   }
 
   function lockPortal() {
     state.isUnlocked = false;
     removeStore(STORAGE_KEYS.unlocked);
-    setMobileRail(false);
-    applyLockState();
+    syncGate();
   }
 
-  function setMobileRail(open) {
-    state.mobileRailOpen = !!open;
-    document.body.classList.toggle("mobile-rail-open", state.mobileRailOpen);
-    if (els.mobileBackdrop) {
-      els.mobileBackdrop.classList.toggle("hidden", !state.mobileRailOpen);
+  // Header & Chrome Sync
+  function syncHeader() {
+    els.workspaceNavBtns.forEach((btn) => {
+      const active = btn.dataset.workspace === state.workspace;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-current", active ? "page" : "false");
+    });
+
+    if (els.playerSelect) {
+      els.playerSelect.value = state.playerId;
     }
-    if (els.mobileRailToggle) {
-      els.mobileRailToggle.setAttribute("aria-expanded", state.mobileRailOpen ? "true" : "false");
+
+    if (els.playerSelectDot) {
+      const player = getPlayerById(state.playerId);
+      els.playerSelectDot.style.background = player ? player.color : "#38bdf8";
     }
+
+    document.body.classList.toggle("is-focus-mode", state.focusMode && state.workspace === "match");
   }
 
-  // State Setters
+  function setShortcutsOpen(open) {
+    state.shortcutsOpen = Boolean(open);
+    if (els.shortcutsPopover) els.shortcutsPopover.hidden = !state.shortcutsOpen;
+    if (els.shortcutsBtn) els.shortcutsBtn.setAttribute("aria-expanded", String(state.shortcutsOpen));
+  }
+
+  // State Mutators
+  function setWorkspace(ws) {
+    if (!VALID_WORKSPACES.has(ws)) return;
+    state.workspace = ws;
+    if (ws !== "match" && state.focusMode) {
+      state.focusMode = false;
+      writeStore(STORAGE_KEYS.focus, "0");
+    }
+    writeStore(STORAGE_KEYS.workspace, ws);
+    renderAll();
+  }
+
   function setMap(mapId) {
-    if (!ALL_MAPS.some((m) => m && m.id === mapId)) return;
-    state.selectedMapId = mapId;
-    if (state.selectedStratIdx !== "all") state.selectedStratIdx = 0;
+    if (!ALL_MAPS.some((m) => m.id === mapId)) return;
+    state.mapId = mapId;
+    state.stratIdx = 0;
+    state.showAllTeammates = false;
+    state.showTimeline = false;
     writeStore(STORAGE_KEYS.mapId, mapId);
-    setMobileRail(false);
     renderAll();
   }
 
-  function setTab(tabId) {
-    if (!VALID_TABS.has(tabId)) return;
-    state.activeTab = tabId;
-    writeStore(STORAGE_KEYS.tab, tabId);
+  function setSide(side) {
+    state.side = side === "ct" ? "ct" : "t";
+    state.stratIdx = 0;
+    state.showAllTeammates = false;
+    state.showTimeline = false;
+    writeStore(STORAGE_KEYS.side, state.side);
     renderAll();
   }
 
-  function setPlaybookSide(side) {
-    state.playbookSide = side === "ct" ? "ct" : "t";
-    if (state.selectedStratIdx !== "all") state.selectedStratIdx = 0;
-    writeStore(STORAGE_KEYS.side, state.playbookSide);
-    state.activeTab = "playbook";
-    writeStore(STORAGE_KEYS.tab, "playbook");
-    renderAll();
+  function setStratIndex(idx) {
+    const map = getActiveMap();
+    const list = state.side === "ct" ? (map.ctSetups || []) : (map.tStrats || []);
+    if (idx >= 0 && idx < list.length) {
+      state.stratIdx = idx;
+      state.showAllTeammates = false;
+      state.showTimeline = false;
+      renderAll();
+    }
   }
 
-  function setFocusPlayer(playerId) {
-    state.focusPlayer = playerId;
+  function setPlayer(playerId) {
+    if (playerId !== "all" && !PLAYERS.some((p) => p.id === playerId)) return;
+    state.playerId = playerId;
+    if (playerId !== "all") {
+      state.rolePreviewPlayerId = playerId;
+    }
+    state.showAllTeammates = false;
     writeStore(STORAGE_KEYS.player, playerId);
-    setMobileRail(false);
     renderAll();
   }
 
-  function toggleFreezeMode() {
-    state.freezeMode = !state.freezeMode;
-    writeStore(STORAGE_KEYS.freeze, state.freezeMode ? "1" : "0");
-    applyFreezeClass();
-    renderChrome();
+  function toggleFocusMode() {
+    state.focusMode = !state.focusMode;
+    writeStore(STORAGE_KEYS.focus, state.focusMode ? "1" : "0");
+    renderAll();
   }
 
-  function applyFreezeClass() {
-    document.body.classList.toggle("freeze-mode", state.freezeMode);
-  }
-
-  // ==========================================================================
-  // Render Sidebar Rail + Topbar Chrome
-  // ==========================================================================
-
-  function renderChrome() {
-    updateAmbientTint();
-
-    if (els.leagueMeta) {
-      els.leagueMeta.textContent = "ESEA S60 LIVE";
-    }
-
-    const activeMap = getSelectedMap();
-    if (els.mobileRailCurrent) {
-      const pName = state.focusPlayer === "all" ? "IGL" : getPlayer(state.focusPlayer).displayName;
-      els.mobileRailCurrent.textContent = `${activeMap ? activeMap.name : "Maps"} | ${pName}`;
-    }
-
-    // Perspective Switcher (IGL / All 5 + 5 Players)
-    if (els.playerPills) {
-      const isAll = state.focusPlayer === "all";
-      const items = [
-        `
-          <button
-            type="button"
-            class="perspective-pill is-igl-all ${isAll ? "is-active" : ""}"
-            data-player-id="all"
-            style="--p-color:#38bdf8"
-            title="Full 5-player IGL view (Key 0)"
-          >
-            <span class="pill-left">
-              ${ICONS.users}
-              <span class="p-name">IGL / All 5</span>
-            </span>
-            <span class="p-role-sub">TEAM</span>
-          </button>
-        `
-      ];
-
-      for (const rawP of PLAYERS) {
-        const p = getPlayer(rawP.id);
-        const isActive = state.focusPlayer === p.id;
-        items.push(`
-          <button
-            type="button"
-            class="perspective-pill ${isActive ? "is-active" : ""}"
-            data-player-id="${esc(p.id)}"
-            style="--p-color:${esc(p.color || "#94a3b8")}"
-            title="Switch perspective to ${esc(p.displayName)} (${esc(p.role || "")})"
-          >
-            <span class="pill-left">
-              <span class="p-dot"></span>
-              <span class="p-name">${esc(p.displayName)}</span>
-            </span>
-            <span class="p-role-sub">${esc(p.shortRole)}</span>
-          </button>
-        `);
-      }
-
-      els.playerPills.innerHTML = items.join("");
-    }
-
-    // ESEA Season 60 Map Rail (1-7)
-    if (els.mapPills) {
-      if (ALL_MAPS.length === 0) {
-        els.mapPills.innerHTML = `<span class="badge badge-red">No maps loaded</span>`;
-      } else {
-        els.mapPills.innerHTML = ALL_MAPS.map((map, idx) => {
-          const isActive = map.id === state.selectedMapId;
-          const shortcut = map.shortcut || String(idx + 1);
-          const tier = getMapTier(map);
-          return `
-            <button
-              type="button"
-              class="map-rail-btn ${isActive ? "is-active" : ""}"
-              data-map-id="${esc(map.id)}"
-              style="--tier-color:${esc(tier.color)}"
-              title="${esc(map.name)} - ${esc(tier.label)} (Key ${esc(shortcut)})"
-            >
-              <span class="map-rail-left">
-                <kbd>${esc(shortcut)}</kbd>
-                <span class="map-rail-name">${esc(map.name)}</span>
-              </span>
-              <span class="tier-chip">
-                <span class="tier-dot"></span>
-                ${esc(tier.label)}
-              </span>
-            </button>
-          `;
-        }).join("");
-      }
-    }
-
-    // 5-Tab Segmented Navigation
-    if (els.viewTabs) {
-      els.viewTabs.querySelectorAll(".nav-tab").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.tab === state.activeTab);
-      });
-    }
-
-    // Freeze Mode pill
-    if (els.freezeToggle) {
-      els.freezeToggle.classList.toggle("is-active", state.freezeMode);
-      els.freezeToggle.setAttribute("aria-pressed", state.freezeMode ? "true" : "false");
-    }
-
-    // Search clear visibility
-    if (els.searchClear) {
-      els.searchClear.classList.toggle("hidden", !state.searchQuery);
-    }
-    const searchWrap = els.quickSearch?.closest(".search-wrap");
-    if (searchWrap) {
-      searchWrap.classList.toggle("has-value", !!state.searchQuery);
-    }
-
-    // Footer data status
-    if (els.dataStatus) {
-      if (ALL_MAPS.length === 0 || PLAYERS.length === 0) {
-        els.dataStatus.textContent = `Partial Data (${ALL_MAPS.length} maps, ${PLAYERS.length} players)`;
-        els.dataStatus.classList.add("is-warn");
-      } else {
-        els.dataStatus.textContent = `Bucees Bandits S60 | ${ALL_MAPS.length} Maps | ${PLAYERS.length} Players | Offline Ready`;
-        els.dataStatus.classList.remove("is-warn");
-      }
-    }
-  }
-
-  // ==========================================================================
-  // Tab 1: Playbook (IGL-First & Player-First Ergonomics)
-  // ==========================================================================
-
-  function getShortStratLabel(strat, idx) {
-    const cat = String(strat.category || "").trim();
-    const name = String(strat.name || `Strat ${idx + 1}`).trim();
-    if (cat.toLowerCase().includes("pistol")) return "Pistol";
-    if (cat.toLowerCase().includes("default")) return "Default";
-    if (name.length <= 20) return name;
-    return name.split(/[:(]/)[0].trim().slice(0, 20);
-  }
-
-  function renderHeroCallCard(strat, side, map) {
-    const isT = side === "t";
-    const sideAccent = isT ? "var(--accent-t)" : "var(--accent-ct)";
-    const assignments = strat.assignments || {};
-    const orderedIds = getOrderedPlayerIds(assignments);
-    const timelineArr = Array.isArray(strat.timeline) ? strat.timeline : [];
-    const ifThenArr = toArray(strat.ifThen);
-    const iglChecks = toArray(META.igl4Check);
-
-    let rolesBlockHtml = "";
-
-    if (state.focusPlayer !== "all") {
-      // PLAYER-FIRST MODE: Giant "YOUR JOB" spotlight + compact 2x2 teammates underneath
-      const me = getPlayer(state.focusPlayer);
-      const myInfo = assignments[me.id] || { util: "None", task: "Support / Trade with pack" };
-      const myUtil = myInfo.util || "None";
-      const isNoneUtil = String(myUtil).trim().toLowerCase() === "none" || myUtil.trim() === "-";
-      const posFallback = isT
-        ? map.positions?.t?.[me.id]?.spot
-        : (map.positions?.ct?.[me.id]?.fallback || map.positions?.ct?.[me.id]?.spot);
-
-      const othersHtml = orderedIds
-        .filter((pid) => pid !== me.id && (assignments[pid] || PLAYERS.some((p) => p.id === pid)))
-        .map((pid) => {
-          const pl = getPlayer(pid);
-          const info = assignments[pid] || { util: "None", task: "Support / Trade" };
-          const utilText = info.util || "None";
-          const noneCls = String(utilText).trim().toLowerCase() === "none" || utilText.trim() === "-" ? "is-none" : "";
-          return `
-            <div class="teammate-mini-card" style="--p-color:${esc(pl.color)}">
-              <div class="teammate-mini-top">
-                <span class="teammate-mini-name">
-                  <span class="player-swatch"></span>
-                  ${esc(pl.displayName)}
-                </span>
-                <span class="util-pill ${noneCls}" title="${esc(utilText)}">${esc(utilText)}</span>
-              </div>
-              <div class="teammate-mini-task">${esc(info.task || "")}</div>
-            </div>
-          `;
-        })
-        .join("");
-
-      rolesBlockHtml = `
-        <div class="your-job-spotlight" style="--p-color:${esc(me.color)}">
-          <div class="your-job-head">
-            <span class="your-job-kicker">
-              ${ICONS.crosshair}
-              <span>YOUR JOB (${esc(me.displayName)} | ${esc(me.shortRole)})</span>
-            </span>
-            <span class="your-job-util ${isNoneUtil ? "is-none" : ""}">UTIL: ${esc(myUtil)}</span>
-          </div>
-          <div class="your-job-task">${esc(myInfo.task || "")}</div>
-          <div class="your-job-footer">
-            ${strat.triggerWord ? `<span><strong>Trigger:</strong> ${esc(strat.triggerWord)}</span>` : ""}
-            ${posFallback ? `<span><strong>${isT ? "Default Spot" : "Fallback"}:</strong> ${esc(posFallback)}</span>` : ""}
-          </div>
-        </div>
-
-        <div class="section-kicker">Teammates Reference</div>
-        <div class="teammates-mini-grid">${othersHtml}</div>
-      `;
-    } else {
-      // IGL / ALL 5 MODE: Cleanly aligned 5-player table
-      const rowsHtml = orderedIds
-        .filter((pid) => assignments[pid] || PLAYERS.some((p) => p.id === pid))
-        .map((pid) => {
-          const pl = getPlayer(pid);
-          const info = assignments[pid] || { util: "None", task: "Support / Trade" };
-          const utilText = info.util || "None";
-          const noneCls = String(utilText).trim().toLowerCase() === "none" || utilText.trim() === "-" ? "is-none" : "";
-          return `
-            <div class="assign-row" style="--p-color:${esc(pl.color)}">
-              <div class="player-tag">
-                <span class="player-swatch"></span>
-                <span>${esc(pl.displayName)}</span>
-              </div>
-              <div class="util-pill ${noneCls}" title="${esc(utilText)}">${esc(utilText)}</div>
-              <div class="assign-task">${esc(info.task || "")}</div>
-            </div>
-          `;
-        })
-        .join("");
-
-      rolesBlockHtml = `<div class="assign-table">${rowsHtml}</div>`;
-    }
-
-    const timelineHtml = timelineArr.length
-      ? `
-        <div>
-          <div class="section-kicker" style="margin-bottom:8px;">${ICONS.clock} Stage Timeline</div>
-          <div class="stage-timeline">
-            ${timelineArr
-              .map(
-                (step) => `
-                  <div class="stage-step">
-                    <span class="stage-time">${esc(step.time || "")}</span>
-                    <span class="stage-action">${esc(step.action || "")}</span>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
-        </div>
-      `
-      : "";
-
-    const audiblesHtml = ifThenArr.length
-      ? `
-        <div class="audibles-strip">
-          <div class="section-kicker">${ICONS.zap} If-Then Audibles</div>
-          <ul class="audibles-list">
-            ${ifThenArr.map((rule) => `<li>${esc(rule)}</li>`).join("")}
-          </ul>
-        </div>
-      `
-      : "";
-
-    const iglFooterHtml =
-      state.focusPlayer === "all" && iglChecks.length
-        ? `
-          <details class="igl-check-details">
-            <summary class="igl-check-summary">
-              <span style="display:inline-flex;align-items:center;gap:7px;">${ICONS.shield} IGL 4-Check Mid-Round Protocol</span>
-              ${ICONS.chevron}
-            </summary>
-            <div class="igl-check-grid">
-              ${iglChecks
-                .map(
-                  (chk, idx) => `
-                    <div class="igl-check-item">
-                      <span class="igl-check-num">0${idx + 1}</span>
-                      <span>${esc(chk)}</span>
-                    </div>
-                  `
-                )
-                .join("")}
-            </div>
-          </details>
-        `
-        : "";
-
-    return `
-      <article class="hero-call-card ${isT ? "side-t" : "side-ct"}" style="--side-accent:${sideAccent}">
-        <div class="hero-call-top">
-          <div class="hero-call-title-block">
-            <div class="hero-badges-row">
-              <span class="badge ${isT ? "badge-t" : "badge-ct"}">${isT ? "T-SIDE" : "CT-SIDE"}</span>
-              ${strat.category ? `<span class="badge">${esc(strat.category)}</span>` : ""}
-              ${strat.buy ? `<span class="badge badge-green">${esc(strat.buy)}</span>` : ""}
-            </div>
-            <h2 class="hero-strat-name">${esc(strat.name || "Untitled Strat")}</h2>
-          </div>
-
-          ${
-            strat.triggerWord
-              ? `
-                <div class="trigger-glow-badge">
-                  <span class="trigger-kicker">TRIGGER WORD</span>
-                  <span class="trigger-word">${esc(strat.triggerWord)}</span>
-                </div>
-              `
-              : ""
-          }
-        </div>
-
-        ${
-          strat.callShorthand
-            ? `
-              <div class="hero-shorthand">
-                <span class="hero-shorthand-prefix">CALL</span>
-                <span>${esc(strat.callShorthand)}</span>
-              </div>
-            `
-            : ""
-        }
-
-        ${strat.goal ? `<p class="hero-goal">${esc(strat.goal)}</p>` : ""}
-
-        ${rolesBlockHtml}
-        ${timelineHtml}
-        ${audiblesHtml}
-        ${iglFooterHtml}
-      </article>
-    `;
-  }
-
-  function renderCompactStratCard(strat, idx, side) {
-    const isT = side === "t";
-    const sideAccent = isT ? "var(--accent-t)" : "var(--accent-ct)";
-    const assignments = strat.assignments || {};
-    const orderedIds = getOrderedPlayerIds(assignments);
-
-    const rowsHtml = orderedIds
-      .filter((pid) => assignments[pid] || PLAYERS.some((p) => p.id === pid))
-      .map((pid) => {
-        const pl = getPlayer(pid);
-        const info = assignments[pid] || { util: "None", task: "Support" };
-        const utilText = info.util || "None";
-        const noneCls = String(utilText).trim().toLowerCase() === "none" || utilText.trim() === "-" ? "is-none" : "";
-        return `
-          <div class="assign-row ${getFocusClass(pid)}" style="--p-color:${esc(pl.color)}">
-            <div class="player-tag">
-              <span class="player-swatch"></span>
-              <span>${esc(pl.displayName)}</span>
-            </div>
-            <div class="util-pill ${noneCls}" title="${esc(utilText)}">${esc(utilText)}</div>
-            <div class="assign-task">${esc(info.task || "")}</div>
-          </div>
-        `;
-      })
-      .join("");
-
-    return `
-      <article class="strat-compact-card" style="--side-accent:${sideAccent}">
-        <div class="hero-call-top">
-          <div class="hero-call-title-block">
-            <div class="hero-badges-row">
-              ${strat.category ? `<span class="badge ${isT ? "badge-t" : "badge-ct"}">${esc(strat.category)}</span>` : ""}
-              ${strat.buy ? `<span class="badge">${esc(strat.buy)}</span>` : ""}
-            </div>
-            <h3 style="margin:0;font-family:var(--font-display);font-size:17px;font-weight:700;">${esc(strat.name)}</h3>
-          </div>
-          <button type="button" class="focus-this-btn" data-strat-idx="${idx}">Focus</button>
-        </div>
-        ${
-          strat.callShorthand
-            ? `<div class="hero-shorthand" style="padding:8px 12px;font-size:14px;"><span class="hero-shorthand-prefix">CALL</span><span>${esc(strat.callShorthand)}</span></div>`
-            : ""
-        }
-        <div class="assign-table">${rowsHtml}</div>
-      </article>
-    `;
-  }
-
-  function renderPlaybookView(map) {
-    if (!map) return renderMissingDataNotice();
-    const side = state.playbookSide;
-    const isT = side === "t";
-    const sideAccent = isT ? "var(--accent-t)" : "var(--accent-ct)";
-    const tier = getMapTier(map);
-    const list = isT ? (map.tStrats || []) : (map.ctSetups || []);
-    const hasSearch = state.searchQuery.trim().length > 0;
-
-    const filtered = list.filter((s) =>
-      matchesSearch([
-        s.name,
-        s.category,
-        s.buy,
-        s.triggerWord,
-        s.callShorthand,
-        s.goal,
-        s.ifThen,
-        s.timeline,
-        s.assignments
-      ])
-    );
-
-    // Clamp selectedStratIdx if out of range
-    if (state.selectedStratIdx !== "all" && (state.selectedStratIdx >= list.length || state.selectedStratIdx < 0)) {
-      state.selectedStratIdx = 0;
-    }
-
-    const stratPillsHtml = list
-      .map((s, idx) => {
-        const isActive = !hasSearch && state.selectedStratIdx === idx;
-        return `
-          <button
-            type="button"
-            class="strat-pill ${isActive ? "is-active" : ""}"
-            data-strat-idx="${idx}"
-            style="--side-accent:${sideAccent}"
-          >
-            <span class="strat-pill-num">${idx + 1}</span>
-            <span>${esc(getShortStratLabel(s, idx))}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    const allToggleActive = hasSearch || state.selectedStratIdx === "all";
-
-    let bodyHtml = "";
-    if (list.length === 0) {
-      bodyHtml = `<div class="empty-state">No ${isT ? "T-Side strats" : "CT setups"} defined for ${esc(map.name)} yet.</div>`;
-    } else if (filtered.length === 0) {
-      bodyHtml = `<div class="empty-state">No ${isT ? "T-Side strats" : "CT setups"} match "${esc(state.searchQuery)}". Press <kbd>Esc</kbd> to clear search.</div>`;
-    } else if (allToggleActive) {
-      bodyHtml = `
-        <div class="strat-bento-grid">
-          ${filtered
-            .map((s) => {
-              const origIdx = list.indexOf(s);
-              return renderCompactStratCard(s, origIdx >= 0 ? origIdx : 0, side);
-            })
-            .join("")}
-        </div>
-      `;
-    } else {
-      const activeStrat = list[state.selectedStratIdx] || list[0];
-      bodyHtml = renderHeroCallCard(activeStrat, side, map);
-    }
-
-    return `
-      <div class="playbook-controls">
-        <div class="playbook-controls-left">
-          <div class="map-context-chip">
-            <span class="map-context-name">${esc(map.name)}</span>
-            <span class="tier-chip" style="--tier-color:${esc(tier.color)}">
-              <span class="tier-dot"></span>
-              ${esc(tier.label)}
-            </span>
-          </div>
-
-          <div class="side-switch" role="group" aria-label="Side Selector">
-            <button type="button" class="side-btn is-t ${isT ? "is-active" : ""}" data-playbook-side="t">
-              ${ICONS.flame}
-              <span>T-Side</span>
-              <kbd>T</kbd>
-            </button>
-            <button type="button" class="side-btn is-ct ${!isT ? "is-active" : ""}" data-playbook-side="ct">
-              ${ICONS.shield}
-              <span>CT-Side</span>
-              <kbd>C</kbd>
-            </button>
-          </div>
-        </div>
-
-        <div class="playbook-meta-links">
-          ${map.csnadesUrl ? `<a class="ext-link-btn" href="${esc(map.csnadesUrl)}" target="_blank" rel="noopener noreferrer">csnades.gg ${ICONS.external}</a>` : ""}
-          ${map.cs2appUrl ? `<a class="ext-link-btn" href="${esc(map.cs2appUrl)}" target="_blank" rel="noopener noreferrer">cs2.app ${ICONS.external}</a>` : ""}
-        </div>
-      </div>
-
-      <div class="strat-selector-bar">
-        <div class="strat-pills" role="group" aria-label="Select Strat">
-          ${stratPillsHtml}
-          <button
-            type="button"
-            class="strat-pill is-all-toggle ${allToggleActive ? "is-active" : ""}"
-            data-strat-idx="all"
-            style="--side-accent:${sideAccent}"
-          >
-            ${ICONS.grid}
-            <span>All ${list.length}</span>
-          </button>
-        </div>
-      </div>
-
-      ${bodyHtml}
-
-      ${
-        map.metaNote2026
-          ? `
-            <div class="map-meta-strip">
-              <span><strong>${esc(map.name)} Meta:</strong> ${esc(map.metaNote2026)}</span>
-              ${map.workshopPrefire ? `<span class="badge badge-ct">${esc(map.workshopPrefire)}</span>` : ""}
-            </div>
-          `
-          : ""
-      }
-    `;
-  }
-
-  // ==========================================================================
-  // Tab 2: Upgraded 2D Tactics Board (Tactical Blueprint Schematic)
-  // ==========================================================================
-
-  function mapNormToBoard(nx, ny) {
-    const cx = Math.max(0, Math.min(100, Number(nx) || 50));
-    const cy = Math.max(0, Math.min(100, Number(ny) || 50));
-    return {
-      x: BOARD_PAD_X + (cx / 100) * (BOARD_W - BOARD_PAD_X * 2),
-      y: BOARD_PAD_Y + (cy / 100) * (BOARD_H - BOARD_PAD_Y * 2)
+  // =========================================================================
+  // Slide-Over Nade Drawer
+  // =========================================================================
+  function openNadeDrawer(playerId, utilText) {
+    state.drawer = {
+      open: true,
+      playerId: playerId || null,
+      utilText: utilText || ""
     };
+    renderNadeDrawer();
+    els.drawerBackdrop.hidden = false;
+    els.nadeDrawer.hidden = false;
+    document.body.classList.add("drawer-open");
   }
 
-  function buildTokensFromPins(map, side) {
-    const pos = map?.positions || {};
-    const pins = side === "ct"
-      ? (Array.isArray(pos.ctPins) ? pos.ctPins : [])
-      : (Array.isArray(pos.tPins) ? pos.tPins : []);
-
-    if (pins.length > 0) {
-      return pins.map((pin) => {
-        const player = getPlayer(pin.player);
-        const pt = mapNormToBoard(pin.x, pin.y);
-        return {
-          playerId: player.id,
-          name: player.displayName,
-          shortTag: (player.shortTag || player.name.slice(0, 3)).toUpperCase(),
-          color: player.color || "#38bdf8",
-          x: pt.x,
-          y: pt.y
-        };
-      });
-    }
-
-    return PLAYERS.map((rawP, idx) => {
-      const p = getPlayer(rawP.id);
-      return {
-        playerId: p.id,
-        name: p.displayName,
-        shortTag: (p.shortTag || p.name.slice(0, 3)).toUpperCase(),
-        color: p.color || "#38bdf8",
-        x: 160 + idx * 130,
-        y: side === "ct" ? 130 : 410
-      };
-    });
+  function closeNadeDrawer() {
+    state.drawer.open = false;
+    if (els.drawerBackdrop) els.drawerBackdrop.hidden = true;
+    if (els.nadeDrawer) els.nadeDrawer.hidden = true;
+    document.body.classList.remove("drawer-open");
   }
 
-  function getOrInitBoard(map) {
-    if (!map) return null;
-    if (!state.boardsByMap[map.id]) {
-      state.boardsByMap[map.id] = {
-        sideLabel: "T Default",
-        tokens: buildTokensFromPins(map, "t"),
-        arrows: [],
-        utils: [],
-        history: []
-      };
-    }
-    return state.boardsByMap[map.id];
-  }
+  function renderNadeDrawer() {
+    if (!state.drawer.open) return;
+    const map = getActiveMap();
+    const activeSideUpper = state.side.toUpperCase();
+    const allNades = Array.isArray(map.keyNades) ? map.keyNades : [];
+    const targetPlayer = state.drawer.playerId;
 
-  function snapshotBoard(board) {
-    return {
-      sideLabel: board.sideLabel,
-      tokens: board.tokens.map((t) => ({ ...t })),
-      arrows: board.arrows.map((a) => ({ ...a })),
-      utils: board.utils.map((u) => ({ ...u }))
-    };
-  }
-
-  function pushBoardHistory(board, customSnapshot) {
-    const snap = customSnapshot || snapshotBoard(board);
-    board.history.push(snap);
-    if (board.history.length > 40) {
-      board.history.shift();
-    }
-  }
-
-  function getActiveArrowColor() {
-    if (state.focusPlayer !== "all") {
-      const p = getPlayer(state.focusPlayer);
-      if (p && p.color) return p.color;
-    }
-    return "#f59e0b";
-  }
-
-  function renderBoardView(map) {
-    if (!map) return renderMissingDataNotice();
-    const board = getOrInitBoard(map);
-
-    const tools = [
-      { id: "move", label: "Move", icon: ICONS.move },
-      { id: "arrow", label: "Arrow", icon: ICONS.arrow },
-      { id: "smoke", label: "Smoke", icon: ICONS.cloud },
-      { id: "flash", label: "Flash", icon: ICONS.zap },
-      { id: "molly", label: "Molly", icon: ICONS.flame },
-      { id: "he", label: "HE", icon: ICONS.bomb }
-    ];
-
-    return `
-      <div class="board-shell">
-        <div class="board-toolbar">
-          <div class="board-tool-group" role="group" aria-label="Tactics Board Tools">
-            ${tools
-              .map(
-                (t) => `
-                  <button
-                    type="button"
-                    class="board-tool-btn ${state.boardTool === t.id ? "is-active" : ""}"
-                    data-board-tool="${t.id}"
-                  >${t.icon}<span>${esc(t.label)}</span></button>
-                `
-              )
-              .join("")}
-          </div>
-
-          <div class="board-tool-group">
-            <button type="button" class="board-tool-btn btn-t" id="board-load-t">Load T Default</button>
-            <button type="button" class="board-tool-btn btn-ct" id="board-load-ct">Load CT Default</button>
-            <button type="button" class="board-tool-btn" id="board-undo">${ICONS.undo}<span>Undo</span></button>
-            <button type="button" class="board-tool-btn btn-danger" id="board-clear">${ICONS.trash}<span>Clear</span></button>
-            <button type="button" class="board-tool-btn btn-export" id="board-export">${ICONS.download}<span>Export PNG</span></button>
-          </div>
-        </div>
-
-        <div class="board-canvas-card">
-          <div class="board-canvas-wrap">
-            <canvas
-              id="tactics-canvas"
-              class="board-canvas ${state.boardTool === "move" ? "tool-move" : ""}"
-              width="${BOARD_W}"
-              height="${BOARD_H}"
-              aria-label="${esc(map.name)} interactive 2D tactics board"
-            ></canvas>
-          </div>
-          <div class="board-statusbar">
-            <span>Map: <strong>${esc(map.name)}</strong> | Preset: <strong>${esc(board.sideLabel)}</strong> | Tool: <strong class="mono">${esc(state.boardTool.toUpperCase())}</strong></span>
-            <span>Drag tokens in Move mode, drag to draw arrows, or click to place utility. Export PNG for Discord.</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function isBombsiteLabel(label) {
-    const upper = String(label || "").toUpperCase();
-    return (
-      upper.includes("A SITE") ||
-      upper.includes("B SITE") ||
-      upper.includes("SITE A") ||
-      upper.includes("SITE B") ||
-      upper === "A" ||
-      upper === "B" ||
-      upper.includes("BOMBSITE")
+    let matching = allNades.filter(
+      (n) => n.side.toUpperCase() === activeSideUpper && (!targetPlayer || n.player === targetPlayer)
     );
-  }
+    let fallbackNote = "";
 
-  function drawBlueprintSchematic(ctx, zones) {
-    if (!zones.length) return;
-    const pts = zones.map((z) => ({
-      ...z,
-      pt: mapNormToBoard(z.x, z.y),
-      isSite: isBombsiteLabel(z.label)
-    }));
-
-    // 1. Tactical lane corridors connecting nearest neighbor zones
-    ctx.save();
-    const drawnPairs = new Set();
-    for (let i = 0; i < pts.length; i++) {
-      const dists = [];
-      for (let j = 0; j < pts.length; j++) {
-        if (i === j) continue;
-        const d = Math.hypot(pts[i].pt.x - pts[j].pt.x, pts[i].pt.y - pts[j].pt.y);
-        dists.push({ j, d });
-      }
-      dists.sort((a, b) => a.d - b.d);
-      const neighbors = dists.slice(0, 2);
-      for (const n of neighbors) {
-        if (n.d > 330) continue;
-        const key = i < n.j ? `${i}-${n.j}` : `${n.j}-${i}`;
-        if (drawnPairs.has(key)) continue;
-        drawnPairs.add(key);
-
-        // Outer corridor wall stroke
-        ctx.beginPath();
-        ctx.moveTo(pts[i].pt.x, pts[i].pt.y);
-        ctx.lineTo(pts[n.j].pt.x, pts[n.j].pt.y);
-        ctx.strokeStyle = "rgba(30, 41, 59, 0.55)";
-        ctx.lineWidth = 22;
-        ctx.lineCap = "round";
-        ctx.stroke();
-
-        // Inner blueprint centerline
-        ctx.beginPath();
-        ctx.moveTo(pts[i].pt.x, pts[i].pt.y);
-        ctx.lineTo(pts[n.j].pt.x, pts[n.j].pt.y);
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+    if (matching.length === 0 && targetPlayer) {
+      matching = allNades.filter((n) => n.side.toUpperCase() === activeSideUpper);
+      fallbackNote = `No dedicated ${activeSideUpper}-side lineup card saved for ${getHandle(targetPlayer)} on ${map.name}. Showing all ${activeSideUpper}-side team lineups for ${map.name}.`;
     }
 
-    // 2. Room pads & A/B Bombsite dashed hazard zones
-    for (const z of pts) {
-      if (z.isSite) {
-        const w = 116;
-        const h = 76;
-        const rx = z.pt.x - w / 2;
-        const ry = z.pt.y - h / 2;
-
-        ctx.fillStyle = "rgba(239, 68, 68, 0.10)";
-        ctx.beginPath();
-        ctx.roundRect(rx, ry, w, h, 8);
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Corner brackets on bombsite
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2;
-        const b = 10;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry + b); ctx.lineTo(rx, ry); ctx.lineTo(rx + b, ry);
-        ctx.moveTo(rx + w - b, ry); ctx.lineTo(rx + w, ry); ctx.lineTo(rx + w, ry + b);
-        ctx.moveTo(rx, ry + h - b); ctx.lineTo(rx, ry + h); ctx.lineTo(rx + b, ry + h);
-        ctx.moveTo(rx + w - b, ry + h); ctx.lineTo(rx + w, ry + h); ctx.lineTo(rx + w, ry + h - b);
-        ctx.stroke();
-      } else {
-        // Subtle schematic room node
-        ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(z.pt.x - 42, z.pt.y - 20, 84, 40, 6);
-        ctx.fill();
-        ctx.stroke();
-      }
+    if (matching.length === 0) {
+      matching = allNades;
+      fallbackNote = `Showing all saved lineups for ${map.name}.`;
     }
 
-    // 3. Crisp Callout Labels
-    for (const z of pts) {
-      const label = String(z.label || "").toUpperCase();
-      ctx.font = z.isSite
-        ? "700 13px Chakra Petch, JetBrains Mono, monospace"
-        : "600 11.5px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const metrics = ctx.measureText(label);
-      const boxW = metrics.width + 14;
-      const boxH = 22;
+    const playerLabel = targetPlayer ? `${getHandle(targetPlayer)} | ` : "";
+    els.drawerEyebrow.textContent = `${map.name.toUpperCase()} | ${activeSideUpper}-SIDE UTILITY`;
+    els.drawerTitle.textContent = state.drawer.utilText
+      ? `${playerLabel}${state.drawer.utilText}`
+      : `${playerLabel}${map.name} Lineups`;
 
-      ctx.fillStyle = z.isSite ? "rgba(15, 23, 42, 0.88)" : "rgba(2, 6, 23, 0.78)";
-      ctx.strokeStyle = z.isSite ? "rgba(245, 158, 11, 0.55)" : "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(z.pt.x - boxW / 2, z.pt.y - boxH / 2, boxW, boxH, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = z.isSite ? "#fde68a" : "#cbd5e1";
-      ctx.fillText(label, z.pt.x, z.pt.y + 0.5);
-    }
-    ctx.restore();
-  }
-
-  function drawArrowOnCtx(ctx, x1, y1, x2, y2, color, isPreview) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy);
-    if (len < 8) return;
-
-    const angle = Math.atan2(dy, dx);
-    const headLen = 13;
-
-    ctx.save();
-    ctx.strokeStyle = color || "#f59e0b";
-    ctx.fillStyle = color || "#f59e0b";
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    if (isPreview) ctx.setLineDash([6, 5]);
-
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2 - Math.cos(angle) * 6, y2 - Math.sin(angle) * 6);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(
-      x2 - headLen * Math.cos(angle - Math.PI / 6),
-      y2 - headLen * Math.sin(angle - Math.PI / 6)
-    );
-    ctx.lineTo(
-      x2 - headLen * Math.cos(angle + Math.PI / 6),
-      y2 - headLen * Math.sin(angle + Math.PI / 6)
-    );
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawUtilOnCtx(ctx, u) {
-    ctx.save();
-    if (u.type === "smoke") {
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, 26, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(203, 213, 225, 0.34)";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 10px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("SMK", u.x, u.y);
-    } else if (u.type === "flash") {
-      ctx.beginPath();
-      const spikes = 8;
-      const outerR = 16;
-      const innerR = 7;
-      for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI) / spikes;
-        const px = u.x + Math.cos(a) * r;
-        const py = u.y + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = "#fde047";
-      ctx.stroke();
-      ctx.fillStyle = "#fef9c3";
-      ctx.font = "700 9.5px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("FLS", u.x, u.y + 24);
-    } else if (u.type === "molly") {
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, 23, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(249, 115, 22, 0.32)";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#fb923c";
-      ctx.stroke();
-      ctx.fillStyle = "#ffedd5";
-      ctx.font = "700 10px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("MOL", u.x, u.y);
-    } else if (u.type === "he") {
-      ctx.beginPath();
-      ctx.arc(u.x, u.y, 19, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(52, 211, 153, 0.28)";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = "#34d399";
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#d1fae5";
-      ctx.font = "700 10px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("HE", u.x, u.y);
-    }
-    ctx.restore();
-  }
-
-  function drawTacticsBoard() {
-    const canvas = document.getElementById("tactics-canvas");
-    const map = getSelectedMap();
-    if (!canvas || !map) return;
-    const board = getOrInitBoard(map);
-    if (!board) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== BOARD_W * dpr || canvas.height !== BOARD_H * dpr) {
-      canvas.width = BOARD_W * dpr;
-      canvas.height = BOARD_H * dpr;
-    }
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
-    // 1. Deep Blueprint Background Gradient
-    const bgGrad = ctx.createRadialGradient(
-      BOARD_W / 2,
-      BOARD_H / 2,
-      40,
-      BOARD_W / 2,
-      BOARD_H / 2,
-      BOARD_W * 0.68
-    );
-    bgGrad.addColorStop(0, "#0f1a2e");
-    bgGrad.addColorStop(1, "#040814");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, BOARD_W, BOARD_H);
-
-    // 2. Subtle Blueprint Coordinate Grid
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-    ctx.lineWidth = 1;
-    const stepX = (BOARD_W - BOARD_PAD_X * 2) / 10;
-    const stepY = (BOARD_H - BOARD_PAD_Y * 2) / 10;
-    for (let i = 0; i <= 10; i++) {
-      const gx = BOARD_PAD_X + i * stepX;
-      ctx.beginPath();
-      ctx.moveTo(gx, BOARD_PAD_Y);
-      ctx.lineTo(gx, BOARD_H - BOARD_PAD_Y);
-      ctx.stroke();
-
-      const gy = BOARD_PAD_Y + i * stepY;
-      ctx.beginPath();
-      ctx.moveTo(BOARD_PAD_X, gy);
-      ctx.lineTo(BOARD_W - BOARD_PAD_X, gy);
-      ctx.stroke();
-    }
-
-    // Outer tactical blueprint frame
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(BOARD_PAD_X, BOARD_PAD_Y, BOARD_W - BOARD_PAD_X * 2, BOARD_H - BOARD_PAD_Y * 2);
-
-    // Header watermark inside exported PNG
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "700 12px JetBrains Mono, Consolas, monospace";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(`BUCEES BANDITS | ${map.name.toUpperCase()} | ${board.sideLabel.toUpperCase()}`, 16, 12);
-
-    ctx.fillStyle = "#475569";
-    ctx.textAlign = "right";
-    ctx.fillText("ESEA S60 TACTICAL BLUEPRINT", BOARD_W - 16, 12);
-
-    // 3. Tactical Blueprint Schematic (Corridors + Bombsites + Zone Labels)
-    const zones = Array.isArray(map.positions?.zones) ? map.positions.zones : [];
-    drawBlueprintSchematic(ctx, zones);
-
-    // 4. Dropped Utilities
-    for (const u of board.utils) {
-      drawUtilOnCtx(ctx, u);
-    }
-
-    // 5. Drawn Arrows
-    for (const a of board.arrows) {
-      drawArrowOnCtx(ctx, a.x1, a.y1, a.x2, a.y2, a.color, false);
-    }
-
-    if (boardDrag.active && boardDrag.mode === "arrow") {
-      drawArrowOnCtx(
-        ctx,
-        boardDrag.startX,
-        boardDrag.startY,
-        boardDrag.currX,
-        boardDrag.currY,
-        getActiveArrowColor(),
-        true
-      );
-    }
-
-    // 6. Draggable 5-Player Tokens
-    for (const tok of board.tokens) {
-      const isFocused = state.focusPlayer !== "all" && state.focusPlayer === tok.playerId;
-      const isDimmed = state.focusPlayer !== "all" && state.focusPlayer !== tok.playerId;
-
-      ctx.save();
-      if (isDimmed) ctx.globalAlpha = 0.4;
-
-      if (isFocused) {
-        ctx.beginPath();
-        ctx.arc(tok.x, tok.y, 23, 0, Math.PI * 2);
-        ctx.strokeStyle = tok.color;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.arc(tok.x, tok.y, 17, 0, Math.PI * 2);
-      ctx.fillStyle = tok.color;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#f8fafc";
-      ctx.stroke();
-
-      ctx.fillStyle = "#020617";
-      ctx.font = "700 10.5px JetBrains Mono, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(tok.shortTag, tok.x, tok.y + 0.5);
-
-      ctx.font = "700 11.5px Inter, -apple-system, sans-serif";
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#020617";
-      ctx.strokeText(tok.name, tok.x, tok.y + 27);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillText(tok.name, tok.x, tok.y + 27);
-
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  function getCanvasCoords(canvas, clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: ((clientX - rect.left) / rect.width) * BOARD_W,
-      y: ((clientY - rect.top) / rect.height) * BOARD_H
-    };
-  }
-
-  function attachBoardCanvasListeners() {
-    const canvas = document.getElementById("tactics-canvas");
-    if (!canvas) return;
-    drawTacticsBoard();
-
-    canvas.addEventListener("pointerdown", (e) => {
-      const map = getSelectedMap();
-      const board = getOrInitBoard(map);
-      if (!board) return;
-
-      const pt = getCanvasCoords(canvas, e.clientX, e.clientY);
-
-      if (state.boardTool === "move") {
-        for (let i = board.tokens.length - 1; i >= 0; i--) {
-          const tok = board.tokens[i];
-          if (Math.hypot(pt.x - tok.x, pt.y - tok.y) <= 22) {
-            boardDrag.active = true;
-            boardDrag.mode = "token";
-            boardDrag.tokenIndex = i;
-            boardDrag.offsetX = pt.x - tok.x;
-            boardDrag.offsetY = pt.y - tok.y;
-            boardDrag.snapshotBeforeDrag = snapshotBoard(board);
-            canvas.setPointerCapture(e.pointerId);
-            return;
-          }
-        }
-      } else if (state.boardTool === "arrow") {
-        boardDrag.active = true;
-        boardDrag.mode = "arrow";
-        boardDrag.startX = pt.x;
-        boardDrag.startY = pt.y;
-        boardDrag.currX = pt.x;
-        boardDrag.currY = pt.y;
-        canvas.setPointerCapture(e.pointerId);
-      } else {
-        pushBoardHistory(board);
-        board.utils.push({
-          type: state.boardTool,
-          x: pt.x,
-          y: pt.y
-        });
-        drawTacticsBoard();
-      }
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      if (!boardDrag.active) return;
-      const map = getSelectedMap();
-      const board = getOrInitBoard(map);
-      if (!board) return;
-
-      const pt = getCanvasCoords(canvas, e.clientX, e.clientY);
-      if (boardDrag.mode === "token" && boardDrag.tokenIndex >= 0) {
-        const tok = board.tokens[boardDrag.tokenIndex];
-        tok.x = Math.max(20, Math.min(BOARD_W - 20, pt.x - boardDrag.offsetX));
-        tok.y = Math.max(20, Math.min(BOARD_H - 28, pt.y - boardDrag.offsetY));
-        drawTacticsBoard();
-      } else if (boardDrag.mode === "arrow") {
-        boardDrag.currX = pt.x;
-        boardDrag.currY = pt.y;
-        drawTacticsBoard();
-      }
-    });
-
-    const finishDrag = (e) => {
-      if (!boardDrag.active) return;
-      const map = getSelectedMap();
-      const board = getOrInitBoard(map);
-      if (board) {
-        if (boardDrag.mode === "token" && boardDrag.snapshotBeforeDrag) {
-          pushBoardHistory(board, boardDrag.snapshotBeforeDrag);
-        } else if (boardDrag.mode === "arrow") {
-          const dist = Math.hypot(
-            boardDrag.currX - boardDrag.startX,
-            boardDrag.currY - boardDrag.startY
-          );
-          if (dist >= 12) {
-            pushBoardHistory(board);
-            board.arrows.push({
-              x1: boardDrag.startX,
-              y1: boardDrag.startY,
-              x2: boardDrag.currX,
-              y2: boardDrag.currY,
-              color: getActiveArrowColor()
-            });
-          }
-        }
-      }
-      boardDrag.active = false;
-      boardDrag.mode = null;
-      boardDrag.tokenIndex = -1;
-      boardDrag.snapshotBeforeDrag = null;
-      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
-        canvas.releasePointerCapture(e.pointerId);
-      }
-      drawTacticsBoard();
-    };
-
-    canvas.addEventListener("pointerup", finishDrag);
-    canvas.addEventListener("pointercancel", finishDrag);
-  }
-
-  // ==========================================================================
-  // Tab 3: My Hub (Personal Bento Dashboard + 5-Player Roster Bento + Radar)
-  // ==========================================================================
-
-  function getPersonalNadeMastery(playerId) {
-    let total = 0;
-    let mastered = 0;
-    const pidLower = String(playerId || "").toLowerCase();
-
-    for (const m of ALL_MAPS) {
-      const nades = Array.isArray(m.keyNades) ? m.keyNades : [];
-      for (const n of nades) {
-        if (String(n.player || "").toLowerCase() === pidLower) {
-          total += 1;
-          if (state.masteredNades[getNadeKey(m.id, n)]) {
-            mastered += 1;
-          }
-        }
-      }
-    }
-    const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
-    return { total, mastered, pct };
-  }
-
-  function renderPersonalBentoHub(playerId) {
-    const player = getPlayer(playerId);
-    const fp = FACEIT_AUDIT.players ? FACEIT_AUDIT.players[playerId] : null;
-    const mastery = getPersonalNadeMastery(playerId);
-
-    // SVG Progress Ring math
-    const r = 46;
-    const circ = 2 * Math.PI * r;
-    const offset = circ - (mastery.pct / 100) * circ;
-
-    const cheatRows = ALL_MAPS.map((m) => {
-      const ctPos = m.positions?.ct?.[playerId] || null;
-      const tPos = m.positions?.t?.[playerId] || null;
-      const isCurrent = m.id === state.selectedMapId;
-      const tier = getMapTier(m);
+    const cardsHtml = matching.map((nade) => {
+      const mastered = isNadeMastered(map.id, nade);
+      const nadeType = normalizeNadeType(nade.type);
+      const owner = getPlayerById(nade.player);
+      const nadeKey = getNadeKey(map.id, nade);
       return `
-        <tr class="${isCurrent ? "is-active-row" : ""}" data-cheat-map="${esc(m.id)}" title="Click to switch active map to ${esc(m.name)}">
+        <article class="drawer-nade-card ${mastered ? "is-mastered" : ""}">
+          <div class="drawer-nade-top">
+            <h3 class="drawer-nade-name">${esc(nade.name)}</h3>
+            <label class="mastery-check">
+              <input type="checkbox" data-action="toggle-nade" data-map-id="${esc(map.id)}" data-nade-key="${esc(nadeKey)}" ${mastered ? "checked" : ""}>
+              <span>Mastered</span>
+            </label>
+          </div>
+          <div class="drawer-nade-meta">
+            <span class="badge ${nade.side === "T" ? "badge-amber" : "badge-cyan"}">${esc(nade.side)}-Side</span>
+            <span class="badge">${esc(nadeType)}</span>
+            <span class="badge">${esc(nade.throwType || "Standard")}</span>
+            ${owner ? `<span class="badge" style="border-color:${owner.color}55;color:${owner.color}">${esc(getHandle(owner.id))}</span>` : ""}
+          </div>
+          <p class="drawer-nade-detail"><strong>From:</strong> ${esc(nade.from || "Check guide")} ${nade.usedIn ? `| <strong>Used in:</strong> ${esc(nade.usedIn)}` : ""}</p>
+          <p class="drawer-nade-tip">${esc(nade.tip || "")}</p>
+        </article>
+      `;
+    }).join("");
+
+    els.drawerBody.innerHTML = `
+      ${fallbackNote ? `<div class="drawer-note">${esc(fallbackNote)}</div>` : ""}
+      ${cardsHtml || `<div class="drawer-note">No saved utility cards for this map yet.</div>`}
+    `;
+
+    els.drawerFooter.innerHTML = `
+      <a class="btn btn-primary btn-sm" href="${esc(map.csnadesUrl || "https://csnades.gg/guides")}" target="_blank" rel="noopener noreferrer">
+        <span>csnades.gg (${esc(map.name)})</span>
+        ${ICONS.external}
+      </a>
+      <a class="btn btn-sm" href="${esc(map.cs2appUrl || "https://www.cs2.app/nade-directory")}" target="_blank" rel="noopener noreferrer">
+        <span>cs2.app Lineups</span>
+        ${ICONS.external}
+      </a>
+    `;
+  }
+
+  // =========================================================================
+  // Workspace 1: Match Mode
+  // =========================================================================
+  function getStratShortLabel(strat, idx) {
+    if (!strat) return `${idx + 1}. Strat`;
+    const shortMap = {
+      Pistol: "Pistol",
+      Default: "Default",
+      Execute: "A Exec",
+      Split: "B Split",
+      Aggression: "Aggro",
+      Retake: strat.callShorthand || "Retake"
+    };
+    if (strat.callShorthand) {
+      return strat.callShorthand
+        .replace(/-/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    return shortMap[strat.category] || strat.category || strat.name;
+  }
+
+  function renderMatchMode() {
+    const map = getActiveMap();
+    const isCt = state.side === "ct";
+    const strats = isCt ? (map.ctSetups || []) : (map.tStrats || []);
+    const activeIdx = Math.min(state.stratIdx, Math.max(0, strats.length - 1));
+    const strat = strats[activeIdx] || strats[0];
+
+    // Context Strip: 7 Map Pills + Side Switch + Focus Mode
+    const mapPillsHtml = ALL_MAPS.map((m) => {
+      const tier = MAP_TIERS[m.id] || { color: "#94a3b8" };
+      const active = m.id === map.id;
+      return `
+        <button type="button" class="map-pill ${active ? "is-active" : ""}" data-action="select-map" data-map-id="${esc(m.id)}">
+          <span class="tier-dot" style="background:${tier.color}"></span>
+          <span>${esc(m.name)}</span>
+        </button>
+      `;
+    }).join("");
+
+    // 4 Strat Selector Buttons
+    const stratBtnsHtml = strats.map((st, idx) => {
+      const active = idx === activeIdx;
+      const label = getStratShortLabel(st, idx);
+      return `
+        <button type="button" class="strat-tab-btn ${isCt ? "is-ct" : ""} ${active ? "is-active" : ""}" data-action="select-strat" data-strat-idx="${idx}">
+          <span class="strat-num">${idx + 1}</span>
+          <span class="strat-tab-meta">
+            <span class="strat-tab-label">${esc(label)}</span>
+            <span class="strat-tab-cat">${esc(st.category || (isCt ? "CT Setup" : "T Strat"))}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    // Left Column Content (Player Mode vs IGL View)
+    let callBodyHtml = "";
+    const activePlayer = state.playerId !== "all" ? getPlayerById(state.playerId) : null;
+
+    if (activePlayer && strat) {
+      const posObj = isCt
+        ? map.positions?.ct?.[activePlayer.id]
+        : map.positions?.t?.[activePlayer.id];
+      const assignment = strat.assignments?.[activePlayer.id] || { util: "Standard Util", task: "Support the pack." };
+      const utilParts = String(assignment.util || "Utility")
+        .split("+")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const utilPillsHtml = utilParts.map((part) => `
+        <button type="button" class="util-pill-btn" data-action="open-nade-drawer" data-player-id="${esc(activePlayer.id)}" data-util="${esc(part)}">
+          ${ICONS.flame}
+          <span>${esc(part)}</span>
+        </button>
+      `).join("");
+
+      const otherPlayers = PLAYERS.filter((p) => p.id !== activePlayer.id);
+      const teammatesRowsHtml = otherPlayers.map((p) => {
+        const a = strat.assignments?.[p.id] || { util: "Util", task: "" };
+        return `
+          <div class="caller-row">
+            <div class="player-chip">
+              <span class="player-chip-dot" style="background:${p.color}"></span>
+              <div>
+                <span>${esc(getHandle(p.id))}</span>
+                <span class="player-chip-role">${esc(p.role)}</span>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="util-pill-btn" data-action="open-nade-drawer" data-player-id="${esc(p.id)}" data-util="${esc(a.util)}">
+                ${ICONS.flame}
+                <span>${esc(a.util)}</span>
+              </button>
+            </div>
+            <div class="caller-task">${esc(a.task)}</div>
+          </div>
+        `;
+      }).join("");
+
+      callBodyHtml = `
+        <div class="your-play-card" style="border-color:${activePlayer.color}55">
+          <div class="your-play-head">
+            <span class="your-play-eyebrow">
+              <span class="player-chip-dot" style="background:${activePlayer.color}"></span>
+              <span>YOUR PLAY (${esc(getHandle(activePlayer.id))})</span>
+            </span>
+            <span class="badge" style="color:${activePlayer.color};border-color:${activePlayer.color}55">${esc(activePlayer.role)}</span>
+          </div>
+          <div class="play-steps">
+            <div class="play-step">
+              <span class="step-label">1. WHERE TO GO</span>
+              <div class="step-value">
+                ${esc(posObj?.spot || "Default Spot")}
+                ${posObj?.role ? `<span class="step-sub">${esc(posObj.role)}</span>` : ""}
+              </div>
+            </div>
+            <div class="play-step">
+              <span class="step-label">2. WHAT TO THROW</span>
+              <div class="step-value">
+                <div class="util-pills-wrap">${utilPillsHtml}</div>
+                <span class="step-sub">Click any utility pill to open lineups and tips</span>
+              </div>
+            </div>
+            <div class="play-step">
+              <span class="step-label">3. YOUR JOB</span>
+              <div class="step-value">
+                ${esc(assignment.task)}
+                <span class="step-sub">${esc(posObj?.fallback ? `Fallback: ${posObj.fallback}` : `Goal: ${strat.goal || ""}`)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${renderAudiblesHtml(strat.ifThen)}
+
+        <button type="button" class="collapse-toggle" data-action="toggle-teammates" aria-expanded="${state.showAllTeammates}">
+          <span>Show All 5 Teammates (${otherPlayers.length} others)</span>
+          ${ICONS.chevron}
+        </button>
+        <div class="collapse-body" ${state.showAllTeammates ? "" : "hidden"}>
+          <div class="caller-sheet">${teammatesRowsHtml}</div>
+        </div>
+      `;
+    } else if (strat) {
+      // IGL View (All 5)
+      const callerRowsHtml = PLAYERS.map((p) => {
+        const a = strat.assignments?.[p.id] || { util: "Util", task: "" };
+        return `
+          <div class="caller-row">
+            <div class="player-chip">
+              <span class="player-chip-dot" style="background:${p.color}"></span>
+              <div>
+                <span>${esc(getHandle(p.id))}</span>
+                <span class="player-chip-role">${esc(p.role)}</span>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="util-pill-btn" data-action="open-nade-drawer" data-player-id="${esc(p.id)}" data-util="${esc(a.util)}">
+                ${ICONS.flame}
+                <span>${esc(a.util)}</span>
+              </button>
+            </div>
+            <div class="caller-task">${esc(a.task)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const timelineHtml = (strat.timeline || []).map((step) => `
+        <div class="timeline-item">
+          <span class="timeline-time">${esc(step.time)}</span>
+          <span>${esc(step.action)}</span>
+        </div>
+      `).join("");
+
+      const iglChecksHtml = (META.igl4Check || []).map((check) => `
+        <div class="igl-check-pill">${esc(check)}</div>
+      `).join("");
+
+      callBodyHtml = `
+        <div class="caller-sheet">${callerRowsHtml}</div>
+        ${renderAudiblesHtml(strat.ifThen)}
+        <button type="button" class="collapse-toggle" data-action="toggle-timeline" aria-expanded="${state.showTimeline}">
+          <span>Timeline &amp; IGL 4-Check</span>
+          ${ICONS.chevron}
+        </button>
+        <div class="collapse-body" ${state.showTimeline ? "" : "hidden"}>
+          <div class="timeline-list">${timelineHtml}</div>
+          <div class="igl-checks-grid">${iglChecksHtml}</div>
+        </div>
+      `;
+    }
+
+    // Right Column: Real CS2 Radar Image + Player Pins
+    const pins = isCt ? (map.positions?.ctPins || []) : (map.positions?.tPins || []);
+    const defaultSetupName = isCt ? (map.positions?.ctDefaultName || "CT Default") : (map.positions?.tDefaultName || "T Default");
+    const pinsHtml = pins.map((pin) => {
+      const p = getPlayerById(pin.player);
+      const color = p ? p.color : "#38bdf8";
+      const isHighlighted = activePlayer && activePlayer.id === pin.player;
+      const shortInit = p ? p.shortTag : pin.player.slice(0, 3).toUpperCase();
+      return `
+        <div class="radar-pin ${isHighlighted ? "is-highlighted" : ""}" style="left:${pin.x}%;top:${pin.y}%;color:${color}">
+          <span class="pin-dot" style="background:${color}">${esc(shortInit)}</span>
+          <span class="pin-tag">${esc(getHandle(pin.player))}</span>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="context-strip">
+        <div class="map-pills-row" role="tablist" aria-label="Maps">${mapPillsHtml}</div>
+        <div class="context-right">
+          <div class="side-segment" role="group" aria-label="Select side">
+            <button type="button" class="side-btn is-t ${!isCt ? "is-active" : ""}" data-action="select-side" data-side="t">T-SIDE</button>
+            <button type="button" class="side-btn is-ct ${isCt ? "is-active" : ""}" data-action="select-side" data-side="ct">CT-SIDE</button>
+          </div>
+          <button type="button" class="focus-btn ${state.focusMode ? "is-active" : ""}" data-action="toggle-focus">
+            ${ICONS.maximize}
+            <span>${state.focusMode ? "Exit Focus" : "Focus Mode"}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="strat-selector-grid" role="tablist" aria-label="Strats">
+        ${stratBtnsHtml}
+      </div>
+
+      <div class="match-hero-grid">
+        <section class="card call-card">
+          <div class="call-header">
+            <div class="call-title-block">
+              <div class="call-badges">
+                <span class="badge ${isCt ? "badge-cyan" : "badge-amber"}">${isCt ? "CT-SIDE" : "T-SIDE"}</span>
+                <span class="badge">${esc(strat?.category || "Protocol")}</span>
+                ${strat?.buy ? `<span class="badge">${esc(strat.buy)}</span>` : ""}
+              </div>
+              <h1 class="call-title">${esc(strat?.name || "Select a Strat")}</h1>
+              <p class="call-goal">${esc(strat?.goal || "")}</p>
+            </div>
+            <div class="trigger-box ${isCt ? "is-ct" : ""}">
+              <span class="trigger-label">Trigger Word</span>
+              <span class="trigger-word">${esc(strat?.triggerWord || "GO")}</span>
+              <span class="trigger-short">${esc(strat?.callShorthand || "")}</span>
+            </div>
+          </div>
+          ${callBodyHtml}
+        </section>
+
+        <aside class="card radar-card">
+          <div class="radar-top">
+            <div>
+              <h2 class="radar-title">${esc(map.name.toUpperCase())} RADAR</h2>
+              <span class="radar-sub">${esc(defaultSetupName)}</span>
+            </div>
+            <span class="badge ${isCt ? "badge-cyan" : "badge-amber"}">${isCt ? "CT PINS" : "T PINS"}</span>
+          </div>
+
+          <div class="radar-frame">
+            <img class="radar-img" src="assets/radars/${esc(map.id)}.png" alt="${esc(map.name)} official CS2 radar">
+            <div class="radar-pins-layer">${pinsHtml}</div>
+          </div>
+
+          <div class="radar-actions">
+            <a class="btn btn-primary btn-sm" href="https://stratbook.pro/map" target="_blank" rel="noopener noreferrer">
+              <span>Live 5-Man Board</span>
+              ${ICONS.external}
+            </a>
+            <a class="btn btn-sm" href="${esc(map.instantGuideUrl || map.csnadesUrl || "https://csnades.gg/guides")}" target="_blank" rel="noopener noreferrer">
+              <span>Instant Smokes</span>
+              ${ICONS.external}
+            </a>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderAudiblesHtml(ifThenList) {
+    if (!Array.isArray(ifThenList) || ifThenList.length === 0) return "";
+    const items = ifThenList.map((line) => `<li>${esc(line)}</li>`).join("");
+    return `
+      <div class="audibles-box">
+        <div class="audibles-title">If-Then Audibles</div>
+        <ul class="audibles-list">${items}</ul>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // Workspace 2: My Role & Nades
+  // =========================================================================
+  function renderRoleWorkspace() {
+    const activePlayerId = state.playerId !== "all" ? state.playerId : state.rolePreviewPlayerId;
+    const player = getPlayerById(activePlayerId) || PLAYERS[0];
+    const stats = FACEIT_AUDIT.players?.[player.id] || {};
+    const nadeStats = getPlayerNadeStats(player.id);
+    const activeMap = getActiveMap();
+
+    // 5-Player Quick Picker Strip
+    const pickerHtml = PLAYERS.map((p) => {
+      const isSelected = p.id === player.id;
+      return `
+        <button type="button" class="picker-card ${isSelected ? "is-active" : ""}" data-action="pick-role-player" data-player-id="${esc(p.id)}">
+          <span class="picker-avatar" style="background:${p.color}">${esc(p.shortTag)}</span>
+          <div>
+            <span class="picker-name">${esc(getHandle(p.id))}</span>
+            <span class="picker-role">${esc(p.role)}</span>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    // 7-Map CT & T Position Cheat Table
+    const posRowsHtml = ALL_MAPS.map((m) => {
+      const tier = MAP_TIERS[m.id] || { badge: "POOL", color: "#94a3b8" };
+      const ct = m.positions?.ct?.[player.id] || {};
+      const t = m.positions?.t?.[player.id] || {};
+      return `
+        <tr class="is-clickable" data-action="jump-map-match" data-map-id="${esc(m.id)}">
           <td>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong>${esc(m.name)}</strong>
-              <span class="tier-chip" style="--tier-color:${esc(tier.color)}"><span class="tier-dot"></span>${esc(tier.label)}</span>
+            <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text-primary)">
+              <span class="tier-dot" style="background:${tier.color}"></span>
+              <span>${esc(m.name)}</span>
             </div>
           </td>
           <td>
-            ${ctPos ? `<span class="pos-spot">${esc(ctPos.spot || "-")}</span> <span style="color:var(--text-secondary);margin-left:4px;">${esc(ctPos.role || "")}</span>` : "-"}
+            <strong style="color:var(--cyan)">${esc(ct.spot || "Anchor/Rotator")}</strong>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(ct.job || "")}</div>
           </td>
           <td>
-            ${tPos ? `<span class="pos-spot">${esc(tPos.spot || "-")}</span> <span style="color:var(--text-secondary);margin-left:4px;">${esc(tPos.role || "")}</span>` : "-"}
+            <strong style="color:var(--amber)">${esc(t.spot || "Pack/Lurk")}</strong>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(t.job || "")}</div>
           </td>
         </tr>
       `;
     }).join("");
 
-    return `
-      <div class="bento-top-grid">
-        <section class="player-hero-bento" style="--p-color:${esc(player.color)}">
-          <div class="player-hero-top">
-            <div>
-              <h2 class="player-hero-name">
-                <span class="p-dot" style="--p-color:${esc(player.color)};width:12px;height:12px;"></span>
-                <span>${esc(player.displayName)}</span>
-                <span class="badge">${esc(player.role || "")}</span>
-              </h2>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px;color:var(--text-secondary);">
-                ${player.tArchetype ? `<span><strong>T:</strong> ${esc(player.tArchetype)}</span>` : ""}
-                ${player.ctArchetype ? `<span><strong>CT:</strong> ${esc(player.ctArchetype)}</span>` : ""}
-              </div>
-            </div>
+    // Nade Checklist for Active Map
+    const mapSwitchPills = ALL_MAPS.map((m) => `
+      <button type="button" class="filter-chip ${m.id === activeMap.id ? "is-active" : ""}" data-action="select-map" data-map-id="${esc(m.id)}">${esc(m.name)}</button>
+    `).join("");
 
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              ${
-                fp
-                  ? `<span class="elo-badge">FACEIT Lvl ${esc(fp.level)} | ${esc(fp.elo)} ELO (Peak ${esc(fp.peakElo)})</span>`
-                  : ""
-              }
-              ${
-                fp?.profileUrl
-                  ? `<a class="ext-link-btn" href="${esc(fp.profileUrl)}" target="_blank" rel="noopener noreferrer">FACEIT ${ICONS.external}</a>`
-                  : ""
-              }
+    const allMapNades = activeMap.keyNades || [];
+    const filteredNades = allMapNades.filter((n) => {
+      if (state.nadeOnlyMine && n.player !== player.id) return false;
+      if (state.nadeSideFilter !== "ALL" && n.side.toUpperCase() !== state.nadeSideFilter) return false;
+      if (state.nadeTypeFilter !== "ALL" && normalizeNadeType(n.type) !== state.nadeTypeFilter) return false;
+      const mastered = isNadeMastered(activeMap.id, n);
+      if (state.nadeMasteryFilter === "MASTERED" && !mastered) return false;
+      if (state.nadeMasteryFilter === "UNLEARNED" && mastered) return false;
+      return true;
+    });
+
+    const nadeCardsHtml = filteredNades.map((nade) => {
+      const mastered = isNadeMastered(activeMap.id, nade);
+      const nadeKey = getNadeKey(activeMap.id, nade);
+      const owner = getPlayerById(nade.player);
+      const nType = normalizeNadeType(nade.type);
+      return `
+        <article class="nade-card ${mastered ? "is-mastered" : ""}">
+          <div class="drawer-nade-top">
+            <h4 class="drawer-nade-name">${esc(nade.name)}</h4>
+            <label class="mastery-check">
+              <input type="checkbox" data-action="toggle-nade" data-map-id="${esc(activeMap.id)}" data-nade-key="${esc(nadeKey)}" ${mastered ? "checked" : ""}>
+              <span>Mastered</span>
+            </label>
+          </div>
+          <div class="drawer-nade-meta">
+            <span class="badge ${nade.side === "T" ? "badge-amber" : "badge-cyan"}">${esc(nade.side)}-Side</span>
+            <span class="badge">${esc(nType)}</span>
+            <span class="badge">${esc(nade.throwType || "Standard")}</span>
+            ${owner ? `<span class="badge" style="color:${owner.color};border-color:${owner.color}55">${esc(getHandle(owner.id))}</span>` : ""}
+          </div>
+          <p class="drawer-nade-detail"><strong>From:</strong> ${esc(nade.from || "Map guide")} ${nade.usedIn ? `| <strong>Strat:</strong> ${esc(nade.usedIn)}` : ""}</p>
+          <p class="drawer-nade-tip">${esc(nade.tip || "")}</p>
+        </article>
+      `;
+    }).join("");
+
+    return `
+      <div class="player-picker-strip" role="group" aria-label="Select player study sheet">
+        ${pickerHtml}
+      </div>
+
+      <div class="role-bento-grid">
+        <section class="card card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <h2 class="section-heading">${esc(getHandle(player.id))} | ${esc(player.role)}</h2>
+              <p class="section-sub">FACEIT Season 10 Snapshot (${esc(stats.matchesS10 || 0)} matches)</p>
             </div>
+            ${stats.profileUrl ? `
+              <a class="btn btn-sm" href="${esc(stats.profileUrl)}" target="_blank" rel="noopener noreferrer">
+                <span>FACEIT Profile</span>
+                ${ICONS.external}
+              </a>
+            ` : ""}
           </div>
 
-          ${
-            fp
-              ? `
-                <div class="kpi-strip-4">
-                  <div class="kpi-tile">
-                    <span class="kpi-label">K/D Ratio</span>
-                    <span class="kpi-val">${esc(fp.kd)}</span>
-                    <span class="kpi-sub">WR: ${esc(fp.winRateS10)}</span>
-                  </div>
-                  <div class="kpi-tile">
-                    <span class="kpi-label">ADR</span>
-                    <span class="kpi-val">${esc(fp.adr)}</span>
-                    <span class="kpi-sub">HS: ${esc(fp.hs)}</span>
-                  </div>
-                  <div class="kpi-tile">
-                    <span class="kpi-label">Opening %</span>
-                    <span class="kpi-val">${esc(fp.openingPct)}</span>
-                    <span class="kpi-sub">Clutches: ${esc(fp.clutches)}</span>
-                  </div>
-                  <div class="kpi-tile">
-                    <span class="kpi-label">Traded % / Util</span>
-                    <span class="kpi-val is-warn">${esc(fp.tradedPct)}</span>
-                    <span class="kpi-sub">Util Dmg: ${esc(fp.utilDmg)}</span>
-                  </div>
-                </div>
-              `
-              : ""
-          }
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">FACEIT Level</span>
+              <span class="stat-value">Lvl ${esc(stats.level ?? "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">ELO / Peak</span>
+              <span class="stat-value">${esc(stats.elo ?? "-")} / ${esc(stats.peakElo ?? "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">K/D Ratio</span>
+              <span class="stat-value">${esc(stats.kd || "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">ADR</span>
+              <span class="stat-value">${esc(stats.adr || "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Opening %</span>
+              <span class="stat-value">${esc(stats.openingPct || "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Util Dmg / Rd</span>
+              <span class="stat-value">${esc(stats.utilDmg || "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Deaths Traded</span>
+              <span class="stat-value" style="color:var(--amber)">${esc(stats.tradedPct || "-")}</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Win Rate S10</span>
+              <span class="stat-value">${esc(stats.winRateS10 || "-")}</span>
+            </div>
+          </div>
         </section>
 
-        <section class="ring-bento-card">
-          <div class="section-kicker">Nade Mastery (All ${ALL_MAPS.length} Maps)</div>
-          <div class="ring-svg-box">
-            <svg width="114" height="114" viewBox="0 0 114 114" aria-hidden="true">
-              <circle cx="57" cy="57" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="8" />
-              <circle
-                cx="57"
-                cy="57"
-                r="${r}"
-                fill="none"
-                stroke="#22c55e"
-                stroke-width="8"
-                stroke-linecap="round"
-                stroke-dasharray="${circ.toFixed(1)}"
-                stroke-dashoffset="${offset.toFixed(1)}"
-                transform="rotate(-90 57 57)"
-              />
-            </svg>
-            <div class="ring-center-text">
-              <span class="ring-pct">${mastery.pct}%</span>
-              <span class="ring-count">${mastery.mastered}/${mastery.total}</span>
+        <section class="card card-pad">
+          <h2 class="section-heading">#1 Coaching Fix &amp; Daily Drill</h2>
+          <p class="section-sub">Strength: ${esc(stats.strength || player.tArchetype)}</p>
+
+          <div class="coach-block">
+            <div class="coach-block-title">Priority Fix</div>
+            <p>${esc(stats.fix || "Stay connected to your trade partner.")}</p>
+          </div>
+
+          <div class="drill-block">
+            <strong style="color:var(--cyan)">Daily 20-Min Routine:</strong> ${esc(stats.dailyDrill || "10m Aim Botz + 10m FFA DM")}
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-head">
+              <span>Personal Nade Mastery (All 7 Maps)</span>
+              <span class="mono">${nadeStats.mastered} / ${nadeStats.total} (${nadeStats.pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${nadeStats.pct}%"></div>
             </div>
           </div>
-          <button type="button" class="btn-action" data-jump-player-nades="${esc(playerId)}">
-            Practice My Nades
-          </button>
         </section>
       </div>
 
-      ${
-        fp
-          ? `
-            <div class="coaching-bento-grid">
-              <div class="coaching-card is-strength">
-                <span class="coaching-card-label">Key Strength</span>
-                <div class="coaching-card-body">${esc(fp.strength)}</div>
-              </div>
-              <div class="coaching-card is-leak">
-                <span class="coaching-card-label">#1 Leak</span>
-                <div class="coaching-card-body">${esc(fp.leak)}</div>
-              </div>
-              <div class="coaching-card is-fix">
-                <span class="coaching-card-label">Coaching Fix</span>
-                <div class="coaching-card-body">${esc(fp.fix)}</div>
-              </div>
-              <div class="coaching-card is-drill">
-                <span class="coaching-card-label">20-Min Daily Drill</span>
-                <div class="coaching-card-body">${esc(fp.dailyDrill)}</div>
-              </div>
-            </div>
-          `
-          : ""
-      }
+      <div class="stack-lg">
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">7-Map CT &amp; T Position Cheat Table</h2>
+            <p class="section-sub">Click any map row to jump straight into Match Mode for that map.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Map</th>
+                  <th>CT-Side Default Spot &amp; Job</th>
+                  <th>T-Side Default Spot &amp; Job</th>
+                </tr>
+              </thead>
+              <tbody>${posRowsHtml}</tbody>
+            </table>
+          </div>
+        </section>
 
-      <section class="table-card">
-        <div class="table-card-head">
-          <h3 class="table-card-title">${esc(player.displayName)} | ${ALL_MAPS.length}-Map CT &amp; T Position Cheat Table</h3>
-          <span class="badge badge-ct">Click any map to switch</span>
-        </div>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Map</th>
-                <th>CT Spot &amp; Role</th>
-                <th>T Spot &amp; Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${cheatRows}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section class="card card-pad">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
+            <div>
+              <h2 class="section-heading">Nade Checklist: ${esc(activeMap.name)}</h2>
+              <p class="section-sub">Check off lineups as you lock them in on MatchZy .prac.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-primary btn-sm" href="${esc(activeMap.csnadesUrl || "https://csnades.gg/guides")}" target="_blank" rel="noopener noreferrer">
+                <span>csnades.gg (${esc(activeMap.name)})</span>
+                ${ICONS.external}
+              </a>
+              <a class="btn btn-sm" href="${esc(activeMap.cs2appUrl || "https://www.cs2.app/nade-directory")}" target="_blank" rel="noopener noreferrer">
+                <span>cs2.app Lineups</span>
+                ${ICONS.external}
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-group" aria-label="Choose map">${mapSwitchPills}</div>
+          </div>
+
+          <div class="filter-bar" style="margin-top:0">
+            <div class="filter-group">
+              ${["ALL", "T", "CT"].map((s) => `
+                <button type="button" class="filter-chip ${state.nadeSideFilter === s ? "is-active" : ""}" data-action="filter-nade-side" data-value="${s}">${s === "ALL" ? "All Sides" : `${s}-Side`}</button>
+              `).join("")}
+            </div>
+            <div class="filter-group">
+              ${["ALL", "Smoke", "Molly", "Flash", "HE"].map((t) => `
+                <button type="button" class="filter-chip ${state.nadeTypeFilter === t ? "is-active" : ""}" data-action="filter-nade-type" data-value="${t}">${t === "ALL" ? "All Types" : t}</button>
+              `).join("")}
+            </div>
+            <div class="filter-group">
+              ${[
+                { id: "ALL", label: "All" },
+                { id: "UNLEARNED", label: "To Learn" },
+                { id: "MASTERED", label: "Mastered" }
+              ].map((m) => `
+                <button type="button" class="filter-chip ${state.nadeMasteryFilter === m.id ? "is-active" : ""}" data-action="filter-nade-mastery" data-value="${m.id}">${m.label}</button>
+              `).join("")}
+              <button type="button" class="filter-chip ${state.nadeOnlyMine ? "is-active" : ""}" data-action="toggle-nade-mine">Only ${esc(getHandle(player.id))}</button>
+            </div>
+          </div>
+
+          <div class="nade-grid">
+            ${nadeCardsHtml || `<div class="drawer-note">No nades match your current filters on ${esc(activeMap.name)}.</div>`}
+          </div>
+        </section>
+      </div>
     `;
   }
 
-  function renderRosterBentoGrid() {
-    const cards = PLAYERS.map((rawP) => {
-      const p = getPlayer(rawP.id);
-      const fp = FACEIT_AUDIT.players ? FACEIT_AUDIT.players[p.id] : null;
-      const mastery = getPersonalNadeMastery(p.id);
+  // =========================================================================
+  // Workspace 3: Team Prep (4 Clean Sub-Tabs)
+  // =========================================================================
+  function renderTeamPrep() {
+    const tabs = [
+      { id: "veto", label: "Map Veto (BO1 / BO3)" },
+      { id: "economy", label: "MR12 Economy" },
+      { id: "audit", label: "FACEIT Team Audit" },
+      { id: "configs", label: "Configs & Training" }
+    ];
+
+    const subtabBarHtml = tabs.map((t) => `
+      <button type="button" class="subtab-btn ${state.prepTab === t.id ? "is-active" : ""}" data-action="select-prep-tab" data-prep-tab="${t.id}">
+        ${esc(t.label)}
+      </button>
+    `).join("");
+
+    let contentHtml = "";
+    if (state.prepTab === "veto") contentHtml = renderPrepVeto();
+    else if (state.prepTab === "economy") contentHtml = renderPrepEconomy();
+    else if (state.prepTab === "audit") contentHtml = renderPrepAudit();
+    else contentHtml = renderPrepConfigs();
+
+    return `
+      <div class="subtab-bar" role="tablist" aria-label="Team Prep Sections">${subtabBarHtml}</div>
+      ${contentHtml}
+    `;
+  }
+
+  function renderPrepVeto() {
+    const sequence = VETO_SEQUENCES[state.vetoFormat] || VETO_SEQUENCES.bo1;
+    const stepIndex = state.vetoActions.length;
+    const isComplete = stepIndex >= sequence.length;
+    const currentStep = isComplete ? null : sequence[stepIndex];
+
+    const actionByMap = {};
+    state.vetoActions.forEach((act, idx) => {
+      actionByMap[act.mapId] = { ...act, stepNumber: idx + 1 };
+    });
+
+    const remainingMaps = ALL_MAPS.filter((m) => !actionByMap[m.id]);
+    const deciderMap = isComplete && remainingMaps.length === 1 ? remainingMaps[0] : null;
+
+    const stepTrackHtml = sequence.map((step, idx) => {
+      const done = idx < stepIndex;
+      const current = idx === stepIndex;
+      const who = step.actor === "Bucees Bandits" ? "BB" : "OPP";
+      return `<span class="veto-step-pill ${done ? "is-complete" : ""} ${current ? "is-current" : ""}">${idx + 1}. ${who} ${step.action}</span>`;
+    }).join("") + `<span class="veto-step-pill ${isComplete ? "is-complete" : ""}">7. DECIDER</span>`;
+
+    const picksList = state.vetoActions.filter((a) => a.action === "PICK");
+    let statusTitle = "";
+    let statusSub = "";
+    if (isComplete && deciderMap) {
+      if (state.vetoFormat === "bo3") {
+        const map1 = ALL_MAPS.find((m) => m.id === picksList[0]?.mapId)?.name || "-";
+        const map2 = ALL_MAPS.find((m) => m.id === picksList[1]?.mapId)?.name || "-";
+        statusTitle = `BO3 Locked: Map 1 ${map1} | Map 2 ${map2} | Decider ${deciderMap.name}`;
+      } else {
+        statusTitle = `BO1 Match Map Locked: ${deciderMap.name}`;
+      }
+      statusSub = "Click Reset Veto to run another scenario or jump into Match Mode.";
+    } else if (currentStep) {
+      statusTitle = `Step ${stepIndex + 1} of ${sequence.length}: ${currentStep.actor} ${currentStep.action}`;
+      statusSub = `Click any available map below to ${currentStep.action.toLowerCase()} it.`;
+    }
+
+    const cardsHtml = ALL_MAPS.map((map) => {
+      const tier = MAP_TIERS[map.id] || { badge: "POOL", color: "#94a3b8" };
+      const act = actionByMap[map.id];
+      const isDecider = deciderMap && deciderMap.id === map.id;
+
+      let stateClass = "is-available";
+      let stateLabel = "AVAILABLE";
+      let overlayHtml = "";
+
+      if (act && act.action === "BAN") {
+        stateClass = "is-banned";
+        stateLabel = `BANNED (${act.actor === "Bucees Bandits" ? "BB" : "OPP"})`;
+        overlayHtml = `<div class="veto-state-overlay" style="color:var(--red)">BANNED</div>`;
+      } else if (act && act.action === "PICK") {
+        stateClass = "is-picked";
+        stateLabel = `PICKED (${act.actor === "Bucees Bandits" ? "BB" : "OPP"})`;
+        overlayHtml = `<div class="veto-state-overlay" style="color:var(--cyan)">PICKED</div>`;
+      } else if (isDecider) {
+        stateClass = "is-decider";
+        stateLabel = "DECIDER MAP";
+        overlayHtml = `<div class="veto-state-overlay" style="color:var(--green)">DECIDER</div>`;
+      }
+
       return `
-        <button
-          type="button"
-          class="roster-bento-card"
-          data-quick-player="${esc(p.id)}"
-          style="--p-color:${esc(p.color)}"
-        >
-          <div class="roster-bento-head">
-            <span class="roster-bento-name">${esc(p.displayName)}</span>
-            <span class="badge">${esc(p.shortRole)}</span>
+        <button type="button" class="veto-map-card ${stateClass}" data-action="veto-click-map" data-map-id="${esc(map.id)}" ${stateClass !== "is-available" ? "disabled" : ""}>
+          <div class="veto-map-thumb">
+            <img src="assets/radars/${esc(map.id)}.png" alt="${esc(map.name)} radar preview">
+            ${overlayHtml}
           </div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.35;">
-            ${esc(p.tArchetype || p.role || "")}
+          <div class="veto-map-info">
+            <div class="veto-map-head">
+              <span class="veto-map-name">${esc(map.name)}</span>
+              <span class="badge" style="color:${tier.color};border-color:${tier.color}55">${esc(tier.badge)}</span>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--text-muted)">${esc(stateLabel)}</span>
           </div>
-          ${
-            fp
-              ? `
-                <div class="roster-bento-stats">
-                  <div class="mini-stat-box">ELO<strong>${esc(fp.elo)}</strong></div>
-                  <div class="mini-stat-box">ADR<strong>${esc(fp.adr.split(" ")[0])}</strong></div>
-                  <div class="mini-stat-box">K/D<strong>${esc(fp.kd.split(" ")[0])}</strong></div>
-                  <div class="mini-stat-box">Nades<strong>${mastery.mastered}/${mastery.total}</strong></div>
-                </div>
-              `
-              : ""
-          }
         </button>
       `;
     }).join("");
 
     return `
-      <section style="display:flex;flex-direction:column;gap:10px;">
-        <div class="table-card-head">
-          <h2 class="table-card-title">Bucees Bandits 5-Player Roster (Click any card for Personal Hub)</h2>
-          <span class="badge badge-green">ESEA S60 Active 5</span>
-        </div>
-        <div class="roster-bento-grid">${cards}</div>
-      </section>
-    `;
-  }
-
-  function renderRadarSvg(map) {
-    const pos = map.positions || {};
-    const zones = Array.isArray(pos.zones) ? pos.zones : [];
-    const ctPins = Array.isArray(pos.ctPins) ? pos.ctPins : [];
-    const tPins = Array.isArray(pos.tPins) ? pos.tPins : [];
-
-    const gridLines = [20, 40, 60, 80]
-      .map(
-        (v) => `
-        <line x1="${v}" y1="0" x2="${v}" y2="100" stroke="#1e293b" stroke-width="0.35" stroke-dasharray="1.5 1.5" />
-        <line x1="0" y1="${v}" x2="100" y2="${v}" stroke="#1e293b" stroke-width="0.35" stroke-dasharray="1.5 1.5" />
-      `
-      )
-      .join("");
-
-    const zoneLabels = zones
-      .map((z) => {
-        const zx = Math.max(8, Math.min(92, Number(z.x) || 50));
-        const zy = Math.max(6, Math.min(94, Number(z.y) || 50));
-        return `
-          <text
-            x="${zx}"
-            y="${zy}"
-            text-anchor="middle"
-            dominant-baseline="middle"
-            fill="#64748b"
-            font-size="3.0"
-            font-family="JetBrains Mono, Consolas, monospace"
-            font-weight="600"
-            letter-spacing="0.06em"
-            style="paint-order: stroke fill; stroke: #040814; stroke-width: 1.4px; pointer-events: none;"
-          >${esc(String(z.label || "").toUpperCase())}</text>
-        `;
-      })
-      .join("");
-
-    const renderPins = (pins, pinSide) =>
-      pins
-        .map((pin) => {
-          const player = getPlayer(pin.player);
-          const px = Math.max(5, Math.min(95, Number(pin.x) || 50));
-          const py = Math.max(6, Math.min(92, Number(pin.y) || 50));
-          const focusCls = getFocusClass(player.id);
-          const isFocused = focusCls === "is-focused";
-          const radius = isFocused ? 4.2 : 3.3;
-          const ringColor =
-            state.radarSide === "both"
-              ? pinSide === "ct"
-                ? "#38bdf8"
-                : "#f59e0b"
-              : "#f8fafc";
-          const labelY = py > 83 ? py - 5.4 : py + 5.8;
-          const shortCode = (player.shortTag || player.name || "P").slice(0, 3).toUpperCase();
-
-          return `
-            <g class="radar-pin-group ${focusCls}" data-pin-player="${esc(player.id)}">
-              ${
-                isFocused
-                  ? `<circle cx="${px}" cy="${py}" r="${radius + 2.2}" fill="none" stroke="${esc(player.color)}" stroke-width="0.7" stroke-opacity="0.75" />`
-                  : ""
-              }
-              <circle
-                cx="${px}"
-                cy="${py}"
-                r="${radius}"
-                fill="${esc(player.color || "#94a3b8")}"
-                stroke="${ringColor}"
-                stroke-width="${state.radarSide === "both" ? "1.1" : "0.75"}"
-              />
-              <text
-                x="${px}"
-                y="${py + 0.2}"
-                text-anchor="middle"
-                dominant-baseline="middle"
-                fill="#020617"
-                font-size="2.1"
-                font-family="JetBrains Mono, Consolas, monospace"
-                font-weight="700"
-                style="pointer-events: none;"
-              >${esc(shortCode)}</text>
-              <text
-                x="${px}"
-                y="${labelY}"
-                text-anchor="middle"
-                dominant-baseline="middle"
-                fill="#f8fafc"
-                font-size="2.7"
-                font-family="Inter, sans-serif"
-                font-weight="700"
-                style="paint-order: stroke fill; stroke: #040814; stroke-width: 1.6px; pointer-events: none;"
-              >${esc(pin.label || player.displayName)}</text>
-            </g>
-          `;
-        })
-        .join("");
-
-    const showCt = state.radarSide === "ct" || state.radarSide === "both";
-    const showT = state.radarSide === "t" || state.radarSide === "both";
-
-    return `
-      <svg class="radar-svg" viewBox="0 0 100 100" role="img" aria-label="${esc(map.name)} tactical schematic radar">
-        <rect x="0.5" y="0.5" width="99" height="99" fill="none" stroke="#1e293b" stroke-width="0.6" />
-        ${gridLines}
-        <line x1="50" y1="0" x2="50" y2="100" stroke="#334155" stroke-width="0.4" />
-        <line x1="0" y1="50" x2="100" y2="50" stroke="#334155" stroke-width="0.4" />
-        ${zoneLabels}
-        ${showT ? renderPins(tPins, "t") : ""}
-        ${showCt ? renderPins(ctPins, "ct") : ""}
-      </svg>
-    `;
-  }
-
-  function renderPositionCard(posMap, side, defaultName) {
-    const orderedIds = getOrderedPlayerIds(posMap);
-    const itemsHtml = orderedIds
-      .filter((pid) => posMap && posMap[pid])
-      .map((pid) => {
-        const player = getPlayer(pid);
-        const entry = posMap[pid];
-        if (
-          !matchesSearch([
-            player.displayName,
-            player.name,
-            entry.spot,
-            entry.role,
-            entry.job,
-            entry.fallback,
-            defaultName
-          ])
-        ) {
-          return "";
-        }
-        const focusCls = getFocusClass(pid);
-        const hoverCls = state.hoveredPinPlayer === pid ? "is-radar-hover" : "";
-
-        return `
-          <div
-            class="pos-player-item ${focusCls} ${hoverCls}"
-            data-pos-player="${esc(pid)}"
-            style="--p-color:${esc(player.color || "#94a3b8")}"
-          >
-            <div class="pos-player-top">
-              <span class="player-tag">
-                <span class="player-swatch"></span>
-                <span>${esc(player.displayName)}</span>
-                ${entry.role ? `<span class="badge">${esc(entry.role)}</span>` : ""}
-              </span>
-              ${entry.spot ? `<span class="pos-spot">${esc(entry.spot)}</span>` : ""}
-            </div>
-            ${entry.job ? `<div class="pos-job">${esc(entry.job)}</div>` : ""}
-            ${entry.fallback ? `<div class="pos-fallback">Fallback: ${esc(entry.fallback)}</div>` : ""}
+      <div class="card card-pad">
+        <div class="veto-toolbar">
+          <div>
+            <h2 class="section-heading">Interactive ESEA Map Veto Simulator</h2>
+            <p class="section-sub">Recommended Permaban: ${esc(META.recommendedPermaban || "Anubis")}</p>
           </div>
-        `;
-      })
-      .join("");
-
-    return `
-      <article class="pos-card ${side === "ct" ? "side-ct" : "side-t"}">
-        <div class="pos-card-head">
-          <h3 class="pos-card-title">${side === "ct" ? "CT Default" : "T Default"}: ${esc(defaultName || "Standard")}</h3>
-          <span class="badge ${side === "ct" ? "badge-ct" : "badge-t"}">${side.toUpperCase()}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="side-segment" role="group" aria-label="Veto format">
+              <button type="button" class="side-btn is-ct ${state.vetoFormat === "bo1" ? "is-active" : ""}" data-action="set-veto-format" data-format="bo1">BO1 (6 Bans)</button>
+              <button type="button" class="side-btn is-ct ${state.vetoFormat === "bo3" ? "is-active" : ""}" data-action="set-veto-format" data-format="bo3">BO3 (B-B-P-P-B-B)</button>
+            </div>
+            <button type="button" class="btn btn-sm" data-action="reset-veto">
+              ${ICONS.refresh}
+              <span>Reset Veto</span>
+            </button>
+          </div>
         </div>
-        ${itemsHtml || `<div class="empty-state">No matching ${side.toUpperCase()} positions.</div>`}
+
+        <div class="veto-banner ${isComplete ? "is-done" : ""}">
+          <div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:700">${esc(statusTitle)}</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">${esc(statusSub)}</div>
+          </div>
+          <div class="veto-step-track">${stepTrackHtml}</div>
+        </div>
+
+        <div class="veto-grid">${cardsHtml}</div>
+      </div>
+    `;
+  }
+
+  function renderPrepEconomy() {
+    const eco = MATCH_TOOLS.economyMR12 || {};
+    const lossRows = (eco.lossBonus || []).map((row) => `
+      <tr>
+        <td style="font-weight:600;color:var(--text-primary)">${esc(row.streak)}</td>
+        <td class="mono" style="font-weight:700;color:var(--green)">${esc(row.amount)}</td>
+        <td>${esc(row.note)}</td>
+      </tr>
+    `).join("");
+
+    const ruleCards = (eco.buyRules || []).map((rule) => `
+      <article class="eco-rule-card">
+        <h4>${esc(rule.title)}</h4>
+        <p class="eco-rule-line"><strong style="color:var(--amber)">T-Side:</strong> ${esc(rule.tRule)}</p>
+        <p class="eco-rule-line"><strong style="color:var(--cyan)">CT-Side:</strong> ${esc(rule.ctRule)}</p>
       </article>
-    `;
-  }
+    `).join("");
 
-  function renderMyHubView(map) {
-    if (!map) return renderMissingDataNotice();
-    const pos = map.positions;
-    const topSection =
-      state.focusPlayer !== "all"
-        ? renderPersonalBentoHub(state.focusPlayer)
-        : renderRosterBentoGrid();
-
-    if (!pos) {
-      return `${topSection}<div class="empty-state">No position data available for ${esc(map.name)}.</div>`;
-    }
-
-    return `
-      ${topSection}
-      <div class="pos-layout">
-        <section class="radar-panel">
-          <div class="radar-header">
-            <h3 class="radar-title">${esc(map.name)} Tactical Radar</h3>
-            <div class="seg-group" role="group" aria-label="Radar Side Toggle">
-              <button type="button" class="seg-btn ${state.radarSide === "ct" ? "is-active" : ""}" data-side="ct">CT</button>
-              <button type="button" class="seg-btn ${state.radarSide === "t" ? "is-active" : ""}" data-side="t">T</button>
-              <button type="button" class="seg-btn ${state.radarSide === "both" ? "is-active" : ""}" data-side="both">Both</button>
+    const pistolRows = (eco.pistolDefaults || []).map((row) => {
+      const p = getPlayerById(row.player);
+      return `
+        <tr>
+          <td>
+            <div class="player-chip">
+              <span class="player-chip-dot" style="background:${p ? p.color : "#38bdf8"}"></span>
+              <span>${esc(getHandle(row.player))}</span>
             </div>
-          </div>
-          <div class="radar-svg-wrap" id="radar-svg-wrap">
-            ${renderRadarSvg(map)}
-          </div>
-          <div class="radar-legend">
-            <span>Click pin to focus player</span>
-            <span>${state.radarSide === "both" ? "Ring: Cyan=CT | Amber=T" : "Schematic 0-100 grid"}</span>
-          </div>
-        </section>
-
-        <section class="pos-cards-col">
-          ${renderPositionCard(pos.ct || {}, "ct", pos.ctDefaultName)}
-          ${renderPositionCard(pos.t || {}, "t", pos.tDefaultName)}
-        </section>
-      </div>
-    `;
-  }
-
-  // ==========================================================================
-  // Tab 4: Sleek Nade Library
-  // ==========================================================================
-
-  function getNadeTypeClass(type) {
-    const t = String(type || "").toLowerCase();
-    if (t.includes("smoke")) return "type-smoke";
-    if (t.includes("flash")) return "type-flash";
-    if (t.includes("molly") || t.includes("molotov") || t.includes("inc")) return "type-molly";
-    if (t.includes("he")) return "type-he";
-    return "type-smoke";
-  }
-
-  function renderNadeMatrix(map) {
-    if (!map) return renderMissingDataNotice();
-    const allNades = Array.isArray(map.keyNades) ? map.keyNades : [];
-
-    const totalCount = allNades.length;
-    const masteredCount = allNades.filter((n) => !!state.masteredNades[getNadeKey(map.id, n)]).length;
-    const pct = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
-
-    const filtered = allNades.filter((nade) => {
-      if (state.nadeSideFilter !== "ALL" && String(nade.side || "").toUpperCase() !== state.nadeSideFilter) {
-        return false;
-      }
-      if (state.nadeTypeFilter !== "ALL") {
-        if (getNadeTypeClass(nade.type) !== getNadeTypeClass(state.nadeTypeFilter)) return false;
-      }
-      if (state.nadePlayerFilter !== "ALL" && String(nade.player || "").toLowerCase() !== state.nadePlayerFilter.toLowerCase()) {
-        return false;
-      }
-      const key = getNadeKey(map.id, nade);
-      const isMastered = !!state.masteredNades[key];
-      if (state.nadeMasteryFilter === "MASTERED" && !isMastered) return false;
-      if (state.nadeMasteryFilter === "TODO" && isMastered) return false;
-
-      return matchesSearch([
-        nade.name,
-        nade.side,
-        nade.type,
-        nade.player,
-        nade.throwType,
-        nade.from,
-        nade.usedIn,
-        nade.tip
-      ]);
-    });
-
-    const cardsHtml = filtered.length
-      ? filtered
-          .map((nade) => {
-            const player = getPlayer(nade.player);
-            const key = getNadeKey(map.id, nade);
-            const isMastered = !!state.masteredNades[key];
-            const focusCls = getFocusClass(player.id);
-            const sideUpper = String(nade.side || "").toUpperCase();
-
-            return `
-              <article
-                class="nade-card ${isMastered ? "is-mastered" : ""} ${focusCls}"
-                style="--p-color:${esc(player.color || "#94a3b8")}"
-              >
-                <div class="nade-card-top">
-                  <div class="nade-title-row">
-                    <span class="badge ${sideUpper === "T" ? "badge-t" : "badge-ct"}">${esc(sideUpper || "-")}</span>
-                    <span class="nade-type-badge ${getNadeTypeClass(nade.type)}">${esc(nade.type || "Nade")}</span>
-                    <span class="nade-name">${esc(nade.name || "Lineup")}</span>
-                  </div>
-                  <label class="mastered-check">
-                    <input type="checkbox" class="nade-master-cb" data-nade-key="${esc(key)}" ${isMastered ? "checked" : ""}>
-                    <span>Done</span>
-                  </label>
-                </div>
-
-                <div class="nade-meta-line">
-                  <span class="player-tag">
-                    <span class="player-swatch"></span>
-                    <span>${esc(player.displayName)}</span>
-                  </span>
-                  ${nade.throwType ? `<span class="throw-keycap">${esc(nade.throwType)}</span>` : ""}
-                  ${nade.from ? `<span>From: <strong>${esc(nade.from)}</strong></span>` : ""}
-                  ${nade.usedIn ? `<span class="badge badge-t">${esc(nade.usedIn)}</span>` : ""}
-                </div>
-
-                ${nade.tip ? `<div class="nade-tip">${esc(nade.tip)}</div>` : ""}
-              </article>
-            `;
-          })
-          .join("")
-      : `<div class="empty-state" style="grid-column:1/-1;">No nades match current filters on ${esc(map.name)}.</div>`;
+          </td>
+          <td>${esc(row.tBuy)}</td>
+          <td>${esc(row.ctBuy)}</td>
+        </tr>
+      `;
+    }).join("");
 
     return `
-      <div class="nade-toolbar">
-        <div class="nade-filters">
-          <div class="seg-group" role="group" aria-label="Nade Side Filter">
-            ${["ALL", "T", "CT"]
-              .map(
-                (s) =>
-                  `<button type="button" class="seg-btn ${state.nadeSideFilter === s ? "is-active" : ""}" data-nade-side="${s}">${s}</button>`
-              )
-              .join("")}
+      <div class="stack-lg">
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">MR12 Loss Bonus Ladder</h2>
+            <p class="section-sub">Fast freeze-time money check for synced team buys.</p>
           </div>
-
-          <div class="seg-group" role="group" aria-label="Nade Type Filter">
-            ${["ALL", "Smoke", "Flash", "Molly", "HE"]
-              .map(
-                (t) =>
-                  `<button type="button" class="seg-btn ${state.nadeTypeFilter === t ? "is-active" : ""}" data-nade-type="${t}">${t}</button>`
-              )
-              .join("")}
-          </div>
-
-          <select id="nade-player-select" class="filter-select" aria-label="Filter nades by player">
-            <option value="ALL" ${state.nadePlayerFilter === "ALL" ? "selected" : ""}>All Players</option>
-            ${PLAYERS.map((rawP) => {
-              const p = getPlayer(rawP.id);
-              return `<option value="${esc(p.id)}" ${state.nadePlayerFilter === p.id ? "selected" : ""}>${esc(p.displayName)}</option>`;
-            }).join("")}
-          </select>
-
-          <select id="nade-mastery-select" class="filter-select" aria-label="Filter nades by mastery">
-            <option value="ALL" ${state.nadeMasteryFilter === "ALL" ? "selected" : ""}>All Status</option>
-            <option value="TODO" ${state.nadeMasteryFilter === "TODO" ? "selected" : ""}>Todo Only</option>
-            <option value="MASTERED" ${state.nadeMasteryFilter === "MASTERED" ? "selected" : ""}>Mastered Only</option>
-          </select>
-        </div>
-
-        <div class="mastery-meter">
-          <span>${esc(map.name)}: <strong class="mono">${masteredCount}/${totalCount}</strong> (${pct}%)</span>
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" style="width:${pct}%"></div>
-          </div>
-          ${map.csnadesUrl ? `<a class="ext-link-btn" href="${esc(map.csnadesUrl)}" target="_blank" rel="noopener noreferrer">csnades.gg ${ICONS.external}</a>` : ""}
-          ${map.cs2appUrl ? `<a class="ext-link-btn" href="${esc(map.cs2appUrl)}" target="_blank" rel="noopener noreferrer">cs2.app ${ICONS.external}</a>` : ""}
-        </div>
-      </div>
-
-      <div class="nade-grid">${cardsHtml}</div>
-    `;
-  }
-
-  // ==========================================================================
-  // Tab 5: Unified Team HQ (FACEIT Audit & Veto | Configs | Servers | Schedule)
-  // ==========================================================================
-
-  function renderTeamHqView(map) {
-    const audit = FACEIT_AUDIT;
-    const leak = audit.biggestLeak || null;
-    const vetoPlan = Array.isArray(audit.vetoPlan) ? audit.vetoPlan : [];
-    const auditPlayers = audit.players || {};
-    const proServers = Array.isArray(audit.proServers) ? audit.proServers : [];
-    const workshopMaps = Array.isArray(META.workshopMaps) ? META.workshopMaps : [];
-    const tools = Array.isArray(META.tools) ? META.tools : [];
-    const schedule = Array.isArray(META.weeklySchedule) ? META.weeklySchedule : [];
-    const matchZyCmds = Array.isArray(META.matchZyCommands) ? META.matchZyCommands : [];
-    const activeCfg = CONFIG_FILES.find((c) => c.id === state.selectedCfgId) || CONFIG_FILES[0];
-
-    const subSections = [
-      { id: "audit", label: "FACEIT Audit & Veto", icon: ICONS.shield },
-      { id: "configs", label: "Configs & Binds", icon: ICONS.terminal },
-      { id: "servers", label: "Workshop & Pro Servers", icon: ICONS.server },
-      { id: "schedule", label: "Weekly Schedule", icon: ICONS.calendar }
-    ];
-
-    let sectionHtml = "";
-
-    if (state.hqSection === "audit") {
-      const playerRows = PLAYERS.map((rawP) => {
-        const p = getPlayer(rawP.id);
-        const fp = auditPlayers[p.id];
-        if (!fp) return "";
-        const isFocused = state.focusPlayer === p.id;
-        return `
-          <tr class="${isFocused ? "is-active-row" : ""}" data-hq-player="${esc(p.id)}" title="Click to open ${esc(p.displayName)} Personal Hub">
-            <td>
-              <div class="player-tag" style="--p-color:${esc(p.color)}">
-                <span class="player-swatch"></span>
-                <span><strong>${esc(fp.handle)}</strong></span>
-                <span class="badge">${esc(p.shortRole)}</span>
-              </div>
-            </td>
-            <td class="mono">Lvl ${esc(fp.level)} (${esc(fp.elo)} / Pk ${esc(fp.peakElo)})</td>
-            <td class="mono">${esc(fp.winRateS10)}</td>
-            <td class="mono">${esc(fp.kd)}</td>
-            <td class="mono">${esc(fp.adr)}</td>
-            <td class="mono">${esc(fp.hs)}</td>
-            <td class="mono">${esc(fp.openingPct)}</td>
-            <td class="mono">${esc(fp.utilDmg)}</td>
-            <td class="mono" style="color:#fca5a5;">${esc(fp.tradedPct)}</td>
-            <td class="mono" style="color:#4ade80;">${esc(fp.clutches)}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const vetoCards = vetoPlan
-        .map(
-          (v) => `
-            <article class="veto-card" style="--v-color:${esc(v.color || "#38bdf8")}">
-              <div class="veto-card-head">
-                <h4 class="veto-tier">${esc(v.tier)}</h4>
-                <span class="veto-badge">${esc(v.badge)}</span>
-              </div>
-              <div class="veto-maps-row">
-                ${toArray(v.maps).map((m) => `<span class="veto-map-chip">${esc(m)}</span>`).join("")}
-              </div>
-              <div class="veto-text"><strong>Data:</strong> ${esc(v.evidence)}</div>
-              <div class="veto-text"><strong>Action:</strong> ${esc(v.action)}</div>
-            </article>
-          `
-        )
-        .join("");
-
-      sectionHtml = `
-        ${
-          leak
-            ? `
-              <section class="leak-alert-banner">
-                <div class="leak-tag" style="display:inline-flex;align-items:center;gap:6px;">${ICONS.alert} #1 TEAM LEAK | BUDDY RULE PRIORITY</div>
-                <h3 class="leak-title">${esc(leak.title)}</h3>
-                <div style="font-size:13.5px;color:var(--text-secondary);">${esc(leak.summary)}</div>
-                <div class="leak-fix-box"><strong>Immediate Fix:</strong> ${esc(leak.fix)}</div>
-              </section>
-            `
-            : ""
-        }
-
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">5-Player Live FACEIT Audit (Click any row for Personal Hub)</h3>
-            <span class="badge badge-ct">Season 10 Audit | ${esc(audit.auditDate || "2026-12-30")}</span>
-          </div>
-          <div class="data-table-wrap">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Player</th>
-                  <th>Lvl &amp; ELO</th>
-                  <th>Win Rate</th>
-                  <th>K/D</th>
-                  <th>ADR</th>
-                  <th>HS%</th>
-                  <th>Opening</th>
-                  <th>Util Dmg</th>
-                  <th>Traded %</th>
-                  <th>Clutches</th>
+                  <th>Loss Streak</th>
+                  <th>Bonus / Player</th>
+                  <th>Tactical Note</th>
                 </tr>
               </thead>
-              <tbody>
-                ${playerRows || `<tr><td colspan="10">No FACEIT player stats loaded.</td></tr>`}
-              </tbody>
+              <tbody>${lossRows}</tbody>
             </table>
           </div>
         </section>
 
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Season 60 Map Veto Planner</h3>
-            <span class="badge badge-green">4-Tier Pool Plan</span>
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">4 Core MR12 Buy Rules</h2>
+            <p class="section-sub">Never force alone when 4 teammates are saving.</p>
           </div>
-          <div class="veto-bento-grid">
-            ${vetoCards || `<div class="empty-state">No veto plan loaded.</div>`}
-          </div>
-        </section>
-      `;
-    } else if (state.hqSection === "configs") {
-      const cmdsFiltered = matchZyCmds.filter((c) => matchesSearch([c.cmd, c.purpose]));
-      sectionHtml = `
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Server &amp; Player Configs (1-Click Copy)</h3>
-            <button type="button" class="btn-action" id="copy-active-cfg">${ICONS.copy}<span>Copy ${esc(activeCfg.filename)}</span></button>
-          </div>
-
-          <div class="cfg-tabs" role="tablist" aria-label="CS2 Config Files">
-            ${CONFIG_FILES.map(
-              (cfg) => `
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="${cfg.id === activeCfg.id ? "true" : "false"}"
-                  class="cfg-tab-btn ${cfg.id === activeCfg.id ? "is-active" : ""}"
-                  data-cfg-id="${esc(cfg.id)}"
-                >${esc(cfg.filename)}</button>
-              `
-            ).join("")}
-          </div>
-
-          <div class="cfg-meta-bar">
-            <span>Path: <code class="mono">${esc(activeCfg.pathNote)}</code></span>
-            <span>Console: <span class="badge badge-ct">${esc(activeCfg.usage)}</span></span>
-          </div>
-
-          <pre class="cfg-pre">${esc(activeCfg.content)}</pre>
+          <div class="grid-2">${ruleCards}</div>
         </section>
 
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">MatchZy Server Commands</h3>
-            <span class="badge badge-ct">Chat / Console</span>
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">5-Player Pistol Round Buy Defaults</h2>
+            <p class="section-sub">Standardized Round 1 &amp; Round 13 utility split so nobody overlaps kits or smokes.</p>
           </div>
-          <div class="cmd-grid">
-            ${
-              cmdsFiltered.length
-                ? cmdsFiltered
-                    .map(
-                      (c) => `
-                        <div class="cmd-row">
-                          <span class="cmd-code">${esc(c.cmd)}</span>
-                          <span class="cmd-desc">${esc(c.purpose || "")}</span>
-                          <button type="button" class="btn-action" style="height:28px;padding:0 9px;font-size:11.5px;" data-copy-text="${esc(c.cmd)}">Copy</button>
-                        </div>
-                      `
-                    )
-                    .join("")
-                : `<div class="empty-state">No MatchZy commands loaded.</div>`
-            }
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>T-Side Pistol Buy</th>
+                  <th>CT-Side Pistol Buy</th>
+                </tr>
+              </thead>
+              <tbody>${pistolRows}</tbody>
+            </table>
           </div>
         </section>
-      `;
-    } else if (state.hqSection === "servers") {
-      const serversFiltered = proServers.filter((s) => matchesSearch([s.name, s.cost, s.bestFor]));
-      const workshopFiltered = workshopMaps.filter((w) => matchesSearch([w.name, w.replaces, w.category, w.howToUse]));
-      const toolsFiltered = tools.filter((t) => matchesSearch([t.name, t.cost, t.bestUse, t.howWeUseIt]));
+      </div>
+    `;
+  }
 
-      sectionHtml = `
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Free Pro Community Servers (DM, Retakes &amp; Executes)</h3>
-            <span class="badge badge-green">Free Tier</span>
-          </div>
-          <div class="bento-2col">
-            ${
-              serversFiltered.length
-                ? serversFiltered
-                    .map(
-                      (s) => `
-                        <div class="sub-bento-card">
-                          <div class="sub-bento-head">
-                            <span class="sub-bento-title"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ${ICONS.external}</a></span>
-                            <span class="badge badge-green">${esc(s.cost)}</span>
-                          </div>
-                          <div class="sub-bento-body">${esc(s.bestFor)}</div>
-                        </div>
-                      `
-                    )
-                    .join("")
-                : `<div class="empty-state">No servers loaded.</div>`
-            }
-          </div>
-        </section>
-
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Free Steam Workshop Maps (Refrag Replacements)</h3>
-            ${map?.workshopPrefire ? `<span class="badge badge-ct">${esc(map.name)}: ${esc(map.workshopPrefire)}</span>` : ""}
-          </div>
-          <div class="bento-2col">
-            ${
-              workshopFiltered.length
-                ? workshopFiltered
-                    .map(
-                      (w) => `
-                        <div class="sub-bento-card">
-                          <div class="sub-bento-head">
-                            <span class="sub-bento-title">${esc(w.name)}</span>
-                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                              ${w.dailyMins ? `<span class="badge badge-t">${esc(w.dailyMins)}m/day</span>` : ""}
-                              ${w.replaces ? `<span class="badge badge-green">${esc(w.replaces)}</span>` : ""}
-                            </div>
-                          </div>
-                          <div class="sub-bento-body">${esc(w.howToUse || "")}</div>
-                        </div>
-                      `
-                    )
-                    .join("")
-                : `<div class="empty-state">No workshop maps loaded.</div>`
-            }
-          </div>
-        </section>
-
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Workflow Tools Stack</h3>
-            <span class="badge">Zero / Minimal Spend</span>
-          </div>
-          <div class="bento-3col">
-            ${
-              toolsFiltered.length
-                ? toolsFiltered
-                    .map(
-                      (t) => `
-                        <div class="sub-bento-card">
-                          <div class="sub-bento-head">
-                            <span class="sub-bento-title">${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)} ${ICONS.external}</a>` : esc(t.name)}</span>
-                            ${t.cost ? `<span class="badge badge-green">${esc(t.cost)}</span>` : ""}
-                          </div>
-                          ${t.bestUse ? `<div class="sub-bento-body"><strong>Use:</strong> ${esc(t.bestUse)}</div>` : ""}
-                          ${t.howWeUseIt ? `<div class="sub-bento-body">${esc(t.howWeUseIt)}</div>` : ""}
-                        </div>
-                      `
-                    )
-                    .join("")
-                : `<div class="empty-state">No tools loaded.</div>`
-            }
-          </div>
-        </section>
-      `;
-    } else {
-      // Weekly Schedule + Comms Rule + IGL 4-Check
-      const scheduleFiltered = schedule.filter((s) => matchesSearch([s.day, s.focus, s.duration, s.checklist]));
-      const iglChecks = toArray(META.igl4Check);
-      sectionHtml = `
-        <section class="table-card">
-          <div class="table-card-head">
-            <h3 class="table-card-title">Weekly 2-Match ESEA Practice Schedule</h3>
-            <span class="badge badge-ct">Season 60 Cadence</span>
-          </div>
-          <div class="bento-2col">
-            ${
-              scheduleFiltered.length
-                ? scheduleFiltered
-                    .map((s) => {
-                      const checklist = toArray(s.checklist);
-                      return `
-                        <div class="sub-bento-card">
-                          <div class="sub-bento-head">
-                            <span class="sub-bento-title">${esc(s.day)}</span>
-                            ${s.duration ? `<span class="badge badge-ct">${esc(s.duration)}</span>` : ""}
-                          </div>
-                          <div style="font-size:12.5px;color:var(--text-primary);font-weight:600;">${esc(s.focus || "")}</div>
-                          ${
-                            checklist.length
-                              ? `<ul class="mini-list">${checklist.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`
-                              : ""
-                          }
-                        </div>
-                      `;
-                    })
-                    .join("")
-                : `<div class="empty-state">No weekly schedule loaded.</div>`
-            }
-          </div>
-        </section>
-
-        <div class="bento-2col">
-          <section class="table-card">
-            <h3 class="table-card-title">Team Comms &amp; Map Pool Protocol</h3>
-            ${META.commsRule ? `<div class="sub-bento-card"><div class="section-kicker">Comms Rule</div><div class="sub-bento-body" style="color:var(--text-primary);">${esc(META.commsRule)}</div></div>` : ""}
-            ${META.recommendedPermaban ? `<div class="sub-bento-card"><div class="section-kicker">Permaban Policy</div><div class="sub-bento-body">${esc(META.recommendedPermaban)}</div></div>` : ""}
-          </section>
-
-          <section class="table-card">
-            <h3 class="table-card-title">IGL 4-Check Mid-Round Checklist</h3>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${iglChecks
-                .map(
-                  (item, idx) => `
-                    <div class="igl-check-item">
-                      <span class="igl-check-num">0${idx + 1}</span>
-                      <span>${esc(item)}</span>
-                    </div>
-                  `
-                )
-                .join("")}
+  function renderPrepAudit() {
+    const leak = FACEIT_AUDIT.biggestLeak || {};
+    const playerRows = PLAYERS.map((p) => {
+      const s = FACEIT_AUDIT.players?.[p.id] || {};
+      return `
+        <tr class="is-clickable" data-action="open-player-role" data-player-id="${esc(p.id)}">
+          <td>
+            <div class="player-chip">
+              <span class="player-chip-dot" style="background:${p.color}"></span>
+              <div>
+                <span>${esc(getHandle(p.id))}</span>
+                <span class="player-chip-role">${esc(p.role)}</span>
+              </div>
             </div>
-          </section>
-        </div>
+          </td>
+          <td class="mono">Lvl ${esc(s.level ?? "-")} (${esc(s.elo ?? "-")})</td>
+          <td class="mono">${esc(s.kd || "-")}</td>
+          <td class="mono">${esc(s.adr || "-")}</td>
+          <td class="mono">${esc(s.openingPct || "-")}</td>
+          <td class="mono">${esc(s.utilDmg || "-")}</td>
+          <td class="mono" style="color:var(--amber)">${esc(s.tradedPct || "-")}</td>
+        </tr>
       `;
-    }
+    }).join("");
 
-    return `
-      <div class="hq-subnav">
-        <div class="hq-jump-pills" role="tablist" aria-label="Team HQ Sections">
-          ${subSections
-            .map(
-              (sec) => `
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="${state.hqSection === sec.id ? "true" : "false"}"
-                  class="hq-jump-btn ${state.hqSection === sec.id ? "is-active" : ""}"
-                  data-hq-section="${sec.id}"
-                >${sec.icon}<span>${esc(sec.label)}</span></button>
-              `
-            )
-            .join("")}
+    const vetoCards = (FACEIT_AUDIT.vetoPlan || []).map((tier) => `
+      <article class="resource-card" style="border-left:3px solid ${tier.color}">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h4>${esc(tier.tier)}</h4>
+            <span class="badge" style="color:${tier.color};border-color:${tier.color}55">${esc(tier.badge)}</span>
+          </div>
+          <p style="color:var(--text-primary);font-weight:600;margin-bottom:6px">${esc((tier.maps || []).join(", "))}</p>
+          <p>${esc(tier.evidence)}</p>
         </div>
-        ${
-          audit.teamPageUrl
-            ? `<a class="ext-link-btn" href="${esc(audit.teamPageUrl)}" target="_blank" rel="noopener noreferrer">FACEIT Team Page ${ICONS.external}</a>`
-            : ""
-        }
-      </div>
+        <p style="color:var(--text-secondary)"><strong>Action:</strong> ${esc(tier.action)}</p>
+      </article>
+    `).join("");
 
-      ${sectionHtml}
-    `;
-  }
-
-  function renderMissingDataNotice() {
     return `
-      <div class="empty-state">
-        <strong>Stratbook map data is still loading or missing.</strong><br>
-        Ensure <code>data/roster.js</code>, <code>data/maps-core.js</code>, <code>data/maps-expanded.js</code>, and <code>data/faceit-stats.js</code> exist next to <code>index.html</code>.
+      <div class="stack-lg">
+        <div class="alert-banner">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <h3 style="display:flex;align-items:center;gap:8px">${ICONS.alert} <span>Buddy Rule Alert: ${esc(leak.title || "Increase Traded Deaths")}</span></h3>
+            ${FACEIT_AUDIT.teamPageUrl ? `
+              <a class="btn btn-sm" href="${esc(FACEIT_AUDIT.teamPageUrl)}" target="_blank" rel="noopener noreferrer">
+                <span>FACEIT Team Page</span>
+                ${ICONS.external}
+              </a>
+            ` : ""}
+          </div>
+          <p>${esc(leak.summary || "")}</p>
+          <p><strong style="color:var(--text-primary)">Fix:</strong> ${esc(leak.fix || "")}</p>
+        </div>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">5-Player FACEIT Comparison</h2>
+            <p class="section-sub">Click any player row to open their personal Role &amp; Nades study room.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Level / ELO</th>
+                  <th>K/D</th>
+                  <th>ADR</th>
+                  <th>Opening %</th>
+                  <th>Util Dmg</th>
+                  <th>Traded %</th>
+                </tr>
+              </thead>
+              <tbody>${playerRows}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">Season 60 Map Pool Priority</h2>
+            <p class="section-sub">Evidence-backed veto tiers from FACEIT Season 10 team reps.</p>
+          </div>
+          <div class="grid-2">${vetoCards}</div>
+        </section>
       </div>
     `;
   }
 
-  // Main View Router
-  function renderView() {
-    const map = getSelectedMap();
-    let html = "";
+  function renderPrepConfigs() {
+    const activeCfg = CONFIG_FILES.find((c) => c.id === state.cfgId) || CONFIG_FILES[0];
 
-    switch (state.activeTab) {
-      case "playbook":
-        html = renderPlaybookView(map);
-        break;
-      case "board":
-        html = renderBoardView(map);
-        break;
-      case "myhub":
-        html = renderMyHubView(map);
-        break;
-      case "nades":
-        html = renderNadeMatrix(map);
-        break;
-      case "hq":
-        html = renderTeamHqView(map);
-        break;
-      default:
-        html = renderPlaybookView(map);
-    }
+    const cfgTabsHtml = CONFIG_FILES.map((c) => `
+      <button type="button" class="filter-chip ${c.id === activeCfg.id ? "is-active" : ""}" data-action="select-cfg" data-cfg-id="${c.id}">
+        ${esc(c.filename)}
+      </button>
+    `).join("");
 
-    els.viewRoot.innerHTML = html;
+    const proServersHtml = (FACEIT_AUDIT.proServers || []).map((srv) => `
+      <article class="resource-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h4>${esc(srv.name)}</h4>
+            <span class="badge badge-green">${esc(srv.cost)}</span>
+          </div>
+          <p>${esc(srv.bestFor)}</p>
+        </div>
+        <a class="btn btn-sm" href="${esc(srv.url)}" target="_blank" rel="noopener noreferrer">
+          <span>Open Server</span>
+          ${ICONS.external}
+        </a>
+      </article>
+    `).join("");
 
-    if (state.activeTab === "board") {
-      attachBoardCanvasListeners();
-    }
+    const workshopHtml = (META.workshopMaps || []).map((wm) => `
+      <article class="resource-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h4>${esc(wm.name)}</h4>
+            <span class="badge">${esc(wm.dailyMins)} min/day</span>
+          </div>
+          <p style="color:var(--cyan);margin-bottom:4px">${esc(wm.category)} (Replaces ${esc(wm.replaces)})</p>
+          <p>${esc(wm.howToUse)}</p>
+        </div>
+      </article>
+    `).join("");
+
+    const ecoToolsHtml = (MATCH_TOOLS.ecosystemTools || []).map((tool) => `
+      <article class="resource-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h4>${esc(tool.name)}</h4>
+            <span class="badge badge-green">${esc(tool.cost)}</span>
+          </div>
+          <p style="color:var(--amber);margin-bottom:4px">${esc(tool.category)}</p>
+          <p>${esc(tool.why)}</p>
+        </div>
+        <a class="btn btn-sm" href="${esc(tool.url)}" target="_blank" rel="noopener noreferrer">
+          <span>Launch Tool</span>
+          ${ICONS.external}
+        </a>
+      </article>
+    `).join("");
+
+    const scheduleHtml = (META.weeklySchedule || []).map((item) => `
+      <article class="schedule-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <h4 style="margin:0;font-size:14px">${esc(item.day)}</h4>
+          <span class="badge">${esc(item.duration)}</span>
+        </div>
+        <p style="margin:4px 0 0;font-size:12px;color:var(--cyan)">${esc(item.focus)}</p>
+        <ul>
+          ${(item.checklist || []).map((c) => `<li>${esc(c)}</li>`).join("")}
+        </ul>
+      </article>
+    `).join("");
+
+    return `
+      <div class="stack-lg">
+        <section class="card card-pad">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+            <div>
+              <h2 class="section-heading">1-Click Copy Server &amp; Player Configs</h2>
+              <p class="section-sub">${esc(activeCfg.pathNote)} | Console: <span class="mono">${esc(activeCfg.usage)}</span></p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="copy-cfg" data-cfg-id="${esc(activeCfg.id)}">
+              ${ICONS.copy}
+              <span>Copy ${esc(activeCfg.filename)}</span>
+            </button>
+          </div>
+          <div class="cfg-tabs">${cfgTabsHtml}</div>
+          <pre class="code-block"><code>${esc(activeCfg.content)}</code></pre>
+        </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">Top Free CS2 Ecosystem</h2>
+            <p class="section-sub">Zero-cost tools for live boards, sub-tick lineups, demo analytics, and opponent scouting.</p>
+          </div>
+          <div class="grid-3">${ecoToolsHtml}</div>
+        </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">Free Pro DM &amp; Retake Servers</h2>
+            <p class="section-sub">Warm up mechanics and post-plant retakes before scrims and ESEA matches.</p>
+          </div>
+          <div class="grid-2">${proServersHtml}</div>
+        </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">Steam Workshop Training Maps</h2>
+            <p class="section-sub">Free replacements for paid prefire, spray, and arena trainers.</p>
+          </div>
+          <div class="grid-3">${workshopHtml}</div>
+        </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">Weekly 2-Match ESEA Schedule</h2>
+            <p class="section-sub">Structured cadence for Open division progression without burnout.</p>
+          </div>
+          <div class="grid-2">${scheduleHtml}</div>
+        </section>
+      </div>
+    `;
   }
 
+  // =========================================================================
+  // Master Render
+  // =========================================================================
   function renderAll() {
-    applyFreezeClass();
-    renderChrome();
-    renderView();
+    syncHeader();
+    if (!els.workspaceRoot) return;
+
+    if (state.workspace === "match") {
+      els.workspaceRoot.innerHTML = renderMatchMode();
+    } else if (state.workspace === "role") {
+      els.workspaceRoot.innerHTML = renderRoleWorkspace();
+    } else {
+      els.workspaceRoot.innerHTML = renderTeamPrep();
+    }
+
+    if (state.drawer.open) {
+      renderNadeDrawer();
+    }
   }
 
-  // ==========================================================================
-  // Event Delegation & Keyboard Shortcuts
-  // ==========================================================================
+  // =========================================================================
+  // Event Wiring
+  // =========================================================================
+  function handleDelegatedClick(evt) {
+    const target = evt.target.closest("[data-action]");
+    if (!target) return;
 
-  function bindEvents() {
-    // Passcode Form Submit
-    els.passcodeForm?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const entered = String(els.passcodeInput?.value || "").trim().toLowerCase();
-      if (entered === PORTAL_PASSCODE) {
-        if (els.passcodeError) els.passcodeError.classList.add("hidden");
-        unlockPortal();
-      } else {
-        if (els.passcodeError) els.passcodeError.classList.remove("hidden");
-        if (els.passcodeInput) {
-          els.passcodeInput.select();
-          els.passcodeInput.focus();
+    const action = target.dataset.action;
+
+    switch (action) {
+      case "select-map":
+        setMap(target.dataset.mapId);
+        break;
+      case "select-side":
+        setSide(target.dataset.side);
+        break;
+      case "select-strat":
+        setStratIndex(Number(target.dataset.stratIdx));
+        break;
+      case "toggle-focus":
+        toggleFocusMode();
+        break;
+      case "toggle-teammates":
+        state.showAllTeammates = !state.showAllTeammates;
+        renderAll();
+        break;
+      case "toggle-timeline":
+        state.showTimeline = !state.showTimeline;
+        renderAll();
+        break;
+      case "open-nade-drawer":
+        openNadeDrawer(target.dataset.playerId, target.dataset.util);
+        break;
+      case "pick-role-player":
+        setPlayer(target.dataset.playerId);
+        break;
+      case "jump-map-match":
+        state.mapId = target.dataset.mapId;
+        state.stratIdx = 0;
+        writeStore(STORAGE_KEYS.mapId, state.mapId);
+        setWorkspace("match");
+        break;
+      case "filter-nade-side":
+        state.nadeSideFilter = target.dataset.value;
+        renderAll();
+        break;
+      case "filter-nade-type":
+        state.nadeTypeFilter = target.dataset.value;
+        renderAll();
+        break;
+      case "filter-nade-mastery":
+        state.nadeMasteryFilter = target.dataset.value;
+        renderAll();
+        break;
+      case "toggle-nade-mine":
+        state.nadeOnlyMine = !state.nadeOnlyMine;
+        renderAll();
+        break;
+      case "select-prep-tab":
+        if (VALID_PREP_TABS.has(target.dataset.prepTab)) {
+          state.prepTab = target.dataset.prepTab;
+          writeStore(STORAGE_KEYS.prepTab, state.prepTab);
+          renderAll();
         }
+        break;
+      case "set-veto-format":
+        state.vetoFormat = target.dataset.format === "bo3" ? "bo3" : "bo1";
+        state.vetoActions = [];
+        renderAll();
+        break;
+      case "reset-veto":
+        state.vetoActions = [];
+        renderAll();
+        break;
+      case "veto-click-map": {
+        const mapId = target.dataset.mapId;
+        const seq = VETO_SEQUENCES[state.vetoFormat] || VETO_SEQUENCES.bo1;
+        if (state.vetoActions.length >= seq.length) return;
+        if (state.vetoActions.some((a) => a.mapId === mapId)) return;
+        const step = seq[state.vetoActions.length];
+        state.vetoActions.push({ mapId, actor: step.actor, action: step.action });
+        renderAll();
+        break;
       }
-    });
-
-    // Lock Button
-    els.lockPortalBtn?.addEventListener("click", () => {
-      lockPortal();
-    });
-
-    // Mobile Rail Toggle & Backdrop
-    els.mobileRailToggle?.addEventListener("click", () => {
-      setMobileRail(!state.mobileRailOpen);
-    });
-
-    els.mobileBackdrop?.addEventListener("click", () => {
-      setMobileRail(false);
-    });
-
-    // Map Rail Selection
-    els.mapPills?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-map-id]");
-      if (btn) setMap(btn.dataset.mapId);
-    });
-
-    // Perspective Switcher Selection
-    els.playerPills?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-player-id]");
-      if (btn) setFocusPlayer(btn.dataset.playerId);
-    });
-
-    // 5-Tab Segmented Nav
-    els.viewTabs?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-tab]");
-      if (btn) setTab(btn.dataset.tab);
-    });
-
-    // Freeze Mode button
-    els.freezeToggle?.addEventListener("click", () => {
-      toggleFreezeMode();
-    });
-
-    // Search Input
-    els.quickSearch?.addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      renderChrome();
-      renderView();
-    });
-
-    els.searchClear?.addEventListener("click", () => {
-      state.searchQuery = "";
-      if (els.quickSearch) els.quickSearch.value = "";
-      renderChrome();
-      renderView();
-    });
-
-    // View Root Interactive Controls
-    els.viewRoot?.addEventListener("click", (e) => {
-      // Playbook Side Switch
-      const sideBtn = e.target.closest("[data-playbook-side]");
-      if (sideBtn) {
-        setPlaybookSide(sideBtn.dataset.playbookSide);
-        return;
-      }
-
-      // Playbook Strat Focus Pill
-      const stratBtn = e.target.closest("[data-strat-idx]");
-      if (stratBtn) {
-        const raw = stratBtn.dataset.stratIdx;
-        state.selectedStratIdx = raw === "all" ? "all" : Number(raw);
-        if (state.searchQuery && raw !== "all") {
-          state.searchQuery = "";
-          if (els.quickSearch) els.quickSearch.value = "";
-          renderChrome();
+      case "open-player-role":
+        state.rolePreviewPlayerId = target.dataset.playerId;
+        if (state.playerId !== "all") {
+          state.playerId = target.dataset.playerId;
+          writeStore(STORAGE_KEYS.player, state.playerId);
         }
-        renderView();
-        return;
+        setWorkspace("role");
+        break;
+      case "select-cfg":
+        state.cfgId = target.dataset.cfgId;
+        renderAll();
+        break;
+      case "copy-cfg": {
+        const cfg = CONFIG_FILES.find((c) => c.id === target.dataset.cfgId);
+        if (cfg) copyToClipboard(cfg.content, cfg.filename);
+        break;
       }
-
-      // 2D Board Controls
-      const boardToolBtn = e.target.closest("[data-board-tool]");
-      if (boardToolBtn) {
-        state.boardTool = boardToolBtn.dataset.boardTool;
-        renderView();
-        return;
-      }
-
-      const targetBtn = e.target.closest("button");
-      const btnId = targetBtn ? targetBtn.id : "";
-
-      if (btnId === "board-load-t" || btnId === "board-load-ct") {
-        const map = getSelectedMap();
-        const board = getOrInitBoard(map);
-        if (board) {
-          const side = btnId === "board-load-ct" ? "ct" : "t";
-          pushBoardHistory(board);
-          board.sideLabel = side === "ct" ? "CT Default" : "T Default";
-          board.tokens = buildTokensFromPins(map, side);
-          renderView();
-        }
-        return;
-      }
-
-      if (btnId === "board-undo") {
-        const map = getSelectedMap();
-        const board = getOrInitBoard(map);
-        if (board && board.history.length > 0) {
-          const prev = board.history.pop();
-          board.sideLabel = prev.sideLabel;
-          board.tokens = prev.tokens;
-          board.arrows = prev.arrows;
-          board.utils = prev.utils;
-          drawTacticsBoard();
-        }
-        return;
-      }
-
-      if (btnId === "board-clear") {
-        const map = getSelectedMap();
-        const board = getOrInitBoard(map);
-        if (board && (board.arrows.length > 0 || board.utils.length > 0)) {
-          pushBoardHistory(board);
-          board.arrows = [];
-          board.utils = [];
-          drawTacticsBoard();
-        }
-        return;
-      }
-
-      if (btnId === "board-export") {
-        const canvas = document.getElementById("tactics-canvas");
-        const map = getSelectedMap();
-        if (canvas && map) {
-          drawTacticsBoard();
-          const link = document.createElement("a");
-          link.download = `${map.id}-tactic.png`;
-          link.href = canvas.toDataURL("image/png");
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }
-        return;
-      }
-
-      // Quick-pick player in Roster Bento Grid
-      const quickPlayerBtn = e.target.closest("[data-quick-player]");
-      if (quickPlayerBtn) {
-        setFocusPlayer(quickPlayerBtn.dataset.quickPlayer);
-        return;
-      }
-
-      // Jump to player's filtered Nade Library from Personal Hub
-      const jumpNadesBtn = e.target.closest("[data-jump-player-nades]");
-      if (jumpNadesBtn) {
-        state.nadePlayerFilter = jumpNadesBtn.dataset.jumpPlayerNades;
-        setTab("nades");
-        return;
-      }
-
-      // 7-Map Cheat Table row click switches active map
-      const cheatMapRow = e.target.closest("[data-cheat-map]");
-      if (cheatMapRow) {
-        setMap(cheatMapRow.dataset.cheatMap);
-        return;
-      }
-
-      // Team HQ sub-section jump pills
-      const hqSecBtn = e.target.closest("[data-hq-section]");
-      if (hqSecBtn) {
-        state.hqSection = hqSecBtn.dataset.hqSection;
-        renderView();
-        return;
-      }
-
-      // Team HQ FACEIT table row click opens Personal Hub (My Hub)
-      const hqPlayerRow = e.target.closest("[data-hq-player]");
-      if (hqPlayerRow) {
-        const pid = hqPlayerRow.dataset.hqPlayer;
-        state.focusPlayer = pid;
-        writeStore(STORAGE_KEYS.player, pid);
-        setTab("myhub");
-        return;
-      }
-
-      // Radar side toggle
-      const radarSideBtn = e.target.closest("[data-side]");
-      if (radarSideBtn) {
-        state.radarSide = radarSideBtn.dataset.side;
-        writeStore(STORAGE_KEYS.radarSide, state.radarSide);
-        renderView();
-        return;
-      }
-
-      // Radar pin click
-      const pinGroup = e.target.closest("[data-pin-player]");
-      if (pinGroup) {
-        const pid = pinGroup.dataset.pinPlayer;
-        setFocusPlayer(state.focusPlayer === pid ? "all" : pid);
-        return;
-      }
-
-      // Nade filters
-      const nadeSideBtn = e.target.closest("[data-nade-side]");
-      if (nadeSideBtn) {
-        state.nadeSideFilter = nadeSideBtn.dataset.nadeSide;
-        renderView();
-        return;
-      }
-
-      const nadeTypeBtn = e.target.closest("[data-nade-type]");
-      if (nadeTypeBtn) {
-        state.nadeTypeFilter = nadeTypeBtn.dataset.nadeType;
-        renderView();
-        return;
-      }
-
-      // Config tab selector
-      const cfgTabBtn = e.target.closest("[data-cfg-id]");
-      if (cfgTabBtn) {
-        state.selectedCfgId = cfgTabBtn.dataset.cfgId;
-        renderView();
-        return;
-      }
-
-      // Copy active config
-      if (btnId === "copy-active-cfg") {
-        const activeCfg = CONFIG_FILES.find((c) => c.id === state.selectedCfgId) || CONFIG_FILES[0];
-        if (activeCfg) copyText(activeCfg.content, targetBtn);
-        return;
-      }
-
-      // Copy MatchZy command
-      const copyCmdBtn = e.target.closest("[data-copy-text]");
-      if (copyCmdBtn) {
-        copyText(copyCmdBtn.dataset.copyText, copyCmdBtn);
-      }
-    });
-
-    els.viewRoot?.addEventListener("change", (e) => {
-      if (e.target.classList.contains("nade-master-cb")) {
-        const key = e.target.dataset.nadeKey;
-        if (e.target.checked) {
-          state.masteredNades[key] = true;
-        } else {
-          delete state.masteredNades[key];
-        }
-        saveMasteredMap(state.masteredNades);
-        renderView();
-        return;
-      }
-
-      if (e.target.id === "nade-player-select") {
-        state.nadePlayerFilter = e.target.value;
-        renderView();
-        return;
-      }
-
-      if (e.target.id === "nade-mastery-select") {
-        state.nadeMasteryFilter = e.target.value;
-        renderView();
-      }
-    });
-
-    // Hover sync between radar pins and position cards
-    els.viewRoot?.addEventListener("mouseover", (e) => {
-      const pin = e.target.closest("[data-pin-player]");
-      if (pin) {
-        const pid = pin.dataset.pinPlayer;
-        if (state.hoveredPinPlayer !== pid) {
-          state.hoveredPinPlayer = pid;
-          els.viewRoot.querySelectorAll("[data-pos-player]").forEach((el) => {
-            el.classList.toggle("is-radar-hover", el.dataset.posPlayer === pid);
-          });
-        }
-      }
-    });
-
-    els.viewRoot?.addEventListener("mouseout", (e) => {
-      const pin = e.target.closest("[data-pin-player]");
-      if (pin && state.hoveredPinPlayer !== null) {
-        state.hoveredPinPlayer = null;
-        els.viewRoot.querySelectorAll("[data-pos-player].is-radar-hover").forEach((el) => {
-          el.classList.remove("is-radar-hover");
-        });
-      }
-    });
-
-    // Fast Keyboard Shortcuts for Freeze-Time Reference
-    document.addEventListener("keydown", (e) => {
-      // Strictly disable all global shortcuts while the passcode gate is visible
-      if (!state.isUnlocked) return;
-
-      const activeEl = document.activeElement;
-      const isInputFocused =
-        activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.tagName === "SELECT" ||
-          activeEl.isContentEditable);
-
-      if (e.key === "Escape") {
-        if (state.mobileRailOpen) setMobileRail(false);
-        if (state.searchQuery) {
-          state.searchQuery = "";
-          if (els.quickSearch) els.quickSearch.value = "";
-          renderChrome();
-          renderView();
-        }
-        if (isInputFocused && activeEl.blur) {
-          activeEl.blur();
-        }
-        return;
-      }
-
-      if (isInputFocused) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-      const keyLower = e.key.toLowerCase();
-
-      if (keyLower >= "1" && keyLower <= "7") {
-        const byShortcut = ALL_MAPS.find((m) => String(m.shortcut) === keyLower);
-        const byIndex = ALL_MAPS[Number(keyLower) - 1];
-        const target = byShortcut || byIndex;
-        if (target) {
-          e.preventDefault();
-          setMap(target.id);
-        }
-        return;
-      }
-
-      if (keyLower === "0") {
-        e.preventDefault();
-        setFocusPlayer("all");
-        return;
-      }
-
-      if (keyLower === "t") {
-        e.preventDefault();
-        setPlaybookSide("t");
-      } else if (keyLower === "c") {
-        e.preventDefault();
-        setPlaybookSide("ct");
-      } else if (keyLower === "b") {
-        e.preventDefault();
-        setTab("board");
-      } else if (keyLower === "p") {
-        e.preventDefault();
-        setTab("myhub");
-      } else if (keyLower === "n") {
-        e.preventDefault();
-        setTab("nades");
-      } else if (keyLower === "v" || keyLower === "h") {
-        e.preventDefault();
-        setTab("hq");
-      } else if (keyLower === "m") {
-        e.preventDefault();
-        toggleFreezeMode();
-      } else if (e.key === "/") {
-        e.preventDefault();
-        if (els.quickSearch) {
-          els.quickSearch.focus();
-          els.quickSearch.select();
-        }
-      }
-    });
+      default:
+        break;
+    }
   }
 
-  // Initialize App
-  bindEvents();
-  renderAll();
-  applyLockState();
+  function handleDelegatedChange(evt) {
+    const input = evt.target.closest('input[data-action="toggle-nade"]');
+    if (!input) return;
+    const mapId = input.dataset.mapId;
+    const nadeKey = input.dataset.nadeKey;
+    const map = ALL_MAPS.find((m) => m.id === mapId);
+    if (!map) return;
+    const nade = (map.keyNades || []).find((n) => getNadeKey(map.id, n) === nadeKey);
+    if (!nade) return;
+    toggleNadeMastered(map.id, nade);
+    renderAll();
+  }
+
+  function handleKeydown(evt) {
+    if (!state.isUnlocked) return;
+
+    if (evt.key === "Escape") {
+      if (state.drawer.open) {
+        closeNadeDrawer();
+        return;
+      }
+      if (state.shortcutsOpen) {
+        setShortcutsOpen(false);
+        return;
+      }
+    }
+
+    const tag = (evt.target && evt.target.tagName) ? evt.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+
+    const key = evt.key.toLowerCase();
+
+    // 1-7: Switch Map in priority order
+    if (/^[1-7]$/.test(key)) {
+      const idx = Number(key) - 1;
+      if (ALL_MAPS[idx]) {
+        setMap(ALL_MAPS[idx].id);
+      }
+      return;
+    }
+
+    // T / C: Side switch
+    if (key === "t") {
+      setSide("t");
+      return;
+    }
+    if (key === "c") {
+      setSide("ct");
+      return;
+    }
+
+    // Q / W / E / R: Strats 1 to 4
+    const stratKeys = { q: 0, w: 1, e: 2, r: 3 };
+    if (Object.prototype.hasOwnProperty.call(stratKeys, key)) {
+      if (state.workspace !== "match") setWorkspace("match");
+      setStratIndex(stratKeys[key]);
+      return;
+    }
+
+    // M: Toggle Focus Mode in Match Mode
+    if (key === "m") {
+      if (state.workspace !== "match") setWorkspace("match");
+      toggleFocusMode();
+    }
+  }
+
+  function init() {
+    if (els.passcodeForm) {
+      els.passcodeForm.addEventListener("submit", handleUnlockSubmit);
+    }
+
+    if (els.lockPortalBtn) {
+      els.lockPortalBtn.addEventListener("click", lockPortal);
+    }
+
+    els.workspaceNavBtns.forEach((btn) => {
+      btn.addEventListener("click", () => setWorkspace(btn.dataset.workspace));
+    });
+
+    if (els.playerSelect) {
+      els.playerSelect.addEventListener("change", (evt) => setPlayer(evt.target.value));
+    }
+
+    if (els.shortcutsBtn) {
+      els.shortcutsBtn.addEventListener("click", (evt) => {
+        evt.stopPropagation();
+        setShortcutsOpen(!state.shortcutsOpen);
+      });
+    }
+
+    if (els.shortcutsClose) {
+      els.shortcutsClose.addEventListener("click", () => setShortcutsOpen(false));
+    }
+
+    document.addEventListener("click", (evt) => {
+      if (state.shortcutsOpen && els.shortcutsPopover && !els.shortcutsPopover.contains(evt.target) && evt.target !== els.shortcutsBtn) {
+        setShortcutsOpen(false);
+      }
+    });
+
+    if (els.drawerBackdrop) {
+      els.drawerBackdrop.addEventListener("click", closeNadeDrawer);
+    }
+
+    if (els.drawerCloseBtn) {
+      els.drawerCloseBtn.addEventListener("click", closeNadeDrawer);
+    }
+
+    document.addEventListener("click", handleDelegatedClick);
+    document.addEventListener("change", handleDelegatedChange);
+    document.addEventListener("keydown", handleKeydown);
+
+    syncGate();
+    renderAll();
+  }
+
+  init();
 })();
