@@ -358,7 +358,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     passcodeForm: document.getElementById("passcode-form"),
     passcodeInput: document.getElementById("passcode-input"),
     passcodeError: document.getElementById("passcode-error"),
-    workspaceNavBtns: Array.from(document.querySelectorAll(".ws-pill")),
+    workspaceNavBtns: Array.from(document.querySelectorAll(".ws-pill, .mobile-nav-btn")),
     playerSelect: document.getElementById("player-select"),
     playerSelectDot: document.getElementById("player-select-dot"),
     shortcutsBtn: document.getElementById("shortcuts-btn"),
@@ -548,6 +548,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   // State Mutators
   function setWorkspace(ws) {
     if (!VALID_WORKSPACES.has(ws)) return;
+    const changed = state.workspace !== ws;
     state.workspace = ws;
     if (ws !== "match" && state.focusMode) {
       state.focusMode = false;
@@ -555,6 +556,9 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     }
     writeStore(STORAGE_KEYS.workspace, ws);
     renderAll();
+    if (changed && window.innerWidth <= 768) {
+      window.scrollTo(0, 0);
+    }
   }
 
   function setMap(mapId) {
@@ -617,12 +621,20 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     els.drawerBackdrop.hidden = false;
     els.nadeDrawer.hidden = false;
     document.body.classList.add("drawer-open");
+    window.requestAnimationFrame(() => {
+      if (state.drawer.open && els.nadeDrawer) {
+        els.nadeDrawer.classList.add("is-open");
+      }
+    });
   }
 
   function closeNadeDrawer() {
     state.drawer.open = false;
+    if (els.nadeDrawer) {
+      els.nadeDrawer.classList.remove("is-open");
+      els.nadeDrawer.hidden = true;
+    }
     if (els.drawerBackdrop) els.drawerBackdrop.hidden = true;
-    if (els.nadeDrawer) els.nadeDrawer.hidden = true;
     document.body.classList.remove("drawer-open");
   }
 
