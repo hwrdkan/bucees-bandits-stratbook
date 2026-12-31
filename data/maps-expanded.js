@@ -1,0 +1,1110 @@
+window.STRATBOOK_DATA = window.STRATBOOK_DATA || {};
+
+window.STRATBOOK_DATA.mapsExpanded = [
+  {
+    id: "anubis",
+    name: "Anubis",
+    shortcut: "5",
+    priority: "Expand Week 3",
+    metaNote2026: "Jan 2026 Premier S4 overhaul: old center bridge drop into Canals is BLOCKED. New drop hole sits next to flipped Mid double doors closer to CT side, letting CTs contest Water aggressively. Z-cave nade hole added on A and E-box utility hole added on B. T-sides must smoke Mid/Drop deliberately before taking Water.",
+    csnadesUrl: "https://csnades.gg/anubis",
+    cs2appUrl: "https://cs2.app/nades/anubis",
+    workshopPrefire: "setpos.gg Anubis / Yprac Anubis Prefire",
+    positions: {
+      ctDefaultName: "1-2-2 Water-Contest Hybrid",
+      ct: {
+        plactus: {
+          spot: "A Heaven / Camera",
+          role: "IGL / A Rotator",
+          job: "Support A Main and Mid doors, call Water reactions, use Z-cave nade hole vs A lurks.",
+          fallback: "A Heaven or CT Spawn for retake"
+        },
+        tmike: {
+          spot: "Connector / Water",
+          role: "Star Rotator",
+          job: "Contest Water via new CT-side drop and E-box utility hole; fast-rotate A or B.",
+          fallback: "B Pillar or Temple"
+        },
+        mystic: {
+          spot: "Mid / House AWP",
+          role: "AWPer",
+          job: "Hold flipped Mid double doors and new Drop lane; swing A Heaven on calls.",
+          fallback: "Camera or A Heaven"
+        },
+        dl337: {
+          spot: "A Main / Pillar",
+          role: "A Info / Anchor Support",
+          job: "Take early info in A Main/Rug or hold close Pillar crossfire with plactus.",
+          fallback: "A Site Plat or Fountain"
+        },
+        slyme: {
+          spot: "B Site Back Pillar",
+          role: "Small-Site Anchor",
+          job: "Solo-anchor B Main and E-box; stall executes 12-15s with smoke and molly.",
+          fallback: "Street or CT B-lane for retake"
+        }
+      },
+      tDefaultName: "1-3-1 Mid-Drop & Water Control",
+      t: {
+        plactus: {
+          spot: "Canal / Bridge Pack",
+          role: "IGL / Pack Controller",
+          job: "Throw mandatory New Drop smoke and E-box utility; call A or B split off CT reaction."
+        },
+        tmike: {
+          spot: "Mid / Bridge (2nd-in)",
+          role: "Trade Rifler",
+          job: "Attached to dl337; flash Mid doors and immediately trade House or Connector."
+        },
+        mystic: {
+          spot: "Mid / B-Main AWP",
+          role: "AWPer",
+          job: "Punish CT aggression at New Drop and Mid doors; post Connector or B Main mid-round."
+        },
+        dl337: {
+          spot: "Mid / Bridge (1st-in)",
+          role: "Entry",
+          job: "First into Mid once New Drop smoke blooms; clear House/Doors and claim Water."
+        },
+        slyme: {
+          spot: "A Main Extremity",
+          role: "Lurk / Main Util",
+          job: "Hold A Main push, throw A-side lurk util, activate only on Mid or B pack contact."
+        }
+      },
+      ctPins: [
+        { player: "slyme", x: 22, y: 34, label: "B Pillar" },
+        { player: "tmike", x: 40, y: 46, label: "Con / Water" },
+        { player: "mystic", x: 52, y: 36, label: "Mid / House" },
+        { player: "plactus", x: 70, y: 26, label: "A Heaven" },
+        { player: "dl337", x: 80, y: 44, label: "A Main" }
+      ],
+      tPins: [
+        { player: "mystic", x: 34, y: 66, label: "B / Mid AWP" },
+        { player: "plactus", x: 46, y: 62, label: "Bridge Util" },
+        { player: "dl337", x: 52, y: 56, label: "Mid 1st" },
+        { player: "tmike", x: 56, y: 60, label: "Mid 2nd" },
+        { player: "slyme", x: 80, y: 62, label: "A Lurk" }
+      ],
+      zones: [
+        { label: "B SITE", x: 22, y: 30 },
+        { label: "NEW DROP / MID", x: 52, y: 42 },
+        { label: "WATER / CON", x: 42, y: 54 },
+        { label: "A SITE", x: 78, y: 30 },
+        { label: "CT SPAWN", x: 50, y: 14 }
+      ]
+    },
+    tStrats: [
+      {
+        id: "anubis-t-pistol",
+        name: "Fast B Split via E-Box",
+        category: "Pistol",
+        buy: "Pistol (Armor + 1 Smoke / 2 Flashes)",
+        triggerWord: "WATER-B",
+        callShorthand: "Drop smoke -> 3 Water/Con + 2 B Main crunch",
+        goal: "Deny CT New Drop peek with one smoke and overwhelm solo B anchor from E-box and B Main.",
+        timeline: [
+          { time: "1:50", action: "plactus smokes New Drop from Bridge; pack drops into Water." },
+          { time: "1:38", action: "tmike flashes E-box; dl337 + tmike + plactus burst Connector." },
+          { time: "1:32", action: "mystic + slyme swing B Main synced with Con contact; plant default B." }
+        ],
+        ifThen: [
+          "IF CTs spam Water early through Drop smoke -> hard-pivot 5-man B Main immediately.",
+          "IF B is stacked 3+ -> dl337 clears Temple, pack wraps Mid to A."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (New Drop)", task: "Throw New Drop smoke fast, then 3rd into E-box with bomb." },
+          tmike: { util: "Flash", task: "Flash E-box for dl337, swing 2nd to trade Connector." },
+          mystic: { util: "Armor + Glock", task: "2nd out B Main behind slyme; hold Street cross post-plant." },
+          dl337: { util: "Armor + Glock", task: "1st into Connector/E-box; clear Back Pillar and create space." },
+          slyme: { util: "Flash", task: "Flash B Main entrance, lead B Main contact on Con gunfire." }
+        }
+      },
+      {
+        id: "anubis-t-default",
+        name: "1-3-1 Mid-Drop Default",
+        category: "Default",
+        buy: "Full Buy / Gun Round",
+        triggerWord: "DROP-DEFAULT",
+        callShorthand: "Smoke New Drop -> claim Mid/Water -> split A or B at 0:50",
+        goal: "Neutralize 2026 CT Water aggression with a deliberate Drop smoke and force CT rotates before splitting.",
+        timeline: [
+          { time: "1:48", action: "plactus smokes New Drop; mystic holds Mid doors cross." },
+          { time: "1:35", action: "dl337 + tmike take Mid and push into Water/Connector edge." },
+          { time: "1:05", action: "slyme pressures A Main for info; plactus reads CT rotation." },
+          { time: "0:48", action: "Branch: call A Split (Mid + Main) or B Split (Con + B Main)." }
+        ],
+        ifThen: [
+          "IF CTs fight Water with 2+ -> call fast A Execute with slyme leading Main.",
+          "IF Mid is quiet and A has 2 CTs -> drop into E-box for B Split."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (New Drop), Molly", task: "Smoke New Drop, hold Bridge/Water pack, call 0:50 branch." },
+          tmike: { util: "2x Flash", task: "Flash Mid doors for dl337; trade House and Connector." },
+          mystic: { util: "AWP, Smoke", task: "Hold Mid/Drop cross early, then lock B Main or Mid flank." },
+          dl337: { util: "HE, Flash", task: "1st into Mid after smoke blooms; clear House and Water." },
+          slyme: { util: "Smoke, Molly", task: "Lurk A Main, deny CT push, save util for A exec or late flank." }
+        }
+      },
+      {
+        id: "anubis-t-a-exec",
+        name: "A-Site Z-Cave Execute",
+        category: "Execute",
+        buy: "Full Buy",
+        triggerWord: "A-EXEC",
+        callShorthand: "Heaven + Camera smokes -> Z-cave flash/molly -> A Main burst",
+        goal: "Isolate A Site anchors with Heaven/Camera smokes and clear close angles using Z-cave utility.",
+        timeline: [
+          { time: "1:20", action: "slyme + plactus set outside A Main; mystic holds Mid/Bridge flank." },
+          { time: "1:08", action: "slyme smokes Heaven, plactus smokes Camera and mollies Plat/Default." },
+          { time: "1:02", action: "tmike flashes over A Main; dl337 + tmike burst site and clear Pillar/Boat." },
+          { time: "0:50", action: "Plant safe for A Main; slyme cuts Mid/Camera rotation." }
+        ],
+        ifThen: [
+          "IF CT mollies A Main early -> wait 4s, re-flash Z-cave, then burst.",
+          "IF Heaven smoke gaps -> mystic holds Heaven angle from A Main ramp."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Camera), Molly", task: "Smoke Camera, molly Plat/Site, carry bomb for safe A Main plant." },
+          tmike: { util: "2x Flash", task: "Pop-flash A Main entry for dl337, swing 2nd to clear Pillar/Heaven." },
+          mystic: { util: "AWP, Smoke", task: "Watch Bridge/Mid flank, then post A Main watching Heaven." },
+          dl337: { util: "HE", task: "1st out A Main on flash; clear Boat/Pillar and push toward Camera." },
+          slyme: { util: "Smoke (Heaven), Flash", task: "Throw Heaven smoke, then lurk Mid/Water to catch CT rotators." }
+        }
+      },
+      {
+        id: "anubis-t-b-split",
+        name: "B-Site Con + Main Split",
+        category: "Split",
+        buy: "Full Buy",
+        triggerWord: "B-SPLIT",
+        callShorthand: "Drop smoke -> Temple + Street smokes -> 3 Con + 2 B Main pinch",
+        goal: "Pinch B Site simultaneously from E-box/Connector and B Main while cutting CT Temple and Street sightlines.",
+        timeline: [
+          { time: "1:45", action: "plactus smokes New Drop; dl337 + tmike + plactus take Water." },
+          { time: "1:15", action: "slyme smokes Temple, plactus smokes Street from B Main/Water." },
+          { time: "1:08", action: "tmike flashes E-box; 3 Con + 2 B Main crunch Back Pillar together." },
+          { time: "0:55", action: "Plant for B Main; mystic holds Palace/Temple cross." }
+        ],
+        ifThen: [
+          "IF CTs smoke E-box -> flash through E-box hole and burst B Main heavy.",
+          "IF Temple CT pushes smoke -> mystic trades from B Main lane."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Drop/Street), Molly", task: "Smoke New Drop early, molly Back Pillar on hit, plant bomb." },
+          tmike: { util: "2x Flash", task: "Flash E-box for dl337, trade Connector into B Site." },
+          mystic: { util: "AWP, Smoke", task: "Swing B Main 2nd behind slyme; lock Temple and Street." },
+          dl337: { util: "HE", task: "1st out E-box; clear Ninja/Back Pillar and claim site space." },
+          slyme: { util: "Smoke (Temple), Flash", task: "Smoke Temple from B Main, lead B Main swing on Con contact." }
+        }
+      }
+    ],
+    ctSetups: [
+      {
+        id: "anubis-ct-default",
+        name: "1-2-2 Water-Contest Default",
+        category: "Default",
+        triggerWord: "DEFAULT",
+        callShorthand: "slyme B | tmike Con/Water | mystic Mid | plactus + dl337 A",
+        goal: "Use the 2026 CT-side drop to threaten Water while keeping A and B anchored against fast splits.",
+        timeline: [
+          { time: "1:50", action: "mystic posts Mid doors; tmike drops into Water/Con for early info." },
+          { time: "1:35", action: "slyme holds B Main smoke ready; dl337 jiggles A Main with plactus Heaven." },
+          { time: "1:10", action: "Rotate tmike based on Water presence; preserve util for late execs." }
+        ],
+        ifThen: [
+          "IF Ts smoke New Drop instantly -> tmike plays E-box utility hole and calls Mid/Water pressure.",
+          "IF A Main is silent past 1:15 -> dl337 shifts Camera to help Mid/B fast."
+        ],
+        assignments: {
+          plactus: { util: "Smoke, Molly (Z-cave)", task: "Hold A Heaven/Camera, call rotates, use Z-cave hole vs A Main." },
+          tmike: { util: "HE, Flash", task: "Contest Water via New Drop or E-box hole; rotate fast A or B." },
+          mystic: { util: "AWP, Flash", task: "Hold Mid double doors and Drop lane; fall back to Camera if smoked." },
+          dl337: { util: "Smoke, Flash", task: "Take early A Main info, play Pillar crossfire with plactus." },
+          slyme: { util: "Smoke, Molly", task: "Solo B anchor; smoke/molly B Main to stall 12-15s for rotates." }
+        }
+      },
+      {
+        id: "anubis-ct-aggro",
+        name: "New Drop Water Crunch",
+        category: "Aggression",
+        triggerWord: "DROP-CRUNCH",
+        callShorthand: "tmike + dl337 drop Water on plactus flash | mystic holds Mid",
+        goal: "Punish lazy T Canal defaults using the 2026 CT-side drop hole for an early 5v4 advantage.",
+        timeline: [
+          { time: "1:50", action: "tmike + dl337 sprint to New Drop; mystic posts Mid doors." },
+          { time: "1:43", action: "plactus flashes over Mid/Drop; tmike + dl337 drop and clear Water/Bridge." },
+          { time: "1:35", action: "If clear, leave tmike in E-box and reset dl337 back to A Site." }
+        ],
+        ifThen: [
+          "IF Ts smoke Drop before 1:45 -> abort crunch, HE Water blind and reset default.",
+          "IF you get a pick -> fall back immediately to 5v4 passive setup."
+        ],
+        assignments: {
+          plactus: { util: "2x Flash", task: "Throw Mid/Drop pop-flash at 1:43, then anchor A Heaven solo." },
+          tmike: { util: "HE, Molly", task: "1st down New Drop with dl337; clear Canal and fall into E-box." },
+          mystic: { util: "AWP, Smoke", task: "Hold Mid doors cross so Ts cannot trade from Bridge." },
+          dl337: { util: "Flash", task: "2nd down New Drop to trade tmike; rotate back A once clear." },
+          slyme: { util: "Smoke, Molly", task: "Hold B Main solo passively; listen for B Main rush." }
+        }
+      },
+      {
+        id: "anubis-ct-a-retake",
+        name: "A-Site Heaven + Z-Cave Retake",
+        category: "Retake",
+        triggerWord: "RETAKE-A",
+        callShorthand: "Z-cave molly default -> smoke A Main -> swing Heaven + Camera",
+        goal: "Flush default planters with the 2026 Z-cave nade hole and pinch A Site from Heaven and Camera.",
+        timeline: [
+          { time: "0:32", action: "Group Heaven + Camera; plactus throws Z-cave molly onto default plant." },
+          { time: "0:26", action: "slyme smokes A Main ramp; tmike flashes over Heaven." },
+          { time: "0:22", action: "dl337 + tmike swing Camera/Site while mystic holds Heaven cross; plactus sticks defuse." }
+        ],
+        ifThen: [
+          "IF Ts control Camera -> clear Camera first with 2-man flash before smoking A Main.",
+          "IF bomb is planted for Boat -> molly Boat and tap defuse to bait swing."
+        ],
+        assignments: {
+          plactus: { util: "Molly (Z-cave), Kit", task: "Throw Z-cave default molly, then jump on defuse with cover." },
+          tmike: { util: "Flash", task: "Flash over Heaven and swing Camera 2nd behind dl337." },
+          mystic: { util: "AWP", task: "Hold A Main/Boat angle from Heaven; punish post-plant peeks." },
+          dl337: { util: "HE", task: "1st out Camera/Site to clear Pillar and draw crosshairs." },
+          slyme: { util: "Smoke", task: "Smoke A Main ramp, then clear Water/Mid flank." }
+        }
+      },
+      {
+        id: "anubis-ct-b-retake",
+        name: "B-Site Temple + Street Retake",
+        category: "Retake",
+        triggerWord: "RETAKE-B",
+        callShorthand: "Smoke E-box -> flash Temple -> pinch Temple + Street",
+        goal: "Cut off Connector post-plant players and overwhelm B Site from Temple and Street simultaneously.",
+        timeline: [
+          { time: "0:32", action: "Group Temple and Street; slyme smokes E-box/Connector." },
+          { time: "0:26", action: "plactus flashes out Temple; mystic posts Street long angle." },
+          { time: "0:22", action: "dl337 + tmike swing Temple while slyme pinches Street; plactus defuses." }
+        ],
+        ifThen: [
+          "IF Ts hold Palace/Street -> clear Street 2-man before committing Temple.",
+          "IF E-box smoke is missing -> mystic locks Connector from Street."
+        ],
+        assignments: {
+          plactus: { util: "Flash, Kit", task: "Throw Temple pop-flash, clear close Pillar, stick defuse." },
+          tmike: { util: "Molly", task: "Molly Back Pillar/Ninja, swing 2nd out Temple to trade dl337." },
+          mystic: { util: "AWP", task: "Hold B Main/Connector cross from Street." },
+          dl337: { util: "HE", task: "1st out Temple on flash; clear site and push B Main edge." },
+          slyme: { util: "Smoke", task: "Smoke E-box, then pinch Street synced with Temple swing." }
+        }
+      }
+    ],
+    keyNades: [
+      {
+        name: "New Drop Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "plactus",
+        throwType: "Jumpthrow",
+        from: "T Bridge / Mid Entrance",
+        usedIn: "Default / B Split / Pistol",
+        tip: "Mandatory in 2026 Anubis. Blocks CT sightline from the new Drop hole into Water."
+      },
+      {
+        name: "A Heaven Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Jumpthrow",
+        from: "A Main Rugs",
+        usedIn: "A-Site Z-Cave Execute",
+        tip: "Lands flush inside Heaven window with zero gap on the right ledge."
+      },
+      {
+        name: "A Camera Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "plactus",
+        throwType: "Stand",
+        from: "A Main Outside",
+        usedIn: "A-Site Z-Cave Execute",
+        tip: "Cuts off Mid/Camera rotators so entry pair only fights Site and Pillar."
+      },
+      {
+        name: "B Temple Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Jumpthrow",
+        from: "B Main Stairs",
+        usedIn: "B-Site Con + Main Split",
+        tip: "Deep Temple smoke denies CT AWP angles during B Main swing."
+      },
+      {
+        name: "B Street Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "plactus",
+        throwType: "Stand",
+        from: "B Main / Water Edge",
+        usedIn: "B-Site Con + Main Split",
+        tip: "Blocks Street/Palace rotators so Ts can plant safely for B Main."
+      },
+      {
+        name: "Z-Cave Hole Default Molly",
+        side: "CT",
+        type: "Molly",
+        player: "plactus",
+        throwType: "Stand",
+        from: "CT A Connector / Z-Cave",
+        usedIn: "A-Site Retake / Default",
+        tip: "Uses the Jan 2026 Z-cave nade hole to burn default planters without peeking A Main."
+      },
+      {
+        name: "E-Box Hole Canal Flash",
+        side: "CT",
+        type: "Flash",
+        player: "tmike",
+        throwType: "Stand",
+        from: "B Connector / E-Box",
+        usedIn: "CT Default / Water Contest",
+        tip: "Uses the Jan 2026 E-box utility hole to pop-flash Ts pushing Water."
+      }
+    ]
+  },
+  {
+    id: "cache",
+    name: "Cache",
+    shortcut: "6",
+    priority: "Expand Week 3",
+    metaNote2026: "Returned July 2026 (Premier S5) replacing Overpass. Source 2 rebuild with crisp visibility; late 2026 patch removed the outside A-site boost. Mid control (Garage, Z/Connector, Vent, Highway) is the tactical heartbeat of every round.",
+    csnadesUrl: "https://csnades.gg/cache",
+    cs2appUrl: "https://cs2.app/nades/cache",
+    workshopPrefire: "setpos.gg Cache / Yprac Cache Prefire",
+    positions: {
+      ctDefaultName: "2-1-2 Mid-Control Standard",
+      ct: {
+        plactus: {
+          spot: "A Quad / Truck",
+          role: "IGL / A Rotator",
+          job: "Hold A Main/Squeaky crossfire, throw Highway Mid-support flashes, call rotates.",
+          fallback: "Truck or Car for retake"
+        },
+        tmike: {
+          spot: "Mid Whitebox / Highway",
+          role: "Star Rotator",
+          job: "Contest Mid and Garage with mystic; fast-rotate Highway to A or Vent/Tree to B.",
+          fallback: "Highway or Z"
+        },
+        mystic: {
+          spot: "Mid Z / Connector AWP",
+          role: "AWPer",
+          job: "Hold Garage/Mid lane from Z; flex to A Highway or B Heaven mid-round.",
+          fallback: "Z or B Heaven"
+        },
+        dl337: {
+          spot: "A Forklift / Squeaky",
+          role: "A Info / Anchor Support",
+          job: "Take early Squeaky/A Main info or play close Forklift crossfire with plactus.",
+          fallback: "Forklift or NBK"
+        },
+        slyme: {
+          spot: "B Site Headshot / Back",
+          role: "Small-Site Anchor",
+          job: "Solo-anchor B Main and Checkers; stall 12-15s with B Main smoke and molly.",
+          fallback: "Tree or B Heaven"
+        }
+      },
+      tDefaultName: "1-3-1 Mid-Garage Default",
+      t: {
+        plactus: {
+          spot: "Mid Garage / Boost",
+          role: "IGL / Pack Controller",
+          job: "Throw Z smoke and Mid util; call Highway A-split or Vent-to-B split."
+        },
+        tmike: {
+          spot: "Mid Garage (2nd-in)",
+          role: "Trade Rifler",
+          job: "Attached to dl337; flash over Garage roof and trade Whitebox/Highway."
+        },
+        mystic: {
+          spot: "Mid Garage AWP",
+          role: "AWPer",
+          job: "Punish CT Whitebox/Z peeks early, then lock A Main or Mid flank."
+        },
+        dl337: {
+          spot: "Mid Garage (1st-in)",
+          role: "Entry",
+          job: "First out Garage after Z smoke blooms; clear Sandbags/Whitebox and break Vent."
+        },
+        slyme: {
+          spot: "B Main / Checkers",
+          role: "Extremity Lurk / Util",
+          job: "Hold B Main/Checkers control, deny CT push, activate on Mid/A contact."
+        }
+      },
+      ctPins: [
+        { player: "dl337", x: 64, y: 24, label: "Forklift" },
+        { player: "plactus", x: 76, y: 22, label: "Quad / Truck" },
+        { player: "tmike", x: 56, y: 42, label: "Whitebox" },
+        { player: "mystic", x: 66, y: 48, label: "Z AWP" },
+        { player: "slyme", x: 74, y: 74, label: "B Anchor" }
+      ],
+      tPins: [
+        { player: "mystic", x: 34, y: 48, label: "Garage AWP" },
+        { player: "plactus", x: 38, y: 52, label: "Garage Util" },
+        { player: "dl337", x: 44, y: 48, label: "Mid 1st" },
+        { player: "tmike", x: 40, y: 44, label: "Mid 2nd" },
+        { player: "slyme", x: 42, y: 74, label: "B Lurk" }
+      ],
+      zones: [
+        { label: "A SITE", x: 68, y: 22 },
+        { label: "MID / GARAGE", x: 48, y: 48 },
+        { label: "Z / CONNECTOR", x: 68, y: 48 },
+        { label: "B SITE", x: 74, y: 74 },
+        { label: "T SPAWN", x: 16, y: 50 }
+      ]
+    },
+    tStrats: [
+      {
+        id: "cache-t-pistol",
+        name: "Fast B Main + Checkers Crunch",
+        category: "Pistol",
+        buy: "Pistol (Armor + 1 Smoke / 2 Flashes)",
+        triggerWord: "B-CRUNCH",
+        callShorthand: "Heaven smoke -> 2 Checkers + 2 B Main burst | slyme lurks Mid",
+        goal: "Overwhelm solo B anchor from two angles before CT Mid rotators can drop Heaven or Tree.",
+        timeline: [
+          { time: "1:50", action: "Pack sprints B Halls; plactus smokes Heaven from B Main." },
+          { time: "1:40", action: "tmike flashes Checkers; dl337 + tmike burst Checkers, plactus + mystic swing B Main." },
+          { time: "1:30", action: "Plant safe for B Main; slyme cuts Z/Tree rotation from Mid." }
+        ],
+        ifThen: [
+          "IF B Main is mollied early -> all 4 crunch through Checkers on flash.",
+          "IF 3+ CTs are on B -> slyme calls empty A, pack wraps through Mid/Vent."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Heaven)", task: "Throw Heaven smoke, lead B Main swing with bomb, plant safe." },
+          tmike: { util: "Flash", task: "Flash Checkers for dl337, swing 2nd to trade Site/Headshot." },
+          mystic: { util: "Armor + Glock", task: "2nd out B Main behind plactus; hold Tree/Heaven post-plant." },
+          dl337: { util: "Armor + Glock", task: "1st out Checkers; clear Close Left/Headshot and take Back Site." },
+          slyme: { util: "Flash", task: "Lurk Mid/Garage, break Vent on contact, catch CT Z rotators." }
+        }
+      },
+      {
+        id: "cache-t-default",
+        name: "1-3-1 Mid-Garage Default",
+        category: "Default",
+        buy: "Full Buy / Gun Round",
+        triggerWord: "MID-DEFAULT",
+        callShorthand: "Smoke Z -> take Mid + Vent -> split Highway A or Vent B",
+        goal: "Win Cache's Mid heartbeat cleanly, break Vent, and force CT rotators to guess A or B.",
+        timeline: [
+          { time: "1:48", action: "plactus smokes Z from Garage; mystic holds Whitebox/Sandbags." },
+          { time: "1:36", action: "tmike flashes over Garage; dl337 + tmike take Mid and break Vent." },
+          { time: "1:08", action: "slyme takes Checkers control; plactus reads CT Highway/Z rotation." },
+          { time: "0:48", action: "Branch: call Highway A Split or Vent + B Main Split." }
+        ],
+        ifThen: [
+          "IF CTs fight Mid heavy (2+ Highway/Z) -> fast-drop Vent into B Split with slyme.",
+          "IF Vent is uncontested and B rotates early -> push Highway into A Split."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Z), Molly", task: "Throw Z smoke, control Mid pack, call 0:48 Highway or Vent split." },
+          tmike: { util: "2x Flash", task: "Flash over Garage for dl337; trade Whitebox and Highway." },
+          mystic: { util: "AWP, Smoke", task: "Hold Mid/Whitebox pick, then post A Main or Garage flank." },
+          dl337: { util: "HE, Flash", task: "1st out Garage; clear Sandbags/Whitebox and break Vent." },
+          slyme: { util: "Smoke, Molly", task: "Take Checkers/B Main space, save util for B split or late lurk." }
+        }
+      },
+      {
+        id: "cache-t-a-exec",
+        name: "A-Site Squeaky + Main Execute",
+        category: "Execute",
+        buy: "Full Buy",
+        triggerWord: "A-EXEC",
+        callShorthand: "Cross smoke + Quad/Forklift molly -> Squeaky + Main burst",
+        goal: "Cut off Truck/Highway crossfire and flood A Site from both Squeaky and A Main simultaneously.",
+        timeline: [
+          { time: "1:20", action: "Pack sets A Main/Squeaky; slyme holds Mid/Highway lurk." },
+          { time: "1:10", action: "slyme smokes Cross (Truck) from A Main/Mid; plactus mollies Quad/Forklift." },
+          { time: "1:04", action: "tmike flashes A Main roof; dl337 bursts Squeaky while tmike + plactus swing A Main." },
+          { time: "0:52", action: "Plant safe for A Main; mystic holds Highway/Truck cross." }
+        ],
+        ifThen: [
+          "IF CTs molly Squeaky door -> dl337 pivots to 1st out A Main on 2nd flash.",
+          "IF Forklift CT survives molly -> tmike + plactus double-swing Forklift immediately."
+        ],
+        assignments: {
+          plactus: { util: "Molly (Quad/Fork), Smoke", task: "Molly Quad/Forklift, 3rd out A Main with bomb, plant safe." },
+          tmike: { util: "2x Flash", task: "Throw A Main roof flash, swing A Main 1st/2nd to trade dl337." },
+          mystic: { util: "AWP, Flash", task: "Hold A Main flank then post A Main watching Truck and Highway." },
+          dl337: { util: "HE", task: "Open Squeaky on flash, clear NBK/Quad and pull crosshairs off Main." },
+          slyme: { util: "Smoke (Cross), Molly", task: "Throw Cross smoke, then lurk Mid/Highway to kill rotators." }
+        }
+      },
+      {
+        id: "cache-t-b-split",
+        name: "B-Site Vent + Main Split",
+        category: "Split",
+        buy: "Full Buy",
+        triggerWord: "B-VENT-SPLIT",
+        callShorthand: "Smoke Z -> 3 drop Vent to Checkers + 2 B Main -> Heaven smoke",
+        goal: "Collapse B Site from Checkers and B Main after winning Mid, isolating the solo B anchor.",
+        timeline: [
+          { time: "1:45", action: "plactus smokes Z; dl337 + tmike + plactus take Mid and drop Vent." },
+          { time: "1:15", action: "slyme smokes Heaven from B Main; plactus mollies Headshot/Back-site." },
+          { time: "1:08", action: "tmike flashes Checkers; 3 Checkers + 2 B Main crunch B Site together." },
+          { time: "0:55", action: "Plant for B Main/Checkers; mystic locks Tree and Heaven." }
+        ],
+        ifThen: [
+          "IF CT camps Vent drop -> HE Vent first or pivot 3-man Highway to A.",
+          "IF Heaven CT drops through smoke -> mystic holds close Heaven from B Main."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Z), Molly (Headshot)", task: "Smoke Z early, drop Vent with bomb, molly Headshot, plant." },
+          tmike: { util: "2x Flash", task: "Flash Checkers for dl337, swing 2nd to trade Site and Tree." },
+          mystic: { util: "AWP, Smoke", task: "Swing B Main 2nd behind slyme; lock Heaven and Tree." },
+          dl337: { util: "HE", task: "1st down Vent and out Checkers; clear Close and Back-site." },
+          slyme: { util: "Smoke (Heaven), Flash", task: "Throw Heaven smoke, lead B Main swing synced with Checkers." }
+        }
+      }
+    ],
+    ctSetups: [
+      {
+        id: "cache-ct-default",
+        name: "2-1-2 Z-AWP Standard",
+        category: "Default",
+        triggerWord: "DEFAULT",
+        callShorthand: "plactus + dl337 A | tmike + mystic Mid/Z | slyme B",
+        goal: "Hold Mid with AWP + rifler crossfire while keeping 2 on A and a strong solo stall anchor on B.",
+        timeline: [
+          { time: "1:50", action: "tmike smokes Garage deep; mystic posts Z/Whitebox AWP angle." },
+          { time: "1:35", action: "dl337 jiggles A Main/Squeaky; slyme holds B Main smoke ready." },
+          { time: "1:10", action: "If Mid is quiet, tmike shifts Highway or Vent to read T split." }
+        ],
+        ifThen: [
+          "IF Ts smoke Z early -> mystic backs up to Highway/Tree and tmike plays close Whitebox.",
+          "IF B Main gets heavy util -> slyme stalls 12s while tmike drops Vent/Tree fast."
+        ],
+        assignments: {
+          plactus: { util: "Smoke, Flash", task: "Hold Quad/Truck crossfire, throw Mid support flash on tmike call." },
+          tmike: { util: "Smoke (Garage), HE", task: "Smoke Garage early, contest Mid/Vent, fast-rotate A or B." },
+          mystic: { util: "AWP, Flash", task: "Hold Z/Mid lane; flex to Highway or B Heaven mid-round." },
+          dl337: { util: "Molly, Flash", task: "Hold Forklift/Squeaky; punish A Main dry peeks." },
+          slyme: { util: "Smoke, Molly", task: "Solo B anchor; smoke/molly B Main to stall 12-15s." }
+        }
+      },
+      {
+        id: "cache-ct-aggro",
+        name: "Mid Garage Pop-Flash Peek",
+        category: "Aggression",
+        triggerWord: "MID-FLASH",
+        callShorthand: "plactus flashes Mid from Highway -> tmike + dl337 swing Garage",
+        goal: "Seize early Mid/Garage control and punish T defaults setting up Z smokes.",
+        timeline: [
+          { time: "1:50", action: "tmike + dl337 line up Whitebox/Sandbags; plactus sets Highway." },
+          { time: "1:44", action: "plactus throws Mid roof pop-flash; tmike + dl337 swing Garage together." },
+          { time: "1:36", action: "Take 1 pick or confirm empty Garage; dl337 resets immediately to A." }
+        ],
+        ifThen: [
+          "IF Ts counter-flash Garage -> tuck Sandbags/Whitebox and reset default.",
+          "IF Garage is empty -> dl337 flanks A Main info while tmike holds Mid."
+        ],
+        assignments: {
+          plactus: { util: "2x Flash", task: "Throw Highway-to-Mid pop-flash at 1:44, then anchor A Site solo." },
+          tmike: { util: "HE, Smoke", task: "1st swing Mid/Garage on flash; hold Mid after clear." },
+          mystic: { util: "AWP", task: "Post Z holding Garage cross to trade any T counter-peek." },
+          dl337: { util: "Flash", task: "2nd swing Mid to trade tmike; rotate back A Forklift immediately." },
+          slyme: { util: "Smoke, Molly", task: "Hold B Main + Checkers passively; call any B rush fast." }
+        }
+      },
+      {
+        id: "cache-ct-a-retake",
+        name: "A-Site Truck + Highway Pinch",
+        category: "Retake",
+        triggerWord: "RETAKE-A",
+        callShorthand: "Molly Quad -> smoke A Main -> swing Highway + Truck synced",
+        goal: "Flush Quad/Default planters and pinch A Site from Highway and Truck at the same time.",
+        timeline: [
+          { time: "0:32", action: "Group Highway and Truck; plactus mollies Quad/Default." },
+          { time: "0:26", action: "slyme smokes A Main; tmike flashes over Truck." },
+          { time: "0:22", action: "dl337 + tmike swing Highway while mystic holds Truck/NBK; plactus defuses." }
+        ],
+        ifThen: [
+          "IF Ts control NBK -> HE/molly NBK first before tapping bomb.",
+          "IF A Main smoke is unavailable -> mystic posts Truck locking A Main cross."
+        ],
+        assignments: {
+          plactus: { util: "Molly, Kit", task: "Molly Quad/Default from Truck, clear close, stick defuse." },
+          tmike: { util: "Flash", task: "Flash over Truck and swing Highway 2nd behind dl337." },
+          mystic: { util: "AWP", task: "Hold A Main/NBK angle from Truck." },
+          dl337: { util: "HE", task: "1st out Highway on flash; clear Forklift and Site." },
+          slyme: { util: "Smoke", task: "Smoke A Main entrance, then clear Squeaky/NBK." }
+        }
+      },
+      {
+        id: "cache-ct-b-retake",
+        name: "B-Site Heaven + Tree Pinch",
+        category: "Retake",
+        triggerWord: "RETAKE-B",
+        callShorthand: "Molly Headshot -> flash Tree -> drop Heaven + push Tree",
+        goal: "Clear Headshot/Back-site with fire and collapse B from Heaven and Tree in sync.",
+        timeline: [
+          { time: "0:32", action: "Group Heaven and Tree; tmike mollies Headshot/Back-site from Heaven." },
+          { time: "0:26", action: "plactus flashes out Tree; slyme smokes B Main or Checkers." },
+          { time: "0:22", action: "dl337 + slyme push Tree while tmike drops Heaven; mystic holds Heaven cross." }
+        ],
+        ifThen: [
+          "IF Ts hold Checkers -> keep 1 gun watching Checkers cross while plactus defuses.",
+          "IF bomb is planted default -> tap bomb to force B Main player to swing."
+        ],
+        assignments: {
+          plactus: { util: "Flash, Kit", task: "Flash out Tree, clear close Site, jump on defuse." },
+          tmike: { util: "Molly", task: "Molly Headshot from Heaven, then drop synced with Tree swing." },
+          mystic: { util: "AWP", task: "Hold B Main and Checkers from Heaven railing." },
+          dl337: { util: "HE", task: "1st out Tree on flash; clear Back-site and Checkers edge." },
+          slyme: { util: "Smoke", task: "Smoke B Main, swing Tree 2nd to trade dl337." }
+        }
+      }
+    ],
+    keyNades: [
+      {
+        name: "Mid Z (Connector) Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "plactus",
+        throwType: "Jumpthrow",
+        from: "T Garage Entrance",
+        usedIn: "Default / Vent B Split",
+        tip: "Blocks CT AWP in Z so dl337 and tmike can take Mid and Vent safely."
+      },
+      {
+        name: "A Cross (Truck) Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Stand",
+        from: "A Main Outside",
+        usedIn: "A-Site Squeaky + Main Execute",
+        tip: "Cuts off Truck/Car and Highway sightlines during A Site entry."
+      },
+      {
+        name: "A Quad / Forklift Molly",
+        side: "T",
+        type: "Molly",
+        player: "plactus",
+        throwType: "Run",
+        from: "A Main Entrance",
+        usedIn: "A-Site Squeaky + Main Execute",
+        tip: "Forces Forklift/Quad anchor to swing into A Main crosshairs."
+      },
+      {
+        name: "B Heaven Smoke",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Stand",
+        from: "B Halls / Sunroom",
+        usedIn: "B-Site Vent + Main Split / Pistol",
+        tip: "Blooms cleanly inside Heaven window so CT AWPer cannot post railing."
+      },
+      {
+        name: "B Headshot Molly",
+        side: "T",
+        type: "Molly",
+        player: "plactus",
+        throwType: "Stand",
+        from: "Checkers / B Main",
+        usedIn: "B-Site Vent + Main Split",
+        tip: "Clears the strongest B anchor angle behind Headshot box."
+      },
+      {
+        name: "Mid Garage Deep Smoke",
+        side: "CT",
+        type: "Smoke",
+        player: "tmike",
+        throwType: "Run",
+        from: "Mid Highway / Whitebox",
+        usedIn: "CT Default",
+        tip: "Denies early T AWP info from Garage and lets mystic post freely."
+      },
+      {
+        name: "B Main Stop Molly",
+        side: "CT",
+        type: "Molly",
+        player: "slyme",
+        throwType: "Stand",
+        from: "B Site Headshot",
+        usedIn: "CT Default",
+        tip: "Throw on first B Halls footsteps to stall rushes 6-7s before smoking."
+      }
+    ]
+  },
+  {
+    id: "nuke",
+    name: "Nuke",
+    shortcut: "7",
+    priority: "Permaban Candidate",
+    metaNote2026: "Classic vertical control map (Outside/Yard AWP + Garage support, Ramp solo anchor, Heaven/A anchor, Vent/Secret rotator). #1 Permaban candidate for a brand-new ESEA team until core 3-map chemistry is locked.",
+    csnadesUrl: "https://csnades.gg/nuke",
+    cs2appUrl: "https://cs2.app/nades/nuke",
+    workshopPrefire: "setpos.gg Nuke / Yprac Nuke Prefire",
+    positions: {
+      ctDefaultName: "2 Outside / 1 Ramp / 2 A-Vent",
+      ct: {
+        plactus: {
+          spot: "A Heaven / Locker",
+          role: "IGL / A Rotator",
+          job: "Control A Upper and Heaven, call vertical rotations, support Yard with flashes.",
+          fallback: "Heaven or Hell"
+        },
+        tmike: {
+          spot: "A Site / Vent",
+          role: "Star Rotator",
+          job: "Hold Hut/Squeaky; fastest vertical drop via Vent to B on Secret or Ramp calls.",
+          fallback: "Vent or B Single"
+        },
+        mystic: {
+          spot: "Outside / Garage AWP",
+          role: "AWPer",
+          job: "Hold Yard/Red/Silo angles from Garage; deny Outside smoke wall crosses.",
+          fallback: "Secret or Hell"
+        },
+        dl337: {
+          spot: "Main / Mini Support",
+          role: "Outside / A Info",
+          job: "Play Main/Mini crossfire with mystic; gather Yard info and reinforce A Hut.",
+          fallback: "Main or A Site"
+        },
+        slyme: {
+          spot: "Ramp Solo Anchor",
+          role: "Small-Site Anchor",
+          job: "Solo-anchor Ramp from Headshot/Big Box; stall 12-15s with smoke and molly.",
+          fallback: "B Ramp or Hell"
+        }
+      },
+      tDefaultName: "Outside Smoke-Wall Default",
+      t: {
+        plactus: {
+          spot: "Lobby / T-Roof",
+          role: "IGL / Pack Controller",
+          job: "Throw 2nd Outside smoke, control Lobby/Hut timing, call Secret-B or Upper A."
+        },
+        tmike: {
+          spot: "Outside (2nd-in)",
+          role: "Trade Rifler",
+          job: "Attached to dl337; flash Garage/Heaven and trade Secret cross."
+        },
+        mystic: {
+          spot: "T-Red / Silo AWP",
+          role: "AWPer",
+          job: "Hold Yard/Main/Heaven picks from Silo or T-Red; lock CT rotations."
+        },
+        dl337: {
+          spot: "Outside (1st-in)",
+          role: "Entry",
+          job: "First across Outside smoke wall into Secret or Garage."
+        },
+        slyme: {
+          spot: "T-Roof -> Ramp Lurk",
+          role: "Main Util / Lurk",
+          job: "Throw 1st Outside smoke from T-Roof, then lurk Lobby/Ramp on pack contact."
+        }
+      },
+      ctPins: [
+        { player: "slyme", x: 56, y: 22, label: "Ramp" },
+        { player: "plactus", x: 64, y: 40, label: "Heaven" },
+        { player: "tmike", x: 52, y: 44, label: "A / Vent" },
+        { player: "dl337", x: 56, y: 58, label: "Main" },
+        { player: "mystic", x: 74, y: 66, label: "Garage AWP" }
+      ],
+      tPins: [
+        { player: "slyme", x: 34, y: 38, label: "Lobby Lurk" },
+        { player: "plactus", x: 38, y: 52, label: "Roof Util" },
+        { player: "mystic", x: 42, y: 68, label: "T-Red AWP" },
+        { player: "dl337", x: 50, y: 74, label: "Yard 1st" },
+        { player: "tmike", x: 46, y: 76, label: "Yard 2nd" }
+      ],
+      zones: [
+        { label: "RAMP", x: 56, y: 20 },
+        { label: "A SITE / UPPER", x: 52, y: 44 },
+        { label: "LOBBY", x: 32, y: 44 },
+        { label: "OUTSIDE / YARD", x: 58, y: 76 },
+        { label: "GARAGE / SECRET", x: 74, y: 64 }
+      ]
+    },
+    tStrats: [
+      {
+        id: "nuke-t-pistol",
+        name: "Fast Ramp to B Rush",
+        category: "Pistol",
+        buy: "Pistol (Armor + 2 Flashes + 1 Smoke)",
+        triggerWord: "RAMP-RUSH",
+        callShorthand: "Trophy flash -> 5-man sprint Ramp -> drop B and plant Silo",
+        goal: "Overrun the solo Ramp anchor before CT A/Outside players can drop Vent or Secret.",
+        timeline: [
+          { time: "1:50", action: "All 5 sprint Lobby to Radio; tmike primes Trophy pop-flash." },
+          { time: "1:42", action: "dl337 + tmike burst Ramp on flash; plactus + mystic + slyme follow tight." },
+          { time: "1:32", action: "Drop B Ramp; slyme smokes Double Doors, plactus plants behind Silo." }
+        ],
+        ifThen: [
+          "IF Ramp is mollied early -> hold 4s in Radio, re-flash and push together.",
+          "IF CTs stack 3 Ramp -> cut back Lobby and burst Squeaky/Hut to A."
+        ],
+        assignments: {
+          plactus: { util: "Flash", task: "3rd into Ramp with bomb, drop B, plant safe behind Silo." },
+          tmike: { util: "Flash", task: "Throw Trophy flash for dl337, swing 2nd to trade Headshot." },
+          mystic: { util: "Armor + Glock", task: "4th into Ramp; hold B Ramp/Control Room post-plant." },
+          dl337: { util: "Armor + Glock", task: "1st into Ramp; clear Headshot/Big Box and sprint down to B." },
+          slyme: { util: "Smoke (Double)", task: "5th into Ramp watching flank; smoke Double Doors on B." }
+        }
+      },
+      {
+        id: "nuke-t-default",
+        name: "Outside Smoke-Wall Default",
+        category: "Default",
+        buy: "Full Buy / Gun Round",
+        triggerWord: "YARD-WALL",
+        callShorthand: "2 Outside smokes -> dl337 + tmike cross Secret -> branch B or Vent-A",
+        goal: "Force CT Outside AWP off Yard, gain Secret control, and threaten both B and Vent-to-A.",
+        timeline: [
+          { time: "1:46", action: "slyme + plactus throw Outside Cross Smoke 1 and 2 from T-Spawn/Roof." },
+          { time: "1:36", action: "dl337 + tmike cross smoke wall into Secret; mystic holds Silo/T-Red." },
+          { time: "1:10", action: "slyme lurks Lobby/Ramp; plactus reads CT rotation." },
+          { time: "0:48", action: "Branch: call B Split (Secret + Ramp) or Vent pop up to A." }
+        ],
+        ifThen: [
+          "IF CTs spam smokes and push Garage -> mystic punishes from T-Red/Silo.",
+          "IF B is anchored heavy -> dl337 + tmike climb Vent to pinch A Upper."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Cross 2), Flash", task: "Throw Outside Smoke 2, control Lobby/Hut, call 0:48 branch." },
+          tmike: { util: "2x Flash", task: "Flash Garage/Heaven, cross 2nd behind dl337 into Secret." },
+          mystic: { util: "AWP, Smoke", task: "Hold Silo/T-Red vs Garage/Main push; lock Outside flank." },
+          dl337: { util: "HE", task: "1st across smoke wall into Secret; clear Back-Secret/Vents." },
+          slyme: { util: "Smoke (Cross 1), Molly", task: "Throw Outside Smoke 1, then lurk Lobby/Ramp on contact." }
+        }
+      },
+      {
+        id: "nuke-t-a-exec",
+        name: "A-Site Squeaky + Hut Crunch",
+        category: "Execute",
+        buy: "Full Buy",
+        triggerWord: "A-CRUNCH",
+        callShorthand: "Break Squeaky -> Main smoke -> Hut + Squeaky burst",
+        goal: "Overwhelm A Upper from Hut and Squeaky simultaneously while blocking Main/Outside support.",
+        timeline: [
+          { time: "1:22", action: "tmike HEs Squeaky door; slyme smokes A Main from T-Roof." },
+          { time: "1:14", action: "plactus flashes through Roof glass; dl337 bursts Hut, tmike bursts Squeaky." },
+          { time: "1:04", action: "Plant safe for Hut/Squeaky; mystic holds Main/Outside from T-Red." }
+        ],
+        ifThen: [
+          "IF Hut is mollied -> 4-man crunch through broken Squeaky on 2nd Roof flash.",
+          "IF Heaven CT drops -> dl337 clears Vent/Site while plactus holds Heaven."
+        ],
+        assignments: {
+          plactus: { util: "2x Flash, Molly", task: "Throw Roof skylight flashes, follow Hut with bomb, plant." },
+          tmike: { util: "HE (Door), Flash", task: "Blow Squeaky door, swing Squeaky synced with dl337 Hut." },
+          mystic: { util: "AWP, Smoke", task: "Hold Outside/Main from T-Red to deny Yard rotators." },
+          dl337: { util: "Flash", task: "1st out Hut; clear Mustang/Site and push toward Vent." },
+          slyme: { util: "Smoke (A Main), Molly", task: "Smoke A Main from Roof, then lurk Ramp/Lobby for rotators." }
+        }
+      },
+      {
+        id: "nuke-t-b-split",
+        name: "B-Site Secret + Ramp Split",
+        category: "Split",
+        buy: "Full Buy",
+        triggerWord: "B-SPLIT",
+        callShorthand: "Outside wall -> 3 Secret + 2 Ramp pinch B Site",
+        goal: "Collapse B Site from Double Doors and B Ramp simultaneously so CT anchors have zero safe cover.",
+        timeline: [
+          { time: "1:45", action: "slyme + plactus throw Outside wall; dl337 + tmike + plactus cross Secret." },
+          { time: "1:18", action: "slyme + mystic take Ramp control; plactus preps Double Doors flash." },
+          { time: "1:08", action: "3 Secret burst Double/Single synced with slyme + mystic dropping B Ramp." },
+          { time: "0:55", action: "Plant behind Silo; control Dark and Window for post-plant." }
+        ],
+        ifThen: [
+          "IF Ramp anchor stalls slyme -> 3 Secret pause 4s in Decon, then hit together.",
+          "IF B is empty -> plant fast and hold Secret/Ramp crossfires."
+        ],
+        assignments: {
+          plactus: { util: "Smoke (Cross 2), Flash", task: "Throw Smoke 2, follow Secret with bomb, flash Double, plant." },
+          tmike: { util: "Molly, Flash", task: "2nd out Secret/Double; molly Dark and trade dl337." },
+          mystic: { util: "AWP", task: "Pair with slyme on Ramp; hold B Ramp/Control post-plant." },
+          dl337: { util: "HE", task: "1st out Double/Single; clear Back-site and Window." },
+          slyme: { util: "Smoke (Cross 1), Flash", task: "Throw Smoke 1, then lead Ramp pressure synced with Secret." }
+        }
+      }
+    ],
+    ctSetups: [
+      {
+        id: "nuke-ct-default",
+        name: "Outside AWP + Solo Ramp Standard",
+        category: "Default",
+        triggerWord: "DEFAULT",
+        callShorthand: "mystic + dl337 Yard/Main | tmike A/Vent | plactus Heaven | slyme Ramp",
+        goal: "Contest Outside with AWP + Main support while keeping instant Vent drop and Ramp stall.",
+        timeline: [
+          { time: "1:50", action: "mystic posts Garage AWP; dl337 holds Main/Mini crossfire." },
+          { time: "1:38", action: "slyme mollies Ramp early; tmike plays Hut/Vent, plactus watches Heaven." },
+          { time: "1:10", action: "If Outside wall lands, mystic drops Secret and tmike prepares Vent drop." }
+        ],
+        ifThen: [
+          "IF Ts throw Outside smoke wall -> mystic drops Secret early, dl337 shifts to A.",
+          "IF Squeaky breaks -> tmike mollies Hut/Squeaky while plactus flashes from Heaven."
+        ],
+        assignments: {
+          plactus: { util: "2x Flash, Smoke", task: "Anchor Heaven, throw Yard support flash, call vertical rotates." },
+          tmike: { util: "Molly (Hut), HE", task: "Hold A Site/Hut; drop Vent fast on Secret or Ramp calls." },
+          mystic: { util: "AWP, Smoke", task: "Hold Garage/Yard; drop Secret immediately if wall smokes land." },
+          dl337: { util: "Smoke, Flash", task: "Hold Main/Mini crossfire; rotate A Site if Yard is smoked." },
+          slyme: { util: "Molly (Ramp), Smoke", task: "Solo Ramp anchor; molly/smoke Ramp to stall 12-15s." }
+        }
+      },
+      {
+        id: "nuke-ct-aggro",
+        name: "Lobby / Squeaky Info Crunch",
+        category: "Aggression",
+        triggerWord: "LOBBY-POP",
+        callShorthand: "plactus flashes Squeaky -> tmike + dl337 clear Lobby info",
+        goal: "Punish slow T Outside setups by taking early Lobby/Hut info and forcing T util.",
+        timeline: [
+          { time: "1:50", action: "tmike + dl337 stack Squeaky/Hut; plactus sets Heaven." },
+          { time: "1:44", action: "plactus flashes over A; tmike opens Squeaky + dl337 swings Hut." },
+          { time: "1:36", action: "Take 1 pick or confirm Lobby clear, then fall back to A/Main." }
+        ],
+        ifThen: [
+          "IF Ts rush Hut/Squeaky -> trade 1-for-1 and fall to Heaven crossfire.",
+          "IF Lobby is empty -> call Outside/Ramp stack immediately."
+        ],
+        assignments: {
+          plactus: { util: "2x Flash", task: "Throw Heaven support flash at 1:44, hold Upper cross." },
+          tmike: { util: "HE, Molly", task: "Open Squeaky on flash, clear Lobby edge, reset to Vent." },
+          mystic: { util: "AWP", task: "Hold Garage/Outside solo passively during Lobby pop." },
+          dl337: { util: "Flash", task: "Swing Hut synced with tmike, then rotate back to Main." },
+          slyme: { util: "Smoke, Molly", task: "Hold Ramp passively; call if Ts run Radio early." }
+        }
+      },
+      {
+        id: "nuke-ct-a-retake",
+        name: "A-Site Heaven + Main Retake",
+        category: "Retake",
+        triggerWord: "RETAKE-A",
+        callShorthand: "Molly Hut -> flash Main -> swing Heaven + Main synced",
+        goal: "Deny Hut/Top-Hut post-plant angles and pinch A Site from Main and Heaven together.",
+        timeline: [
+          { time: "0:32", action: "Group Heaven and Main; tmike mollies Hut/Top-Hut." },
+          { time: "0:26", action: "plactus flashes out Main; mystic posts Heaven railing." },
+          { time: "0:22", action: "dl337 + tmike swing Main while slyme drops Heaven; plactus defuses." }
+        ],
+        ifThen: [
+          "IF Ts control Heaven -> clear Heaven via Locker 2-man before committing Main.",
+          "IF bomb is planted open -> smoke bomb and stick with Heaven cover."
+        ],
+        assignments: {
+          plactus: { util: "Flash, Kit", task: "Flash Main entry, smoke bomb if needed, stick defuse." },
+          tmike: { util: "Molly", task: "Molly Hut/Top-Hut, swing Main 2nd to trade dl337." },
+          mystic: { util: "AWP", task: "Lock Squeaky and Hut door from Heaven railing." },
+          dl337: { util: "HE", task: "1st out Main on flash; clear Mustang and Vent." },
+          slyme: { util: "Smoke", task: "Drop Heaven synced with Main swing; clear close Hut." }
+        }
+      },
+      {
+        id: "nuke-ct-b-retake",
+        name: "B-Site Ramp + Vent Retake",
+        category: "Retake",
+        triggerWord: "RETAKE-B",
+        callShorthand: "Smoke Double -> molly Dark -> drop Vent + push Ramp",
+        goal: "Cut off Secret post-plant players and pinch B Site from Vent/Single and Ramp together.",
+        timeline: [
+          { time: "0:32", action: "Group B Ramp and Vent; slyme smokes Double Doors from Ramp." },
+          { time: "0:26", action: "tmike mollies Dark/Back-site; plactus flashes Window/Ramp." },
+          { time: "0:22", action: "dl337 + tmike pop Vent/Single while mystic + slyme push Ramp; plactus defuses." }
+        ],
+        ifThen: [
+          "IF Vent is broken and watched -> 4-man retake Ramp + Control Room instead.",
+          "IF Ts lurk Control Room -> clear Window/Control first before dropping site."
+        ],
+        assignments: {
+          plactus: { util: "Flash, Kit", task: "Flash B Ramp entry, clear Silo, stick defuse." },
+          tmike: { util: "Molly", task: "Molly Dark, pop Vent/Single 2nd behind dl337." },
+          mystic: { util: "AWP", task: "Hold Double Doors/Decon cross from B Ramp." },
+          dl337: { util: "HE", task: "1st out Vent/Single to pull crosshairs off Ramp." },
+          slyme: { util: "Smoke", task: "Smoke Double Doors, push Ramp synced with Vent pop." }
+        }
+      }
+    ],
+    keyNades: [
+      {
+        name: "Outside Cross Smoke 1 (Front Red)",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Jumpthrow",
+        from: "T Spawn Truck",
+        usedIn: "Default / B Split",
+        tip: "Pair with plactus Smoke 2 to form a gapless Outside wall into Secret."
+      },
+      {
+        name: "Outside Cross Smoke 2 (Garage Side)",
+        side: "T",
+        type: "Smoke",
+        player: "plactus",
+        throwType: "Jumpthrow",
+        from: "T Spawn / Roof Edge",
+        usedIn: "Default / B Split",
+        tip: "Lands deeper toward Secret to block Garage AWP sightlines completely."
+      },
+      {
+        name: "A Main Smoke from Roof",
+        side: "T",
+        type: "Smoke",
+        player: "slyme",
+        throwType: "Stand",
+        from: "T Roof Skylight",
+        usedIn: "A-Site Squeaky + Hut Crunch",
+        tip: "Drops straight in front of Mini/Main so Outside CTs cannot help A."
+      },
+      {
+        name: "Squeaky Door Break HE",
+        side: "T",
+        type: "HE",
+        player: "tmike",
+        throwType: "Stand",
+        from: "Lobby Squeaky",
+        usedIn: "A-Site Squeaky + Hut Crunch",
+        tip: "Blows door cleanly while damaging any CT holding close Squeaky."
+      },
+      {
+        name: "Ramp Early Stop Molly",
+        side: "CT",
+        type: "Molly",
+        player: "slyme",
+        throwType: "Run",
+        from: "Ramp Entrance",
+        usedIn: "CT Default",
+        tip: "Stalls fast T Radio/Ramp rushes 6-7s so Vent rotator can react."
+      },
+      {
+        name: "Hut / Squeaky Delay Molly",
+        side: "CT",
+        type: "Molly",
+        player: "tmike",
+        throwType: "Stand",
+        from: "A Site / Vent",
+        usedIn: "CT Default",
+        tip: "Throw on first Lobby glass break or Squeaky sound to split the T hit."
+      },
+      {
+        name: "Outside Heaven Support Flash",
+        side: "CT",
+        type: "Flash",
+        player: "plactus",
+        throwType: "Stand",
+        from: "Heaven Catwalk",
+        usedIn: "CT Default / Aggro",
+        tip: "Pops high over Silo/Yard to blind Ts crossing Red for mystic."
+      }
+    ]
+  }
+];

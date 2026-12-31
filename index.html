@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bucees Bandits | ESEA Season 60 Team Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Team Passcode Gate Modal -->
+  <div class="passcode-overlay hidden" id="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+    <div class="passcode-card">
+      <div class="passcode-badge-row">
+        <span class="brand-badge">ESEA S60</span>
+        <span class="passcode-sub-badge">TEAM PORTAL</span>
+      </div>
+      <h1 class="passcode-title" id="passcode-title">Bucees Bandits | ESEA Season 60 Team Portal</h1>
+      <p class="passcode-desc">Private tactical playbook, 2D strat board, FACEIT scouting, and practice configs.</p>
+      <form id="passcode-form" class="passcode-form" autocomplete="off">
+        <label for="passcode-input" class="passcode-label">Team Passcode</label>
+        <div class="passcode-input-row">
+          <input
+            type="password"
+            id="passcode-input"
+            class="passcode-input"
+            placeholder="Enter team passcode..."
+            autocomplete="off"
+            spellcheck="false"
+            required
+          >
+          <button type="submit" class="passcode-submit-btn" id="passcode-submit">Unlock</button>
+        </div>
+        <div class="passcode-error hidden" id="passcode-error" role="alert">Incorrect passcode. Try again.</div>
+      </form>
+      <div class="passcode-hint">Hint: Ask team captain for passcode</div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="topbar-row topbar-primary">
+        <div class="brand-block">
+          <span class="brand-badge">BUCEES</span>
+          <span class="brand-title">BANDITS</span>
+          <span class="brand-meta" id="league-meta">ESEA Season 60 Portal</span>
+        </div>
+
+        <nav class="map-pills" id="map-pills" aria-label="Maps"></nav>
+
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <span class="search-key" aria-hidden="true">/</span>
+            <input
+              type="search"
+              id="quick-search"
+              class="search-input"
+              placeholder="Search strats, nades, triggers..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Quick search strats and nades"
+            >
+            <button type="button" id="search-clear" class="search-clear hidden" title="Clear search (Esc)">x</button>
+          </div>
+
+          <button
+            type="button"
+            id="freeze-toggle"
+            class="freeze-btn"
+            aria-pressed="false"
+            title="Toggle Freeze-Time Compact Mode (M)"
+          >
+            <span class="keycap">M</span>
+            <span class="freeze-label">FREEZE MODE</span>
+          </button>
+
+          <button
+            type="button"
+            id="lock-portal-btn"
+            class="lock-btn"
+            title="Lock Team Portal"
+            aria-label="Lock Team Portal"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span class="lock-label">Lock</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-row topbar-secondary">
+        <div class="player-filter-group" id="player-pills" role="group" aria-label="Player Focus Filter"></div>
+
+        <nav class="view-tabs" id="view-tabs" aria-label="Stratbook Views">
+          <button type="button" class="view-tab" data-tab="t">
+            <span class="keycap">T</span> T-Side Playbook
+          </button>
+          <button type="button" class="view-tab" data-tab="ct">
+            <span class="keycap">C</span> CT Setups &amp; Retakes
+          </button>
+          <button type="button" class="view-tab" data-tab="board">
+            <span class="keycap">B</span> 2D Tactics Board
+          </button>
+          <button type="button" class="view-tab" data-tab="pos">
+            <span class="keycap">P</span> Positions &amp; My Hub
+          </button>
+          <button type="button" class="view-tab" data-tab="nades">
+            <span class="keycap">N</span> Nade Library
+          </button>
+          <button type="button" class="view-tab" data-tab="hq">
+            <span class="keycap">V</span> Team HQ &amp; FACEIT
+          </button>
+          <button type="button" class="view-tab" data-tab="hub">
+            <span class="keycap">H</span> Practice &amp; Configs
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <section class="map-banner" id="map-banner" aria-live="polite"></section>
+      <section class="focus-strip hidden" id="focus-strip"></section>
+      <section class="view-root" id="view-root"></section>
+    </main>
+
+    <footer class="footer-bar" id="footer-bar">
+      <div class="shortcut-legend">
+        <span class="legend-item"><kbd>1-7</kbd> Maps</span>
+        <span class="legend-item"><kbd>T</kbd><kbd>C</kbd><kbd>B</kbd><kbd>P</kbd><kbd>N</kbd><kbd>V</kbd><kbd>H</kbd> Tabs</span>
+        <span class="legend-item"><kbd>M</kbd> Freeze-Time Mode</span>
+        <span class="legend-item"><kbd>/</kbd> Search</span>
+        <span class="legend-item"><kbd>0</kbd> All 5 Players</span>
+        <span class="legend-item"><kbd>Esc</kbd> Clear</span>
+      </div>
+      <div class="status-meta" id="data-status">Loading stratbook data...</div>
+    </footer>
+  </div>
+
+  <script src="data/roster.js"></script>
+  <script src="data/maps-core.js"></script>
+  <script src="data/maps-expanded.js"></script>
+  <script src="data/faceit-stats.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
