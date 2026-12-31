@@ -493,28 +493,28 @@ window.STRATBOOK_DATA.mapsExpanded = [
       },
       {
         id: "cache-t-default",
-        name: "1-3-1 Mid-Garage Default",
+        name: "NAVI / MOUZ Mid Take Default",
         category: "Default",
         buy: "Full Buy / Gun Round",
-        triggerWord: "MID-DEFAULT",
-        callShorthand: "Smoke Z -> take Mid + Vent -> split Highway A or Vent B",
-        goal: "Win Cache's Mid heartbeat cleanly, break Vent, and force CT rotators to guess A or B.",
+        triggerWord: "MID-COMBO",
+        callShorthand: "Z smoke + Whitebox molly -> Hwy smoke + Sandbags molly + Garage flash",
+        goal: "Run the 2026 NAVI/MOUZ Mid Take Combo to clear Whitebox and Sandbags cleanly, break Vent, and split A or B.",
         timeline: [
-          { time: "1:48", action: "plactus smokes Z from Garage; mystic holds Whitebox/Sandbags." },
-          { time: "1:36", action: "tmike flashes over Garage; dl337 + tmike take Mid and break Vent." },
-          { time: "1:08", action: "slyme takes Checkers control; plactus reads CT Highway/Z rotation." },
-          { time: "0:48", action: "Branch: call Highway A Split or Vent + B Main Split." }
+          { time: "1:48", action: "slyme throws Z smoke; plactus mollies Whitebox to push CT Mid off early." },
+          { time: "1:38", action: "plactus smokes Highway; tmike mollies Sandbags + flashes over Garage roof." },
+          { time: "1:34", action: "dl337 + tmike burst Mid to break Vent; mystic posts flashed AWP on Highway/Z gap." },
+          { time: "0:52", action: "slyme pressures Checkers/B Main; plactus calls Highway A-split or Vent-B pivot." }
         ],
         ifThen: [
           "IF CTs fight Mid heavy (2+ Highway/Z) -> fast-drop Vent into B Split with slyme.",
           "IF Vent is uncontested and B rotates early -> push Highway into A Split."
         ],
         assignments: {
-          plactus: { util: "Smoke (Z), Molly", task: "Throw Z smoke, control Mid pack, call 0:48 Highway or Vent split." },
-          tmike: { util: "2x Flash", task: "Flash over Garage for dl337; trade Whitebox and Highway." },
-          mystic: { util: "AWP, Smoke", task: "Hold Mid/Whitebox pick, then post A Main or Garage flank." },
-          dl337: { util: "HE, Flash", task: "1st out Garage; clear Sandbags/Whitebox and break Vent." },
-          slyme: { util: "Smoke, Molly", task: "Take Checkers/B Main space, save util for B split or late lurk." }
+          plactus: { util: "Smoke (Hwy), Molly (Whitebox), Flash", task: "Molly Whitebox, smoke Highway, control Mid pack, call 0:52 split." },
+          tmike: { util: "Molly (Sandbags), 2x Flash", task: "Molly Sandbags, flash over Garage roof, trade dl337 into Mid/Vent." },
+          mystic: { util: "AWP, Smoke", task: "Take first flashed AWP pick on Z/Highway gap, then lock Mid flank." },
+          dl337: { util: "HE, Flash", task: "Gun-first out Garage on flash; clear Mid/Close and break Vent." },
+          slyme: { util: "Smoke (Z), Molly", task: "Throw deep Z smoke, hold B Main/Checkers, lurk on Mid contact." }
         }
       },
       {
@@ -545,28 +545,28 @@ window.STRATBOOK_DATA.mapsExpanded = [
       },
       {
         id: "cache-t-b-split",
-        name: "B-Site Vent + Main Split",
+        name: "MOUZ A-Fake -> Mid/Vent B-Split",
         category: "Split",
         buy: "Full Buy",
-        triggerWord: "B-VENT-SPLIT",
-        callShorthand: "Smoke Z -> 3 drop Vent to Checkers + 2 B Main -> Heaven smoke",
-        goal: "Collapse B Site from Checkers and B Main after winning Mid, isolating the solo B anchor.",
+        triggerWord: "FAKE-A-VENT",
+        callShorthand: "A-Main/Squeaky Boost+Quad fake -> fast Mid-Vent + B-Main pinch",
+        goal: "Sell heavy A-Main/Squeaky Boost+Quad fake to pull B-Heaven/Mid rotates, then pinch B via Vent and B-Main before A-Heaven arrives.",
         timeline: [
-          { time: "1:45", action: "plactus smokes Z; dl337 + tmike + plactus take Mid and drop Vent." },
-          { time: "1:15", action: "slyme smokes Heaven from B Main; plactus mollies Headshot/Back-site." },
-          { time: "1:08", action: "tmike flashes Checkers; 3 Checkers + 2 B Main crunch B Site together." },
-          { time: "0:55", action: "Plant for B Main/Checkers; mystic locks Tree and Heaven." }
+          { time: "1:42", action: "slyme + mystic throw A-Main/Squeaky Boost+Quad fake util to draw CT rotates." },
+          { time: "1:26", action: "plactus smokes Z; dl337 + tmike + plactus sprint Mid -> Vent -> Checkers." },
+          { time: "1:14", action: "slyme smokes Heaven from B Main; tmike flashes Checkers as mystic arrives B Main." },
+          { time: "1:06", action: "3 Checkers + 2 B Main crunch B Site before A-Heaven arrives; plant for B Main." }
         ],
         ifThen: [
-          "IF CT camps Vent drop -> HE Vent first or pivot 3-man Highway to A.",
-          "IF Heaven CT drops through smoke -> mystic holds close Heaven from B Main."
+          "IF CT anchors stay B and camp Vent -> plactus calls instant Highway pivot to empty A.",
+          "IF Heaven CT drops through smoke early -> mystic holds Heaven cross from B Main with AWP."
         ],
         assignments: {
-          plactus: { util: "Smoke (Z), Molly (Headshot)", task: "Smoke Z early, drop Vent with bomb, molly Headshot, plant." },
-          tmike: { util: "2x Flash", task: "Flash Checkers for dl337, swing 2nd to trade Site and Tree." },
-          mystic: { util: "AWP, Smoke", task: "Swing B Main 2nd behind slyme; lock Heaven and Tree." },
-          dl337: { util: "HE", task: "1st down Vent and out Checkers; clear Close and Back-site." },
-          slyme: { util: "Smoke (Heaven), Flash", task: "Throw Heaven smoke, lead B Main swing synced with Checkers." }
+          plactus: { util: "Smoke (Z), Molly (Headshot)", task: "Smoke Z after fake, lead Mid->Vent pack with bomb, molly Headshot." },
+          tmike: { util: "2x Flash", task: "2nd down Vent behind dl337; flash Checkers and trade Site/Tree." },
+          mystic: { util: "AWP, Flash", task: "Sell Squeaky/A-Main fake noise, sprint B Main, lock Heaven/Tree post-plant." },
+          dl337: { util: "HE, Flash", task: "Gun-first down Vent and out Checkers; clear Close and Back-site." },
+          slyme: { util: "Smoke (Heaven), Molly (Quad)", task: "Throw Quad fake molly, pivot B Main, smoke Heaven on Vent contact." }
         }
       }
     ],
@@ -889,53 +889,54 @@ window.STRATBOOK_DATA.mapsExpanded = [
       },
       {
         id: "nuke-t-a-exec",
-        name: "A-Site Squeaky + Hut Crunch",
+        name: "NAVI Secret + Hut Crunch",
         category: "Execute",
         buy: "Full Buy",
-        triggerWord: "A-CRUNCH",
-        callShorthand: "Break Squeaky -> Main smoke -> Hut + Squeaky burst",
-        goal: "Overwhelm A Upper from Hut and Squeaky simultaneously while blocking Main/Outside support.",
+        triggerWord: "NAVI-A-CRUNCH",
+        callShorthand: "Outside wall -> Secret/Vent pop + Hut + Outside simultaneous pinch on A",
+        goal: "Apply simultaneous Hut, Vent, and Outside pressure so CT Heaven cannot isolate 1v1s.",
         timeline: [
-          { time: "1:22", action: "tmike HEs Squeaky door; slyme smokes A Main from T-Roof." },
-          { time: "1:14", action: "plactus flashes through Roof glass; dl337 bursts Hut, tmike bursts Squeaky." },
-          { time: "1:04", action: "Plant safe for Hut/Squeaky; mystic holds Main/Outside from T-Red." }
+          { time: "1:44", action: "slyme + plactus throw Outside smoke wall; mystic pressures Yard/Main from T-Red." },
+          { time: "1:26", action: "dl337 + tmike cross Secret -> Vent; plactus stages Lobby/Hut with bomb." },
+          { time: "1:12", action: "slyme smokes A Main/Heaven line; plactus flashes Skylight on 'NAVI-A-CRUNCH'." },
+          { time: "1:06", action: "dl337 + tmike pop Vent, plactus bursts Hut, mystic pinches Outside/Main; plant A." }
         ],
         ifThen: [
-          "IF Hut is mollied -> 4-man crunch through broken Squeaky on 2nd Roof flash.",
-          "IF Heaven CT drops -> dl337 clears Vent/Site while plactus holds Heaven."
+          "IF CT stacks 3 A Upper -> dl337 + tmike drop straight to B via Vent while plactus rotates Ramp.",
+          "IF Heaven CT stays posted -> mystic locks Heaven/Main cross from Outside while pack clears Site."
         ],
         assignments: {
-          plactus: { util: "2x Flash, Molly", task: "Throw Roof skylight flashes, follow Hut with bomb, plant." },
-          tmike: { util: "HE (Door), Flash", task: "Blow Squeaky door, swing Squeaky synced with dl337 Hut." },
-          mystic: { util: "AWP, Smoke", task: "Hold Outside/Main from T-Red to deny Yard rotators." },
-          dl337: { util: "Flash", task: "1st out Hut; clear Mustang/Site and push toward Vent." },
-          slyme: { util: "Smoke (A Main), Molly", task: "Smoke A Main from Roof, then lurk Ramp/Lobby for rotators." }
+          plactus: { util: "Smoke (Wall 2), 2x Flash", task: "Throw Outside Wall 2, flash Skylight, burst Hut with bomb on Vent pop." },
+          tmike: { util: "HE, Flash", task: "2nd across Secret and up Vent behind dl337; trade Mustang/Heaven." },
+          mystic: { util: "AWP, Flash", task: "Pressure Yard/Main from T-Red, punish Heaven/Main rotators post-plant." },
+          dl337: { util: "Flash", task: "Gun-first across Secret and up Vent; break A crosshairs synced with Hut." },
+          slyme: { util: "Smoke (Wall 1), Molly", task: "Throw Outside Wall 1, smoke/molly Main or lurk Lobby/Ramp on A contact." }
         }
       },
       {
         id: "nuke-t-b-split",
-        name: "B-Site Secret + Ramp Split",
+        name: "Vitality Outside Red-Wall Fake -> Ramp/Lower Crunch",
         category: "Split",
         buy: "Full Buy",
-        triggerWord: "B-SPLIT",
-        callShorthand: "Outside wall -> 3 Secret + 2 Ramp pinch B Site",
-        goal: "Collapse B Site from Double Doors and B Ramp simultaneously so CT anchors have zero safe cover.",
+        triggerWord: "RED-FAKE-RAMP",
+        callShorthand: "Outside Diagonal/Red smoke wall fake -> walk Ramp -> Lower B crunch",
+        goal: "Throw Outside Diagonal/Red smoke wall to pull Heaven/Vent rotators toward Secret, then walk Ramp to Lower B cleanly.",
         timeline: [
-          { time: "1:45", action: "slyme + plactus throw Outside wall; dl337 + tmike + plactus cross Secret." },
-          { time: "1:18", action: "slyme + mystic take Ramp control; plactus preps Double Doors flash." },
-          { time: "1:08", action: "3 Secret burst Double/Single synced with slyme + mystic dropping B Ramp." },
-          { time: "0:55", action: "Plant behind Silo; control Dark and Window for post-plant." }
+          { time: "1:45", action: "slyme + plactus throw Outside Diagonal/Red smoke wall; mystic fires Yard/Red spam." },
+          { time: "1:32", action: "CT Heaven/Vent rotators shift Secret/Lower; 4-man walks silently Lobby -> Radio -> Ramp." },
+          { time: "1:16", action: "plactus flashes Trophy/Ramp; dl337 + tmike clear solo Ramp anchor cleanly." },
+          { time: "1:04", action: "Pack walks Ramp -> Lower B; mystic lurks Outside/Secret flank, plant Silo." }
         ],
         ifThen: [
-          "IF Ramp anchor stalls slyme -> 3 Secret pause 4s in Decon, then hit together.",
-          "IF B is empty -> plant fast and hold Secret/Ramp crossfires."
+          "IF Ramp anchor mollies early -> hold 5s in Radio silently, re-flash Ramp, and crunch Lower.",
+          "IF CTs ignore Red-Wall fake and stack Ramp -> mystic calls empty Yard/Secret for A-Main wrap."
         ],
         assignments: {
-          plactus: { util: "Smoke (Cross 2), Flash", task: "Throw Smoke 2, follow Secret with bomb, flash Double, plant." },
-          tmike: { util: "Molly, Flash", task: "2nd out Secret/Double; molly Dark and trade dl337." },
-          mystic: { util: "AWP", task: "Pair with slyme on Ramp; hold B Ramp/Control post-plant." },
-          dl337: { util: "HE", task: "1st out Double/Single; clear Back-site and Window." },
-          slyme: { util: "Smoke (Cross 1), Flash", task: "Throw Smoke 1, then lead Ramp pressure synced with Secret." }
+          plactus: { util: "Smoke (Red Wall 2), 2x Flash", task: "Throw Red-Wall Smoke 2, flash Trophy/Ramp, carry bomb to Lower B." },
+          tmike: { util: "Molly (Dark), Flash", task: "2nd into Ramp behind dl337; trade Headshot and molly Dark on B." },
+          mystic: { util: "AWP, Flash", task: "Sell Yard/Red spam to pull rotators, then hold Secret/Outside flank." },
+          dl337: { util: "HE, Flash", task: "Gun-first into Ramp and down Lower B; clear Headshot and Window." },
+          slyme: { util: "Smoke (Red Wall 1), Molly", task: "Throw Red-Wall Smoke 1, follow Ramp pack, smoke Double Doors on B." }
         }
       }
     ],

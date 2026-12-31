@@ -178,27 +178,28 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "mirage-t-b-split",
-        name: "B-Split via Short & Apts",
-        category: "Split",
-        buy: "Full Buy (Window + Con + Market smokes)",
-        triggerWord: "CRUNCH-B",
-        callShorthand: "B-SPLIT",
-        goal: "Pinch B Anchor from Catwalk and Apts at the exact same second so crossfires cannot hold both.",
+        name: "Vitality B-Exec + Cat Lurk",
+        category: "Execute",
+        buy: "Full Buy (Market + Short smokes + Van/Bench mollies)",
+        triggerWord: "VITALITY-B",
+        callShorthand: "B-EXEC-CAT",
+        goal: "Flood B Apts with Market + Short smokes and Van/Bench mollies while slyme walks Mid/Cat to shoot B defenders in the side/back.",
         timeline: [
-          { time: "1:45", action: "Take Mid control with Window smoke; plactus smokes Connector." },
-          { time: "1:20", action: "dl337 + tmike + plactus push up Catwalk; mystic holds Ladder/Con flank." },
-          { time: "1:10", action: "slyme throws Market Window smoke from Apts; 'CRUNCH-B' flashes pop for simultaneous swing." }
+          { time: "1:35", action: "4-man stages B Apts quietly; slyme walks Underpass -> Mid/Cat to time flank." },
+          { time: "1:18", action: "plactus smokes Market Window; mystic smokes Short/Arches from Back Alley." },
+          { time: "1:13", action: "tmike mollies Bench/Jail, plactus mollies Van + throws 2 Apts pop-flashes." },
+          { time: "1:09", action: "dl337 + tmike jump Apts onto Site as slyme walks Cat Arches to shoot B anchors in the back." }
         ],
         ifThen: [
-          "IF Short rotator is posted at Arches -> dl337 + tmike double-swing Cat off plactus flash before slyme exits Apts.",
-          "IF Market Window is smoked late -> mystic holds Market Door spam/angle from Cat Arches."
+          "IF CT spots slyme walking Mid early -> slyme fights Cat/Con and 4-man bursts B Apts immediately.",
+          "IF CT mollies deep Apts on exec -> plactus waits 5s or smokes fire while slyme holds Cat timing."
         ],
         assignments: {
-          dl337: { util: "Flash + HE", task: "Lead Catwalk push; clear Ladder/Arches and drop onto Site/Bench." },
-          tmike: { util: "Molly + Flash", task: "2nd-in Catwalk behind dl337; molly Bench/Jail and trade Arches." },
-          plactus: { util: "Smoke + 2x Flash + Bomb", task: "Smoke Connector, flash Catwalk into Site, plant safe for Short/Apts." },
-          mystic: { util: "AWP + Smoke", task: "Lock down Connector/Window flank from Mid, then move to Cat to hold Market retake." },
-          slyme: { util: "Smoke + Flash", task: "Lurk B Apts; throw Market Window smoke and swing Balcony on Cat contact." }
+          dl337: { util: "Flash + HE", task: "Gun-first out Apts window on flash; clear Van/Site and sprint Bench." },
+          tmike: { util: "Molly (Bench) + Flash", task: "Molly Bench/Jail, then jump 2nd glued to dl337 to trade Site/Back-site." },
+          plactus: { util: "Smoke (Market) + Molly (Van) + Flash + Bomb", task: "Smoke Market Window, molly Van, flash Apts, carry bomb for safe plant." },
+          mystic: { util: "AWP + Smoke (Short)", task: "Throw Short/Arches smoke from Alley, take flashed AWP pick and hold Market retake." },
+          slyme: { util: "Smoke + Flash", task: "Walk Mid/Cat silently; swing Cat Arches on Apts contact to shoot B defenders in the back." }
         }
       }
     ],
@@ -525,28 +526,28 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "inferno-t-a-exec",
-        name: "A-Site Moto + Library Wrap",
+        name: "NAVI Apps + Arch A-Split",
         category: "Execute",
-        buy: "Full Buy (Moto + Library/Pit util)",
-        triggerWord: "WRAP-A",
-        callShorthand: "A-WRAP",
-        goal: "Split A via Long/Arch and Short/Apts so Pit cannot hold both angles simultaneously.",
+        buy: "Full Buy (Library + Extended Balcony/Pit smokes from 2nd Mid)",
+        triggerWord: "NAVI-A-SPLIT",
+        callShorthand: "A-APPS-ARCH",
+        goal: "Throw Library and Extended Balcony/Pit smokes from 2nd Mid, then pinch A from Boiler/Arch and Apps simultaneously.",
         timeline: [
-          { time: "1:20", action: "plactus smokes Moto; slyme smokes Library from Brackets/Mid." },
-          { time: "1:12", action: "dl337 + tmike swing Short/Long on plactus flash; mystic posts Long AWP." },
-          { time: "1:06", action: "slyme mollies Pit from Balcony and drops Site on pack contact." },
-          { time: "0:58", action: "Plant Default for Short/Long; hold Arch and Pit retake angles." }
+          { time: "1:26", action: "Pack stages Mid/Boiler; slyme + plactus set Library and Extended Balcony/Pit smokes from 2nd Mid." },
+          { time: "1:16", action: "slyme smokes Library, plactus smokes Extended Balcony/Pit from 2nd Mid/Brackets." },
+          { time: "1:10", action: "plactus pops Boiler/Short flashes; dl337 + tmike burst Boiler/Arch as slyme swings Apps Balcony." },
+          { time: "1:00", action: "Plant Default for Short/Apps; mystic locks Arch/Library crossfire with AWP." }
         ],
         ifThen: [
-          "IF CT smokes Brackets early -> walk through Apts with 3 players while mystic holds Mid flank.",
-          "IF Arch AWPer kills dl337 -> tmike trades Arch immediately and plactus calls Arch-to-B wrap."
+          "IF CT smokes Brackets early -> 3-man walks Apps with slyme while mystic holds Mid flank.",
+          "IF Pit CT pushes through Extended Balcony smoke -> tmike + slyme double-swing Pit from Balcony and Short."
         ],
         assignments: {
-          dl337: { util: "Flash + HE", task: "First up Short/Porch; clear Extended Balcony/Pit and push into Site." },
-          tmike: { util: "Molly + Flash", task: "2nd-in behind dl337; trade Porch/Site and flush Pit/Mini-Pit." },
-          plactus: { util: "Smoke + 2x Flash + Bomb", task: "Smoke Moto, throw Short pop-flashes, carry bomb for Default plant." },
-          mystic: { util: "AWP + Smoke", task: "Hold Arch/Library crossfire with AWP; lock Moto post-plant." },
-          slyme: { util: "Smoke + Molly", task: "Smoke Library (or Arch), clear Apts, molly Pit and swing Balcony on contact." }
+          dl337: { util: "Flash + HE", task: "Gun-first out Boiler/Short on flash; clear Porch/Site and break crosshairs." },
+          tmike: { util: "Molly (Pit) + Flash", task: "2nd-in behind dl337 from Boiler; trade Site and molly Pit/Mini-Pit." },
+          plactus: { util: "Smoke (Balcony/Pit) + 2x Flash + Bomb", task: "Smoke Extended Balcony/Pit from 2nd Mid, flash Short, plant Default." },
+          mystic: { util: "AWP + Flash", task: "Take first flashed AWP pick on Arch/Long, then lock Library/Moto post-plant." },
+          slyme: { util: "Smoke (Library) + Molly", task: "Throw Library smoke from 2nd Mid, clear Apps, swing Balcony on Boiler contact." }
         }
       },
       {
@@ -899,52 +900,54 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "ancient-t-a-exec",
-        name: "A-Site Donut Split",
-        category: "Split",
-        buy: "Full Buy (CT + Temple + Donut util)",
-        triggerWord: "SPLIT-A",
-        callShorthand: "A-SPLIT",
-        goal: "Pinch solo A anchor from A Main and Donut simultaneously while CT/Temple are smoked.",
+        name: "NAVI Fake-B -> A-Ruins Pivot",
+        category: "Execute",
+        buy: "Full Buy (Red/House + CT smokes + high-arched Ruins flashes)",
+        triggerWord: "PIVOT-RUINS",
+        callShorthand: "FAKE-B-A",
+        goal: "Apply slow B-Short/Cave utility pressure to pull CT anchors, then pivot cleanly back to A with Red/House + CT smokes and high-arched Ruins flashes.",
         timeline: [
-          { time: "1:35", action: "Take Mid control; dl337 + tmike + plactus stage Donut." },
-          { time: "1:18", action: "slyme (Temple) + mystic (CT) throw A smokes from A Main." },
-          { time: "1:12", action: "plactus flashes out Donut; dl337 + tmike swing Donut while slyme + mystic swing A Main." }
+          { time: "1:38", action: "slyme throws Red/House smoke; pack applies slow B-Short/Cave util pressure to pull CT anchors." },
+          { time: "1:18", action: "dl337 + tmike + plactus + mystic pivot cleanly through T-Spawn/Yard to A-Ruins." },
+          { time: "1:06", action: "slyme holds B/Mid lurk; plactus smokes CT, tmike preps high-arched Ruins flashes." },
+          { time: "1:00", action: "dl337 + tmike burst A-Ruins on high flashes; plant Default as slyme cuts Donut/Mid rotates." }
         ],
         ifThen: [
-          "IF CT smokes Donut -> plactus flashes through Donut smoke while slyme/mystic pull A anchor crosshair.",
-          "IF Donut is stacked with 2 CTs -> leave Donut pressure and send pack back through Mid to B."
+          "IF CT A-anchor stays solo Temple -> plactus mollies Temple/Boost while dl337 + tmike trade Site.",
+          "IF CTs ignore B fake and stack A -> slyme calls empty B; pack snaps back through Water to B."
         ],
         assignments: {
-          dl337: { util: "Flash + Molly", task: "First out Donut; clear Site/Triple and draw Temple/CT crosshairs." },
-          tmike: { util: "HE + Flash", task: "2nd-in Donut behind dl337; trade Site and clear Platform." },
-          plactus: { util: "Smoke + 2x Flash + Bomb", task: "Flash Donut exit, carry bomb for Donut/Main plant, hold Mid flank." },
-          mystic: { util: "AWP + Smoke", task: "Throw CT smoke from A Main, swing A Main with AWP to clear Site." },
-          slyme: { util: "Smoke + Molly", task: "Throw Temple smoke from A Main, molly Boost/Default, swing on Donut contact." }
+          dl337: { util: "Molly + Flash", task: "Show brief B-Ramp noise, pivot A-Ruins, gun-first onto Site on high flash." },
+          tmike: { util: "HE + 2x Flash", task: "Throw high-arched Ruins flash, swing 2nd behind dl337 to trade Site/Temple." },
+          plactus: { util: "Smoke (CT) + Molly + Flash + Bomb", task: "Call B-fake timing, throw CT smoke from Ruins, plant safe for A-Main." },
+          mystic: { util: "AWP + Flash", task: "Take first flashed AWP pick on Temple/Donut from Ruins, hold post-plant." },
+          slyme: { util: "Smoke (Red/House) + Molly", task: "Throw Red/House smoke + B-Short/Cave fake util, lurk Mid/Donut on A contact." }
         }
       },
       {
         id: "ancient-t-b-exec",
-        name: "B-Site Cave + Ramp Execute",
+        name: "MOUZ 5-Man B Utility Dump",
         category: "Execute",
-        buy: "Full Buy (Long + Short/CT smokes + Pillar molly)",
-        triggerWord: "CRUSH-B",
-        callShorthand: "B-EXEC",
-        goal: "Cut off CT Long and Short lanes, flush Pillar, and flood B from Cave and Ramp together.",
+        buy: "Full Buy (Cave/Short/Long smokes + Close Left/Right mollies + layered flashes)",
+        triggerWord: "MOUZ-B-DUMP",
+        callShorthand: "5MAN-B-DUMP",
+        goal: "Synchronize all 5 players on Cave/Short smokes, Close Left/Right mollies, and flashes to overwhelm B before rotators arrive.",
         timeline: [
-          { time: "1:20", action: "dl337 + tmike take Cave; plactus + mystic stage B Ramp/Water." },
-          { time: "1:08", action: "plactus (Long) + mystic (Short/CT) throw smokes from B Ramp." },
-          { time: "1:03", action: "tmike mollies Pillar from Cave; plactus flashes B; Cave + Ramp swing together." }
+          { time: "1:32", action: "All 5 group Water/B-Ramp silently with full utility intact." },
+          { time: "1:16", action: "On 'MOUZ-B-DUMP': slyme smokes Cave, plactus smokes Short/CT, mystic smokes Long-B." },
+          { time: "1:12", action: "tmike mollies Close Right/Pillar, plactus mollies Close Left; slyme + mystic layer high B flashes." },
+          { time: "1:08", action: "dl337 + tmike burst Ramp into blinded site; 5-man flood overwhelms B before Donut/A arrives." }
         ],
         ifThen: [
-          "IF CT smokes Cave early -> dl337 + tmike hold 8s then flash out Cave as Ramp pack makes contact.",
-          "IF CT pushes A Main during exec -> slyme kills flanker and holds A/Mid rotation."
+          "IF CT mollies B-Ramp early -> slyme drops backup smoke on fire and all 5 burst through on layered flashes.",
+          "IF CT breaks Cave or Short smoke with HE -> mystic posts AWP on lane gap while pack trades Site."
         ],
         assignments: {
-          dl337: { util: "Flash + HE", task: "First out Cave onto Site; clear First/Second lane and Pillar." },
-          tmike: { util: "Molly + Flash", task: "Molly Pillar from Cave, swing 1s behind dl337 to trade Site." },
-          plactus: { util: "Smoke + 2x Flash + Bomb", task: "Throw Long-B smoke + B pop-flashes, push Ramp with bomb to plant." },
-          mystic: { util: "AWP + Smoke", task: "Throw Short/CT smoke from Ramp, post AWP on Long/Lane gap." },
-          slyme: { util: "Smoke + Molly", task: "Lurk A Main/Mid; shoot rotating CTs through Donut/Redroom after B contact." }
+          dl337: { util: "HE + Flash", task: "Gun-first up B-Ramp on layered flashes; clear Pillar/Site and sprint Dark." },
+          tmike: { util: "Molly (Close Right) + Flash", task: "Molly Close Right/Pillar, then swing 2nd glued to dl337 to trade Site." },
+          plactus: { util: "Smoke (Short) + Molly (Close Left) + Bomb", task: "Smoke Short/CT, molly Close Left, push 3rd with bomb to plant." },
+          mystic: { util: "AWP + Smoke (Long) + Flash", task: "Smoke Long-B, throw high B flash, post AWP on Long/Cave post-plant." },
+          slyme: { util: "Smoke (Cave) + 2x Flash", task: "Smoke Cave, layer 2 high B flashes, watch Ramp/Water flank on entry." }
         }
       }
     ],
@@ -1297,28 +1300,28 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "dust2-t-b-exec",
-        name: "Mid-to-B Split",
-        category: "Split",
-        buy: "Full Buy (CT Spawn + Xbox smokes + B Door flashes)",
-        triggerWord: "MID-TO-B",
-        callShorthand: "MID-TO-B",
-        goal: "Smoke CT Spawn from Mid, flood B Doors + Window while slyme pinches from Upper Tuns.",
+        name: "NAVI / Vitality Long-Fake -> B-Tunnels Exec",
+        category: "Execute",
+        buy: "Full Buy (Long fake util + B-Doors smoke + Window molly + layered flashes)",
+        triggerWord: "FAKE-LONG-B",
+        callShorthand: "LONG-FAKE-B",
+        goal: "Show heavy Long presence and utility to pull CT Cat/Mid rotates, then snap through T-Spawn into B-Tunnels with Doors smoke, Window molly, and layered flashes.",
         timeline: [
-          { time: "1:35", action: "plactus smokes Xbox; 4-man groups Top Mid / Lower Tuns." },
-          { time: "1:20", action: "mystic/plactus throw CT Spawn smoke; dl337 + tmike clear Mid Doors." },
-          { time: "1:12", action: "plactus flashes B Doors/Window; dl337 + tmike swing Doors while slyme exits Upper Tuns." },
-          { time: "1:04", action: "Plant safe for Doors/Tuns; mystic holds CT/Mid flank with AWP." }
+          { time: "1:48", action: "slyme + plactus + dl337 show heavy Long presence and utility to pull CT Cat/Mid rotates." },
+          { time: "1:28", action: "4-man snaps silently through T-Spawn into B-Tunnels; slyme holds late Long/Mid noise." },
+          { time: "1:14", action: "mystic throws B-Doors smoke from Tuns; plactus throws Window molly + layered Tuns flashes." },
+          { time: "1:09", action: "dl337 + tmike burst Upper Tuns onto solo B anchor; plant Default as mystic locks Doors/Window." }
         ],
         ifThen: [
-          "IF CT AWPer plays behind CT smoke -> tmike HEs CT smoke or flashes high to push him off.",
-          "IF CT stacks 3 on B -> slyme holds Tuns noise while pack pivots through CT Spawn -> A Ramp."
+          "IF CT B-anchor mollies Upper Tuns -> wait 4s, re-flash high over Site, and burst before A rotates arrive.",
+          "IF CTs ignore Long fake and stack B -> slyme walks up empty Long/Cat for instant A wrap."
         ],
         assignments: {
-          dl337: { util: "Flash + HE", task: "First through Mid Doors -> B Doors; clear Back-plat and Car." },
-          tmike: { util: "Molly + Flash", task: "2nd-in behind dl337 through B Doors/Window; trade Site/Big Box." },
-          plactus: { util: "Smoke + 2x Flash + Bomb", task: "Throw Xbox/CT smoke + B Doors flashes, carry bomb to plant." },
-          mystic: { util: "AWP + Smoke", task: "Throw CT Spawn smoke, hold CT/Mid Doors flank with AWP." },
-          slyme: { util: "Smoke + Molly", task: "Hold Upper Tuns; molly Car/Close and swing out Tuns on B-Door contact." }
+          dl337: { util: "Flash + HE", task: "Show early Long fight, snap to Upper Tuns, gun-first out Tuns to clear Car/Back-plat." },
+          tmike: { util: "Molly (Car) + Flash", task: "2nd out Upper Tuns glued to dl337; trade Close/Site and clear Big Box." },
+          plactus: { util: "Molly (Window) + 2x Flash + Bomb", task: "Call Long-to-Tuns snap, molly Window, throw layered Tuns flashes, plant." },
+          mystic: { util: "AWP + Smoke (B-Doors)", task: "Throw B-Doors smoke from Upper Tuns, take flashed AWP pick on Back-plat/Window." },
+          slyme: { util: "Smoke + Flash", task: "Throw Long fake util, lurk Mid/Lower to shoot rotating CTs in the back on B contact." }
         }
       }
     ],
