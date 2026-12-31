@@ -43,14 +43,17 @@
     mapId: "cs2_esea_sb_map_v1",
     side: "cs2_esea_sb_side_v1",
     player: "cs2_esea_sb_player_v1",
+    playerPicked: "bb_v3_player_picked",
     focus: "cs2_esea_sb_freeze_v1",
     mastered: "cs2_esea_sb_mastered_v1",
-    prepTab: "bb_v3_prep_tab"
+    prepTab: "bb_v3_prep_tab",
+    roleTab: "bb_v3_role_tab"
   };
 
   const PORTAL_PASSCODE = "bucees";
   const VALID_WORKSPACES = new Set(["match", "role", "prep"]);
   const VALID_PREP_TABS = new Set(["veto", "economy", "audit", "configs"]);
+  const VALID_ROLE_TABS = new Set(["spots", "nades"]);
 
   const VETO_SEQUENCES = {
     bo1: [
@@ -78,7 +81,8 @@
     flame: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
     maximize: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
     refresh: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-    alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`
   };
 
   const CONFIG_FILES = [
@@ -323,18 +327,23 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   const savedSide = readStore(STORAGE_KEYS.side, "t");
   const savedPlayer = readStore(STORAGE_KEYS.player, "all");
   const savedPrepTab = readStore(STORAGE_KEYS.prepTab, "veto");
+  const savedRoleTab = readStore(STORAGE_KEYS.roleTab, "spots");
 
   const state = {
     isUnlocked: readStore(STORAGE_KEYS.unlocked, "0") === "1",
+    hasPickedSeat: readStore(STORAGE_KEYS.playerPicked, "0") === "1",
     workspace: VALID_WORKSPACES.has(savedWorkspace) ? savedWorkspace : "match",
     mapId: ALL_MAPS.some((m) => m.id === savedMapId) ? savedMapId : (ALL_MAPS[0]?.id || "cache"),
     side: savedSide === "ct" ? "ct" : "t",
     stratIdx: 0,
     playerId: savedPlayer === "all" || PLAYERS.some((p) => p.id === savedPlayer) ? savedPlayer : "all",
     rolePreviewPlayerId: PLAYERS.some((p) => p.id === savedPlayer) ? savedPlayer : "dl337",
+    roleTab: VALID_ROLE_TABS.has(savedRoleTab) ? savedRoleTab : "spots",
     focusMode: readStore(STORAGE_KEYS.focus, "0") === "1",
     showAllTeammates: false,
+    showAudibles: false,
     showTimeline: false,
+    showMobileRadar: false,
     masteredNades: loadMastered(),
     nadeSideFilter: "ALL",
     nadeTypeFilter: "ALL",
@@ -358,6 +367,8 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     passcodeForm: document.getElementById("passcode-form"),
     passcodeInput: document.getElementById("passcode-input"),
     passcodeError: document.getElementById("passcode-error"),
+    seatOverlay: document.getElementById("seat-overlay"),
+    seatGrid: document.getElementById("seat-grid"),
     workspaceNavBtns: Array.from(document.querySelectorAll(".ws-pill, .mobile-nav-btn")),
     playerSelect: document.getElementById("player-select"),
     playerSelectDot: document.getElementById("player-select-dot"),
@@ -481,13 +492,44 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     document.body.removeChild(ta);
   }
 
-  // Passcode Gate
+  // Passcode Gate & First-Visit Seat Picker
+  function renderSeatPicker() {
+    if (!els.seatGrid) return;
+    const playerButtons = PLAYERS.map((p) => `
+      <button type="button" class="seat-btn" data-action="pick-seat" data-player-id="${esc(p.id)}">
+        <span class="seat-dot" style="background:${p.color}"></span>
+        <span class="seat-meta">
+          <span class="seat-name">${esc(getHandle(p.id))}</span>
+          <span class="seat-role">${esc(p.role)}</span>
+        </span>
+      </button>
+    `).join("");
+
+    const iglButton = `
+      <button type="button" class="seat-btn is-igl" data-action="pick-seat" data-player-id="all">
+        <span class="seat-dot" style="background:#38bdf8"></span>
+        <span class="seat-meta">
+          <span class="seat-name">IGL / Full Team View</span>
+          <span class="seat-role">All 5 roles &amp; caller sheet</span>
+        </span>
+      </button>
+    `;
+
+    els.seatGrid.innerHTML = playerButtons + iglButton;
+  }
+
   function syncGate() {
     if (state.isUnlocked) {
       els.passcodeOverlay.hidden = true;
-      document.body.classList.remove("is-locked");
+      const showSeat = !state.hasPickedSeat;
+      if (els.seatOverlay) {
+        if (showSeat) renderSeatPicker();
+        els.seatOverlay.hidden = !showSeat;
+      }
+      document.body.classList.toggle("is-locked", showSeat);
     } else {
       els.passcodeOverlay.hidden = false;
+      if (els.seatOverlay) els.seatOverlay.hidden = true;
       document.body.classList.add("is-locked");
       closeNadeDrawer();
       setShortcutsOpen(false);
@@ -495,6 +537,23 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         els.passcodeInput && els.passcodeInput.focus();
       }, 30);
     }
+  }
+
+  function pickSeat(playerId) {
+    if (playerId !== "all" && !PLAYERS.some((p) => p.id === playerId)) return;
+    state.playerId = playerId;
+    if (playerId !== "all") {
+      state.rolePreviewPlayerId = playerId;
+    }
+    state.hasPickedSeat = true;
+    state.workspace = "match";
+    state.showAllTeammates = false;
+    state.showAudibles = false;
+    writeStore(STORAGE_KEYS.player, playerId);
+    writeStore(STORAGE_KEYS.playerPicked, "1");
+    writeStore(STORAGE_KEYS.workspace, "match");
+    syncGate();
+    renderAll();
   }
 
   function handleUnlockSubmit(evt) {
@@ -566,6 +625,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     state.mapId = mapId;
     state.stratIdx = 0;
     state.showAllTeammates = false;
+    state.showAudibles = false;
     state.showTimeline = false;
     writeStore(STORAGE_KEYS.mapId, mapId);
     renderAll();
@@ -575,6 +635,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     state.side = side === "ct" ? "ct" : "t";
     state.stratIdx = 0;
     state.showAllTeammates = false;
+    state.showAudibles = false;
     state.showTimeline = false;
     writeStore(STORAGE_KEYS.side, state.side);
     renderAll();
@@ -586,6 +647,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     if (idx >= 0 && idx < list.length) {
       state.stratIdx = idx;
       state.showAllTeammates = false;
+      state.showAudibles = false;
       state.showTimeline = false;
       renderAll();
     }
@@ -597,8 +659,11 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     if (playerId !== "all") {
       state.rolePreviewPlayerId = playerId;
     }
+    state.hasPickedSeat = true;
     state.showAllTeammates = false;
+    state.showAudibles = false;
     writeStore(STORAGE_KEYS.player, playerId);
+    writeStore(STORAGE_KEYS.playerPicked, "1");
     renderAll();
   }
 
@@ -809,14 +874,16 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         `;
       }).join("");
 
+      const audiblesCount = Array.isArray(strat.ifThen) ? strat.ifThen.length : 0;
+
       callBodyHtml = `
-        <div class="your-play-card" style="border-color:${activePlayer.color}55">
+        <div class="your-play-card" style="--player-accent:${activePlayer.color}">
           <div class="your-play-head">
             <span class="your-play-eyebrow">
               <span class="player-chip-dot" style="background:${activePlayer.color}"></span>
               <span>YOUR PLAY (${esc(getHandle(activePlayer.id))})</span>
             </span>
-            <span class="badge" style="color:${activePlayer.color};border-color:${activePlayer.color}55">${esc(activePlayer.role)}</span>
+            <span class="role-meta-label">${esc(activePlayer.role)}</span>
           </div>
           <div class="play-steps">
             <div class="play-step">
@@ -830,7 +897,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
               <span class="step-label">2. WHAT TO THROW</span>
               <div class="step-value">
                 <div class="util-pills-wrap">${utilPillsHtml}</div>
-                <span class="step-sub">Click any utility pill to open lineups and tips</span>
+                <span class="step-sub">Tap utility to open lineup tips</span>
               </div>
             </div>
             <div class="play-step">
@@ -843,14 +910,28 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
           </div>
         </div>
 
-        ${renderAudiblesHtml(strat.ifThen)}
+        <div class="quiet-accordions">
+          ${audiblesCount > 0 ? `
+            <div class="quiet-accordion">
+              <button type="button" class="collapse-toggle" data-action="toggle-audibles" aria-expanded="${state.showAudibles}">
+                <span>If-Then Audibles (${audiblesCount})</span>
+                ${ICONS.chevron}
+              </button>
+              <div class="collapse-body" ${state.showAudibles ? "" : "hidden"}>
+                ${renderAudiblesHtml(strat.ifThen, true)}
+              </div>
+            </div>
+          ` : ""}
 
-        <button type="button" class="collapse-toggle" data-action="toggle-teammates" aria-expanded="${state.showAllTeammates}">
-          <span>Show All 5 Teammates (${otherPlayers.length} others)</span>
-          ${ICONS.chevron}
-        </button>
-        <div class="collapse-body" ${state.showAllTeammates ? "" : "hidden"}>
-          <div class="caller-sheet">${teammatesRowsHtml}</div>
+          <div class="quiet-accordion">
+            <button type="button" class="collapse-toggle" data-action="toggle-teammates" aria-expanded="${state.showAllTeammates}">
+              <span>All 5 Teammates (${otherPlayers.length} others)</span>
+              ${ICONS.chevron}
+            </button>
+            <div class="collapse-body" ${state.showAllTeammates ? "" : "hidden"}>
+              <div class="caller-sheet is-borderless">${teammatesRowsHtml}</div>
+            </div>
+          </div>
         </div>
       `;
     } else if (strat) {
@@ -889,15 +970,17 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       `).join("");
 
       callBodyHtml = `
-        <div class="caller-sheet">${callerRowsHtml}</div>
-        ${renderAudiblesHtml(strat.ifThen)}
-        <button type="button" class="collapse-toggle" data-action="toggle-timeline" aria-expanded="${state.showTimeline}">
-          <span>Timeline &amp; IGL 4-Check</span>
-          ${ICONS.chevron}
-        </button>
-        <div class="collapse-body" ${state.showTimeline ? "" : "hidden"}>
-          <div class="timeline-list">${timelineHtml}</div>
-          <div class="igl-checks-grid">${iglChecksHtml}</div>
+        <div class="caller-sheet is-borderless">${callerRowsHtml}</div>
+        ${renderAudiblesHtml(strat.ifThen, false)}
+        <div class="quiet-accordion">
+          <button type="button" class="collapse-toggle" data-action="toggle-timeline" aria-expanded="${state.showTimeline}">
+            <span>Timeline &amp; IGL 4-Check</span>
+            ${ICONS.chevron}
+          </button>
+          <div class="collapse-body" ${state.showTimeline ? "" : "hidden"}>
+            <div class="timeline-list">${timelineHtml}</div>
+            <div class="igl-checks-grid">${iglChecksHtml}</div>
+          </div>
         </div>
       `;
     }
@@ -918,6 +1001,16 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       `;
     }).join("");
 
+    const mapNotesHtml = map.metaNote2026 ? `
+      <details class="map-notes-toggle">
+        <summary class="map-notes-summary">
+          <span>Map Notes (${esc(map.name)} 2026 Meta)</span>
+          ${ICONS.chevron}
+        </summary>
+        <p class="map-notes-body">${esc(map.metaNote2026)}</p>
+      </details>
+    ` : "";
+
     return `
       <div class="context-strip">
         <div class="map-pills-row" role="tablist" aria-label="Maps">${mapPillsHtml}</div>
@@ -928,7 +1021,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
           </div>
           <button type="button" class="focus-btn ${state.focusMode ? "is-active" : ""}" data-action="toggle-focus">
             ${ICONS.maximize}
-            <span>${state.focusMode ? "Exit Focus" : "Focus Mode"}</span>
+            <span>${state.focusMode ? "Exit Focus" : "Focus"}</span>
           </button>
         </div>
       </div>
@@ -938,27 +1031,30 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       </div>
 
       <div class="match-hero-grid">
-        <section class="card call-card">
+        <section class="card call-card ${isCt ? "is-ct-side" : "is-t-side"}">
           <div class="call-header">
             <div class="call-title-block">
-              <div class="call-badges">
-                <span class="badge ${isCt ? "badge-cyan" : "badge-amber"}">${isCt ? "CT-SIDE" : "T-SIDE"}</span>
-                <span class="badge">${esc(strat?.category || "Protocol")}</span>
-                ${strat?.buy ? `<span class="badge">${esc(strat.buy)}</span>` : ""}
-              </div>
               <h1 class="call-title">${esc(strat?.name || "Select a Strat")}</h1>
-              <p class="call-goal">${esc(strat?.goal || "")}</p>
+              <p class="call-goal">${esc(strat?.callShorthand ? `${strat.callShorthand} | ${strat.goal || ""}` : (strat?.goal || ""))}</p>
             </div>
             <div class="trigger-box ${isCt ? "is-ct" : ""}">
               <span class="trigger-label">Trigger Word</span>
               <span class="trigger-word">${esc(strat?.triggerWord || "GO")}</span>
-              <span class="trigger-short">${esc(strat?.callShorthand || "")}</span>
             </div>
           </div>
           ${callBodyHtml}
+          ${mapNotesHtml}
         </section>
 
-        <aside class="card radar-card">
+        <button type="button" class="mobile-radar-toggle" data-action="toggle-mobile-radar" aria-expanded="${state.showMobileRadar}">
+          <span class="mobile-radar-toggle-left">
+            ${ICONS.map}
+            <span>${state.showMobileRadar ? "Hide Map Radar" : "Show Map Radar"}</span>
+          </span>
+          <span class="mobile-radar-toggle-right">${esc(map.name)} ${ICONS.chevron}</span>
+        </button>
+
+        <aside class="card radar-card ${state.showMobileRadar ? "is-mobile-open" : ""}">
           <div class="radar-top">
             <div>
               <h2 class="radar-title">${esc(map.name.toUpperCase())} RADAR</h2>
@@ -987,19 +1083,19 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     `;
   }
 
-  function renderAudiblesHtml(ifThenList) {
+  function renderAudiblesHtml(ifThenList, compact) {
     if (!Array.isArray(ifThenList) || ifThenList.length === 0) return "";
     const items = ifThenList.map((line) => `<li>${esc(line)}</li>`).join("");
     return `
-      <div class="audibles-box">
-        <div class="audibles-title">If-Then Audibles</div>
+      <div class="audibles-box ${compact ? "is-compact" : ""}">
+        ${compact ? "" : `<div class="audibles-title">If-Then Audibles</div>`}
         <ul class="audibles-list">${items}</ul>
       </div>
     `;
   }
 
   // =========================================================================
-  // Workspace 2: My Role & Nades
+  // Workspace 2: My Role & Nades (2 Clean Sub-Tabs)
   // =========================================================================
   function renderRoleWorkspace() {
     const activePlayerId = state.playerId !== "all" ? state.playerId : state.rolePreviewPlayerId;
@@ -1013,7 +1109,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       const isSelected = p.id === player.id;
       return `
         <button type="button" class="picker-card ${isSelected ? "is-active" : ""}" data-action="pick-role-player" data-player-id="${esc(p.id)}">
-          <span class="picker-avatar" style="background:${p.color}">${esc(p.shortTag)}</span>
+          <span class="picker-dot" style="background:${p.color}"></span>
           <div>
             <span class="picker-name">${esc(getHandle(p.id))}</span>
             <span class="picker-role">${esc(p.role)}</span>
@@ -1022,189 +1118,198 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       `;
     }).join("");
 
-    // 7-Map CT & T Position Cheat Table
-    const posRowsHtml = ALL_MAPS.map((m) => {
-      const tier = MAP_TIERS[m.id] || { badge: "POOL", color: "#94a3b8" };
-      const ct = m.positions?.ct?.[player.id] || {};
-      const t = m.positions?.t?.[player.id] || {};
-      return `
-        <tr class="is-clickable" data-action="jump-map-match" data-map-id="${esc(m.id)}">
-          <td>
-            <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text-primary)">
-              <span class="tier-dot" style="background:${tier.color}"></span>
-              <span>${esc(m.name)}</span>
-            </div>
-          </td>
-          <td>
-            <strong style="color:var(--cyan)">${esc(ct.spot || "Anchor/Rotator")}</strong>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(ct.job || "")}</div>
-          </td>
-          <td>
-            <strong style="color:var(--amber)">${esc(t.spot || "Pack/Lurk")}</strong>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(t.job || "")}</div>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    // Nade Checklist for Active Map
-    const mapSwitchPills = ALL_MAPS.map((m) => `
-      <button type="button" class="filter-chip ${m.id === activeMap.id ? "is-active" : ""}" data-action="select-map" data-map-id="${esc(m.id)}">${esc(m.name)}</button>
-    `).join("");
-
-    const allMapNades = activeMap.keyNades || [];
-    const filteredNades = allMapNades.filter((n) => {
-      if (state.nadeOnlyMine && n.player !== player.id) return false;
-      if (state.nadeSideFilter !== "ALL" && n.side.toUpperCase() !== state.nadeSideFilter) return false;
-      if (state.nadeTypeFilter !== "ALL" && normalizeNadeType(n.type) !== state.nadeTypeFilter) return false;
-      const mastered = isNadeMastered(activeMap.id, n);
-      if (state.nadeMasteryFilter === "MASTERED" && !mastered) return false;
-      if (state.nadeMasteryFilter === "UNLEARNED" && mastered) return false;
-      return true;
-    });
-
-    const nadeCardsHtml = filteredNades.map((nade) => {
-      const mastered = isNadeMastered(activeMap.id, nade);
-      const nadeKey = getNadeKey(activeMap.id, nade);
-      const owner = getPlayerById(nade.player);
-      const nType = normalizeNadeType(nade.type);
-      return `
-        <article class="nade-card ${mastered ? "is-mastered" : ""}">
-          <div class="drawer-nade-top">
-            <h4 class="drawer-nade-name">${esc(nade.name)}</h4>
-            <label class="mastery-check">
-              <input type="checkbox" data-action="toggle-nade" data-map-id="${esc(activeMap.id)}" data-nade-key="${esc(nadeKey)}" ${mastered ? "checked" : ""}>
-              <span>Mastered</span>
-            </label>
-          </div>
-          <div class="drawer-nade-meta">
-            <span class="badge ${nade.side === "T" ? "badge-amber" : "badge-cyan"}">${esc(nade.side)}-Side</span>
-            <span class="badge">${esc(nType)}</span>
-            <span class="badge">${esc(nade.throwType || "Standard")}</span>
-            ${owner ? `<span class="badge" style="color:${owner.color};border-color:${owner.color}55">${esc(getHandle(owner.id))}</span>` : ""}
-          </div>
-          <p class="drawer-nade-detail"><strong>From:</strong> ${esc(nade.from || "Map guide")} ${nade.usedIn ? `| <strong>Strat:</strong> ${esc(nade.usedIn)}` : ""}</p>
-          <p class="drawer-nade-tip">${esc(nade.tip || "")}</p>
-        </article>
-      `;
-    }).join("");
-
-    return `
-      <div class="player-picker-strip" role="group" aria-label="Select player study sheet">
-        ${pickerHtml}
+    // 2-Pill Sub-Switcher
+    const roleSubtabsHtml = `
+      <div class="role-subtab-bar" role="tablist" aria-label="Role sections">
+        <button type="button" class="role-subtab-btn ${state.roleTab === "spots" ? "is-active" : ""}" data-action="select-role-tab" data-role-tab="spots">
+          My Spots &amp; Coaching
+        </button>
+        <button type="button" class="role-subtab-btn ${state.roleTab === "nades" ? "is-active" : ""}" data-action="select-role-tab" data-role-tab="nades">
+          My Nade Checklist <span class="count-pill">${nadeStats.mastered}/${nadeStats.total}</span>
+        </button>
       </div>
+    `;
 
-      <div class="role-bento-grid">
-        <section class="card card-pad">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <div>
-              <h2 class="section-heading">${esc(getHandle(player.id))} | ${esc(player.role)}</h2>
-              <p class="section-sub">FACEIT Season 10 Snapshot (${esc(stats.matchesS10 || 0)} matches)</p>
+    let tabBodyHtml = "";
+
+    if (state.roleTab === "spots") {
+      // 7-Map CT & T Position Cheat Table
+      const posRowsHtml = ALL_MAPS.map((m) => {
+        const tier = MAP_TIERS[m.id] || { color: "#94a3b8" };
+        const ct = m.positions?.ct?.[player.id] || {};
+        const t = m.positions?.t?.[player.id] || {};
+        return `
+          <tr class="is-clickable" data-action="jump-map-match" data-map-id="${esc(m.id)}">
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text-primary)">
+                <span class="tier-dot" style="background:${tier.color}"></span>
+                <span>${esc(m.name)}</span>
+              </div>
+            </td>
+            <td>
+              <strong style="color:var(--cyan)">${esc(ct.spot || "Anchor/Rotator")}</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(ct.job || "")}</div>
+            </td>
+            <td>
+              <strong style="color:var(--amber)">${esc(t.spot || "Pack/Lurk")}</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(t.job || "")}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tabBodyHtml = `
+        <div class="stack-lg">
+          <section class="card card-pad">
+            <div class="kpi-header">
+              <div class="kpi-player-title">
+                <span class="player-chip-dot" style="background:${player.color}"></span>
+                <div>
+                  <h2 class="section-heading" style="margin:0">${esc(getHandle(player.id))}</h2>
+                  <p class="section-sub">${esc(player.role)} | FACEIT Lvl ${esc(stats.level ?? "-")}</p>
+                </div>
+              </div>
+              ${stats.profileUrl ? `
+                <a class="btn btn-ghost btn-sm" href="${esc(stats.profileUrl)}" target="_blank" rel="noopener noreferrer">
+                  <span>FACEIT Profile</span>
+                  ${ICONS.external}
+                </a>
+              ` : ""}
             </div>
-            ${stats.profileUrl ? `
-              <a class="btn btn-sm" href="${esc(stats.profileUrl)}" target="_blank" rel="noopener noreferrer">
-                <span>FACEIT Profile</span>
+
+            <div class="kpi-strip-4">
+              <div class="stat-tile">
+                <span class="stat-label">ELO</span>
+                <span class="stat-value">${esc(stats.elo ?? "-")}</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">K/D</span>
+                <span class="stat-value">${esc(stats.kd || "-")}</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">ADR</span>
+                <span class="stat-value">${esc(stats.adr || "-")}</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Traded %</span>
+                <span class="stat-value" style="color:var(--amber)">${esc(stats.tradedPct || "-")}</span>
+              </div>
+            </div>
+
+            <div class="priority-focus-card">
+              <div class="priority-focus-head">
+                <span class="priority-eyebrow">THIS WEEK'S PRIORITY</span>
+              </div>
+              <div class="priority-rows">
+                <div class="priority-row">
+                  <span class="priority-label">#1 Leak</span>
+                  <p class="priority-text">${esc(stats.leak || "Isolated dry duels without a trade partner.")}</p>
+                </div>
+                <div class="priority-row">
+                  <span class="priority-label">Exact Fix</span>
+                  <p class="priority-text">${esc(stats.fix || "Stay connected within 1.5s of your buddy.")}</p>
+                </div>
+                <div class="priority-row">
+                  <span class="priority-label">20-Min Drill</span>
+                  <p class="priority-text">${esc(stats.dailyDrill || "10m Aim Botz + 10m FFA DM")}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card-pad">
+            <div style="margin-bottom:16px">
+              <h2 class="section-heading">7-Map CT &amp; T Positions</h2>
+              <p class="section-sub">Click any map to open Match Mode.</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Map</th>
+                    <th>CT-Side Default</th>
+                    <th>T-Side Default</th>
+                  </tr>
+                </thead>
+                <tbody>${posRowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    } else {
+      // Tab 2: My Nade Checklist
+      const mapSwitchPills = ALL_MAPS.map((m) => `
+        <button type="button" class="filter-chip ${m.id === activeMap.id ? "is-active" : ""}" data-action="select-map" data-map-id="${esc(m.id)}">${esc(m.name)}</button>
+      `).join("");
+
+      const allMapNades = activeMap.keyNades || [];
+      const filteredNades = allMapNades.filter((n) => {
+        if (state.nadeOnlyMine && n.player !== player.id) return false;
+        if (state.nadeSideFilter !== "ALL" && n.side.toUpperCase() !== state.nadeSideFilter) return false;
+        if (state.nadeTypeFilter !== "ALL" && normalizeNadeType(n.type) !== state.nadeTypeFilter) return false;
+        const mastered = isNadeMastered(activeMap.id, n);
+        if (state.nadeMasteryFilter === "MASTERED" && !mastered) return false;
+        if (state.nadeMasteryFilter === "UNLEARNED" && mastered) return false;
+        return true;
+      });
+
+      const nadeRowsHtml = filteredNades.map((nade) => {
+        const mastered = isNadeMastered(activeMap.id, nade);
+        const nadeKey = getNadeKey(activeMap.id, nade);
+        const owner = getPlayerById(nade.player);
+        const nType = normalizeNadeType(nade.type);
+        return `
+          <article class="nade-row-card ${mastered ? "is-mastered" : ""}">
+            <div class="nade-row-main">
+              <label class="mastery-check">
+                <input type="checkbox" data-action="toggle-nade" data-map-id="${esc(activeMap.id)}" data-nade-key="${esc(nadeKey)}" ${mastered ? "checked" : ""}>
+                <span class="sr-only">Mark ${esc(nade.name)} mastered</span>
+              </label>
+              <div class="nade-row-content">
+                <div class="nade-row-head">
+                  <h4 class="drawer-nade-name">${esc(nade.name)}</h4>
+                  <div class="nade-row-tags">
+                    <span class="badge ${nade.side === "T" ? "badge-amber" : "badge-cyan"}">${esc(nade.side)}</span>
+                    <span class="badge">${esc(nType)}</span>
+                    <span class="badge">${esc(nade.throwType || "Standard")}</span>
+                    ${owner ? `<span class="nade-owner-tag"><span class="tier-dot" style="background:${owner.color}"></span>${esc(getHandle(owner.id))}</span>` : ""}
+                  </div>
+                </div>
+                <p class="drawer-nade-detail"><strong>From:</strong> ${esc(nade.from || "Map guide")} ${nade.usedIn ? `| <strong>Used in:</strong> ${esc(nade.usedIn)}` : ""}</p>
+                ${nade.tip ? `<p class="drawer-nade-tip">${esc(nade.tip)}</p>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      tabBodyHtml = `
+        <section class="card card-pad">
+          <div class="nade-checklist-head">
+            <div>
+              <h2 class="section-heading">Nade Checklist: ${esc(activeMap.name)}</h2>
+              <p class="section-sub">Track sub-tick lineups on MatchZy .prac.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-primary btn-sm" href="${esc(activeMap.csnadesUrl || "https://csnades.gg/guides")}" target="_blank" rel="noopener noreferrer">
+                <span>csnades.gg</span>
                 ${ICONS.external}
               </a>
-            ` : ""}
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-tile">
-              <span class="stat-label">FACEIT Level</span>
-              <span class="stat-value">Lvl ${esc(stats.level ?? "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">ELO / Peak</span>
-              <span class="stat-value">${esc(stats.elo ?? "-")} / ${esc(stats.peakElo ?? "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">K/D Ratio</span>
-              <span class="stat-value">${esc(stats.kd || "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">ADR</span>
-              <span class="stat-value">${esc(stats.adr || "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">Opening %</span>
-              <span class="stat-value">${esc(stats.openingPct || "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">Util Dmg / Rd</span>
-              <span class="stat-value">${esc(stats.utilDmg || "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">Deaths Traded</span>
-              <span class="stat-value" style="color:var(--amber)">${esc(stats.tradedPct || "-")}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-label">Win Rate S10</span>
-              <span class="stat-value">${esc(stats.winRateS10 || "-")}</span>
+              <a class="btn btn-sm" href="${esc(activeMap.cs2appUrl || "https://www.cs2.app/nade-directory")}" target="_blank" rel="noopener noreferrer">
+                <span>cs2.app</span>
+                ${ICONS.external}
+              </a>
             </div>
           </div>
-        </section>
 
-        <section class="card card-pad">
-          <h2 class="section-heading">#1 Coaching Fix &amp; Daily Drill</h2>
-          <p class="section-sub">Strength: ${esc(stats.strength || player.tArchetype)}</p>
-
-          <div class="coach-block">
-            <div class="coach-block-title">Priority Fix</div>
-            <p>${esc(stats.fix || "Stay connected to your trade partner.")}</p>
-          </div>
-
-          <div class="drill-block">
-            <strong style="color:var(--cyan)">Daily 20-Min Routine:</strong> ${esc(stats.dailyDrill || "10m Aim Botz + 10m FFA DM")}
-          </div>
-
-          <div class="progress-wrap">
+          <div class="progress-wrap" style="margin-top:16px;margin-bottom:18px">
             <div class="progress-head">
-              <span>Personal Nade Mastery (All 7 Maps)</span>
+              <span>${esc(getHandle(player.id))} Mastery (All 7 Maps)</span>
               <span class="mono">${nadeStats.mastered} / ${nadeStats.total} (${nadeStats.pct}%)</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${nadeStats.pct}%"></div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="stack-lg">
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">7-Map CT &amp; T Position Cheat Table</h2>
-            <p class="section-sub">Click any map row to jump straight into Match Mode for that map.</p>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Map</th>
-                  <th>CT-Side Default Spot &amp; Job</th>
-                  <th>T-Side Default Spot &amp; Job</th>
-                </tr>
-              </thead>
-              <tbody>${posRowsHtml}</tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="card card-pad">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
-            <div>
-              <h2 class="section-heading">Nade Checklist: ${esc(activeMap.name)}</h2>
-              <p class="section-sub">Check off lineups as you lock them in on MatchZy .prac.</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a class="btn btn-primary btn-sm" href="${esc(activeMap.csnadesUrl || "https://csnades.gg/guides")}" target="_blank" rel="noopener noreferrer">
-                <span>csnades.gg (${esc(activeMap.name)})</span>
-                ${ICONS.external}
-              </a>
-              <a class="btn btn-sm" href="${esc(activeMap.cs2appUrl || "https://www.cs2.app/nade-directory")}" target="_blank" rel="noopener noreferrer">
-                <span>cs2.app Lineups</span>
-                ${ICONS.external}
-              </a>
             </div>
           </div>
 
@@ -1235,11 +1340,19 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
             </div>
           </div>
 
-          <div class="nade-grid">
-            ${nadeCardsHtml || `<div class="drawer-note">No nades match your current filters on ${esc(activeMap.name)}.</div>`}
+          <div class="nade-list">
+            ${nadeRowsHtml || `<div class="drawer-note">No nades match your current filters on ${esc(activeMap.name)}.</div>`}
           </div>
         </section>
+      `;
+    }
+
+    return `
+      <div class="player-picker-strip" role="group" aria-label="Select player study sheet">
+        ${pickerHtml}
       </div>
+      ${roleSubtabsHtml}
+      ${tabBodyHtml}
     `;
   }
 
@@ -1248,10 +1361,10 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   // =========================================================================
   function renderTeamPrep() {
     const tabs = [
-      { id: "veto", label: "Map Veto (BO1 / BO3)" },
-      { id: "economy", label: "MR12 Economy" },
-      { id: "audit", label: "FACEIT Team Audit" },
-      { id: "configs", label: "Configs & Training" }
+      { id: "veto", label: "Map Veto" },
+      { id: "economy", label: "Economy & Retakes" },
+      { id: "audit", label: "Team Audit" },
+      { id: "configs", label: "Practice & Configs" }
     ];
 
     const subtabBarHtml = tabs.map((t) => `
@@ -1447,37 +1560,45 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
 
         <section class="card card-pad">
           <div style="margin-bottom:14px">
-            <h2 class="section-heading">5-Player Pistol Round Buy Defaults</h2>
-            <p class="section-sub">Standardized Round 1 &amp; Round 13 utility split so nobody overlaps kits or smokes.</p>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Player</th>
-                  <th>T-Side Pistol Buy</th>
-                  <th>CT-Side Pistol Buy</th>
-                </tr>
-              </thead>
-              <tbody>${pistolRows}</tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
             <h2 class="section-heading">4 Pro CT Retake Rules &amp; Save Clock</h2>
             <p class="section-sub">Vitality / NAVI / MOUZ retake checklist: sync first, use HE smoke-breaks, and protect economy on unwinnable retakes.</p>
           </div>
           <div class="grid-2">
             ${(MATCH_TOOLS.retakeRules2026 || []).map((r) => `
-              <article class="rule-card">
+              <article class="eco-rule-card">
                 <h4>${esc(r.num)}. ${esc(r.title)}</h4>
-                <p style="margin:0;font-size:12.5px;color:var(--text-secondary)">${esc(r.detail)}</p>
+                <p style="margin:0;font-size:13px;color:var(--text-secondary)">${esc(r.detail)}</p>
               </article>
             `).join("")}
           </div>
         </section>
+
+        <details class="card prep-accordion">
+          <summary class="prep-accordion-summary">
+            <div>
+              <span class="prep-accordion-title">5-Player Pistol Round Buy Defaults</span>
+              <span class="prep-accordion-sub">Standardized Round 1 &amp; Round 13 utility split</span>
+            </div>
+            <span class="prep-accordion-meta">
+              <span class="count-pill">5 Players</span>
+              ${ICONS.chevron}
+            </span>
+          </summary>
+          <div class="prep-accordion-body">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>T-Side Pistol Buy</th>
+                    <th>CT-Side Pistol Buy</th>
+                  </tr>
+                </thead>
+                <tbody>${pistolRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>
       </div>
     `;
   }
@@ -1651,20 +1772,18 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       </article>
     `).join("");
 
+    const serversCount = (FACEIT_AUDIT.proServers || []).length;
+    const workshopCount = (META.workshopMaps || []).length;
+    const toolsCount = (MATCH_TOOLS.ecosystemTools || []).length;
+    const patchCount = (MATCH_TOOLS.patchMeta2026 || []).length;
+    const scheduleCount = (META.weeklySchedule || []).length;
+
     return `
       <div class="stack-lg">
         <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">2026 CS2 Patch &amp; Pro Meta Notes</h2>
-            <p class="section-sub">Key 2026 map geometry updates and engine changes built into our ESEA Season 60 playbook.</p>
-          </div>
-          <div class="grid-3">${patchNotesHtml}</div>
-        </section>
-
-        <section class="card card-pad">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
             <div>
-              <h2 class="section-heading">1-Click Copy Server &amp; Player Configs</h2>
+              <h2 class="section-heading">Quick Practice Configs</h2>
               <p class="section-sub">${esc(activeCfg.pathNote)} | Console: <span class="mono">${esc(activeCfg.usage)}</span></p>
             </div>
             <button type="button" class="btn btn-primary btn-sm" data-action="copy-cfg" data-cfg-id="${esc(activeCfg.id)}">
@@ -1676,37 +1795,87 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
           <pre class="code-block"><code>${esc(activeCfg.content)}</code></pre>
         </section>
 
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">Top Free CS2 Ecosystem</h2>
-            <p class="section-sub">Zero-cost tools for live boards, sub-tick lineups, demo analytics, and opponent scouting.</p>
-          </div>
-          <div class="grid-3">${ecoToolsHtml}</div>
-        </section>
+        <div class="prep-accordions-stack">
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">Free Pro Warmup &amp; Retake Servers</span>
+                <span class="prep-accordion-sub">FFA DM, retakes, and executes before scrims</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${serversCount} Free Servers</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-2">${proServersHtml}</div>
+            </div>
+          </details>
 
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">Free Pro DM &amp; Retake Servers</h2>
-            <p class="section-sub">Warm up mechanics and post-plant retakes before scrims and ESEA matches.</p>
-          </div>
-          <div class="grid-2">${proServersHtml}</div>
-        </section>
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">Free Steam Workshop Maps</span>
+                <span class="prep-accordion-sub">Prefire, spray control, and arena training</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${workshopCount} Workshop Maps</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-3">${workshopHtml}</div>
+            </div>
+          </details>
 
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">Steam Workshop Training Maps</h2>
-            <p class="section-sub">Free replacements for paid prefire, spray, and arena trainers.</p>
-          </div>
-          <div class="grid-3">${workshopHtml}</div>
-        </section>
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">Free CS2 Ecosystem Tools</span>
+                <span class="prep-accordion-sub">Live boards, sub-tick lineups, and demo analytics</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${toolsCount} Free Tools</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-3">${ecoToolsHtml}</div>
+            </div>
+          </details>
 
-        <section class="card card-pad">
-          <div style="margin-bottom:14px">
-            <h2 class="section-heading">Weekly 2-Match ESEA Schedule</h2>
-            <p class="section-sub">Structured cadence for Open division progression without burnout.</p>
-          </div>
-          <div class="grid-2">${scheduleHtml}</div>
-        </section>
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">2026 CS2 Patch &amp; Engine Notes</span>
+                <span class="prep-accordion-sub">Map geometry updates and engine changes for S60</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${patchCount} Patch Notes</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-3">${patchNotesHtml}</div>
+            </div>
+          </details>
+
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">Weekly 2-Match ESEA Schedule</span>
+                <span class="prep-accordion-sub">Structured cadence for Open division progression</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${scheduleCount}-Day Schedule</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-2">${scheduleHtml}</div>
+            </div>
+          </details>
+        </div>
       </div>
     `;
   }
@@ -1741,6 +1910,9 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     const action = target.dataset.action;
 
     switch (action) {
+      case "pick-seat":
+        pickSeat(target.dataset.playerId);
+        break;
       case "select-map":
         setMap(target.dataset.mapId);
         break;
@@ -1753,6 +1925,10 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       case "toggle-focus":
         toggleFocusMode();
         break;
+      case "toggle-audibles":
+        state.showAudibles = !state.showAudibles;
+        renderAll();
+        break;
       case "toggle-teammates":
         state.showAllTeammates = !state.showAllTeammates;
         renderAll();
@@ -1761,11 +1937,22 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         state.showTimeline = !state.showTimeline;
         renderAll();
         break;
+      case "toggle-mobile-radar":
+        state.showMobileRadar = !state.showMobileRadar;
+        renderAll();
+        break;
       case "open-nade-drawer":
         openNadeDrawer(target.dataset.playerId, target.dataset.util);
         break;
       case "pick-role-player":
         setPlayer(target.dataset.playerId);
+        break;
+      case "select-role-tab":
+        if (VALID_ROLE_TABS.has(target.dataset.roleTab)) {
+          state.roleTab = target.dataset.roleTab;
+          writeStore(STORAGE_KEYS.roleTab, state.roleTab);
+          renderAll();
+        }
         break;
       case "jump-map-match":
         state.mapId = target.dataset.mapId;
@@ -1851,7 +2038,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   }
 
   function handleKeydown(evt) {
-    if (!state.isUnlocked) return;
+    if (!state.isUnlocked || !state.hasPickedSeat) return;
 
     if (evt.key === "Escape") {
       if (state.drawer.open) {

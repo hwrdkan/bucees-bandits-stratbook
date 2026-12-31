@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#030712">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BB CS2">
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <!-- Passcode Gate -->
@@ -43,6 +43,19 @@
         <button type="submit" class="btn btn-primary btn-block">Unlock Portal</button>
       </form>
       <p id="passcode-error" class="passcode-error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- First-Visit Seat Picker Overlay -->
+  <div id="seat-overlay" class="passcode-overlay seat-overlay" role="dialog" aria-modal="true" aria-labelledby="seat-title" hidden>
+    <div class="seat-card">
+      <div class="passcode-badge">
+        <span class="status-dot"></span>
+        <span>PERSONALIZED MATCH VIEW</span>
+      </div>
+      <h1 id="seat-title" class="seat-title">Who's playing?</h1>
+      <p class="seat-sub">Pick your seat to see only your spot, utility, and job. Switch anytime from the top bar.</p>
+      <div id="seat-grid" class="seat-grid" role="group" aria-label="Select your player seat"></div>
     </div>
   </div>
 
@@ -143,7 +156,7 @@
           <line x1="12" y1="6" x2="12" y2="2"/>
           <line x1="12" y1="22" x2="12" y2="18"/>
         </svg>
-        <span>Match Mode</span>
+        <span>Match</span>
       </button>
       <button type="button" class="mobile-nav-btn" data-workspace="role">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -158,7 +171,7 @@
           <polyline points="2 17 12 22 22 17"/>
           <polyline points="2 12 12 17 22 12"/>
         </svg>
-        <span>Team Prep</span>
+        <span>Prep</span>
       </button>
     </nav>
   </div>
@@ -183,11 +196,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Data Scripts (Offline file:// compatible, zero fetch) -->
-  <script src="data/roster.js?v=8"></script>
-  <script src="data/maps-core.js?v=8"></script>
-  <script src="data/maps-expanded.js?v=8"></script>
-  <script src="data/faceit-stats.js?v=8"></script>
-  <script src="data/match-tools.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data/roster.js?v=9"></script>
+  <script src="data/maps-core.js?v=9"></script>
+  <script src="data/maps-expanded.js?v=9"></script>
+  <script src="data/faceit-stats.js?v=9"></script>
+  <script src="data/match-tools.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
