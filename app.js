@@ -1624,8 +1624,28 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       </article>
     `).join("");
 
+    const patchNotesHtml = (MATCH_TOOLS.patchMeta2026 || []).map((p) => `
+      <article class="resource-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h4>${esc(p.title)}</h4>
+            <span class="badge">${esc(p.tag)}</span>
+          </div>
+          <p>${esc(p.detail)}</p>
+        </div>
+      </article>
+    `).join("");
+
     return `
       <div class="stack-lg">
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">2026 CS2 Patch &amp; Pro Meta Notes</h2>
+            <p class="section-sub">Key 2026 map geometry updates and engine changes built into our ESEA Season 60 playbook.</p>
+          </div>
+          <div class="grid-3">${patchNotesHtml}</div>
+        </section>
+
         <section class="card card-pad">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
             <div>

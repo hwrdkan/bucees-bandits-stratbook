@@ -81,6 +81,45 @@ window.STRATBOOK_DATA.matchTools = {
       url: "https://cs2util.com/",
       cost: "100% Free",
       why: "Fast backup lineup directory for tick-independent CS2 smokes, flashes, and molotovs."
+    },
+    {
+      name: "CS Demo Manager (GitHub Open Source)",
+      category: "Team Demo Review",
+      url: "https://github.com/akiver/cs-demo-manager",
+      cost: "100% Free",
+      why: "Best free desktop app for 5-man ESEA demo review (2D radar replay, trade-kill audit, nade heatmaps)."
+    }
+  ],
+  patchMeta2026: [
+    {
+      tag: "INFERNO (MAR 2026)",
+      title: "Graveyard Closed + Extended Balcony",
+      detail: "Valve closed off Graveyard and extended A Balcony, opened Church windows above Coffins, and fixed the Church-to-Dark molly exploit. Pit + Extended Balcony is now the primary A anchor pocket."
+    },
+    {
+      tag: "DUST II (MID 2026)",
+      title: "Uncovered Mid Xbox Solo Jump",
+      detail: "Mid Xbox now allows a clean solo jump onto Catwalk without a boost. CT Cat (plactus) must respect faster early T Cat timings."
+    },
+    {
+      tag: "CACHE (JUL 2026)",
+      title: "Active Duty Return + No Outside A-Boost",
+      detail: "Replaced Overpass in Premier S5. Outside A-site boost removed; late-2026 patches closed A ammo-crate pixel gaps and adjusted Mid blue-door geometry."
+    },
+    {
+      tag: "ANUBIS (JAN 2026)",
+      title: "CT-Side New Drop + Flipped Mid Doors",
+      detail: "Old center bridge drop is blocked; new drop hole sits next to flipped Mid doors closer to CT side, plus Z-cave (A) and E-box (B) utility holes."
+    },
+    {
+      tag: "ENGINE (MAR 2026)",
+      title: "Reload Rework + Hold-R Silent Reload",
+      detail: "Reloading discards leftover bullets in the old mag (stop habit-reloading after 3 shots). Holding R executes a slower, silent reload for 1v1 clutches."
+    },
+    {
+      tag: "ENGINE (JUL 2026)",
+      title: "Geometry-Baked C4 Explosion Damage",
+      detail: "Bomb damage now uses map-geometry simulation instead of flat radial distance, making late-round rifle saves behind thick cover far more predictable."
     }
   ]
 };
