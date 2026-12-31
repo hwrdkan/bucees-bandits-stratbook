@@ -143,5 +143,64 @@ window.STRATBOOK_DATA.matchTools = {
       title: "12-Second Save Clock",
       detail: "Defuse takes 5s with kit / 10s without. If <12s remain with no kit or you are 2v4 with zero utility, call SAVE immediately and protect rifles for next round."
     }
-  ]
+  ],
+  practiceRegimen: {
+    rule: "Pick ONE map per night. Never try to learn 2 new maps in the same session.",
+    fourWeekPlan: [
+      { week: "Week 1", maps: "Session A: Cache | Session B: Ancient", focus: "Lock Core 2 home maps + Buddy Rule (<1.5s trade)" },
+      { week: "Week 2", maps: "Session A: Dust II | Session B: Cache Review", focus: "Finish Core 3 + run first live FACEIT 5-stack reps" },
+      { week: "Week 3", maps: "Session A: Nuke (Sleeper) | Session B: Ancient/Dust II", focus: "Lock 4-map BO1 fortress (impossible to ban out!)" },
+      { week: "Week 4", maps: "Session A: Mirage | Session B: Inferno", focus: "Rebuild weak maps + drill Banana & B-Apps utility" }
+    ],
+    blocks: [
+      {
+        id: "b1",
+        time: "0:00 - 0:15 (15m)",
+        title: "Block 1: Solo Warmup & Role Check (Before Lobby)",
+        steps: [
+          "Open Portal -> pick tonight's map -> tap My Role & Nades -> read your CT spot & T default.",
+          "5 min Aim Botz (100 taps + 100 bursts) + 10 min Free Multi-CFG FFA DM (play.pracc.com or warmupserver.net).",
+          "Check your 2-3 mandatory nades for tonight's map in My Nade Checklist."
+        ],
+        ctaLabel: "Open My Role & Nades",
+        ctaAction: "jump-role-nades"
+      },
+      {
+        id: "b2",
+        time: "0:15 - 0:30 (15m)",
+        title: "Block 2: Utility Lock-In (Practice Competitive -> exec prac)",
+        steps: [
+          "Host invites all 4 -> Play -> Practice -> Competitive -> load tonight's map -> type exec prac in console.",
+          "Each player throws their 2-3 assigned smokes/mollies 3 times in a row until zero misses.",
+          "If anyone forgets a pixel, click the utility pill in Match Mode -> open csnades.gg clip."
+        ],
+        ctaLabel: "Copy prac.cfg",
+        ctaAction: "copy-cfg-prac"
+      },
+      {
+        id: "b3",
+        time: "0:30 - 0:50 (20m)",
+        title: "Block 3: Timed Dry-Runs (exec dryrun)",
+        steps: [
+          "Host types exec dryrun (real 1:55 timer + real 4-nade limit). Everyone switches Portal to Match Mode.",
+          "Run 3 clean reps each: (1) T Pistol, (2) T Default (mystic7 opener + dl337/tmike Buddy trade), (3) T A-Exec, (4) T B-Exec/Split.",
+          "Final 5 min: Switch to CT side -> stand in your exact CT spots -> walk through A Retake & B Retake sync + Kit call."
+        ],
+        ctaLabel: "Open Match Mode",
+        ctaAction: "jump-match-mode"
+      },
+      {
+        id: "b4",
+        time: "0:50 - 1:30 (40m)",
+        title: "Block 4: Live Scrim / FACEIT 5-Stack + 5m Debrief",
+        steps: [
+          "Queue 1-2 matches trying to play tonight's map. Goal is execution, NOT scoreboard!",
+          "Only 2 scrim rules: (1) Plactusss calls 1 of the 4 Portal strats every T gun round; (2) dl337 NEVER dry-peeks without tmike within 1.5s + a flash.",
+          "5-min post-game debrief (zero blame): Name 1 thing that worked and 1 leak to fix next session."
+        ],
+        ctaLabel: "Open Map Veto",
+        ctaAction: "jump-veto"
+      }
+    ]
+  }
 };

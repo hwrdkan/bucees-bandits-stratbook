@@ -47,7 +47,8 @@
     focus: "cs2_esea_sb_freeze_v1",
     mastered: "cs2_esea_sb_mastered_v1",
     prepTab: "bb_v3_prep_tab",
-    roleTab: "bb_v3_role_tab"
+    roleTab: "bb_v3_role_tab",
+    pracChecks: "bb_prac_checks_v1"
   };
 
   const PORTAL_PASSCODE = "bucees";
@@ -289,6 +290,25 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   function writeStore(key, value) {
     try {
       window.localStorage.setItem(key, value);
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function readJsonStore(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : fallback;
+    } catch (_err) {
+      return fallback;
+    }
+  }
+
+  function writeJsonStore(key, obj) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(obj));
     } catch (_err) {
       // Ignore storage errors
     }
@@ -1778,24 +1798,116 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     const patchCount = (MATCH_TOOLS.patchMeta2026 || []).length;
     const scheduleCount = (META.weeklySchedule || []).length;
 
+    const activeMap = getActiveMap();
+    const regimen = MATCH_TOOLS.practiceRegimen || {};
+    const blocks = regimen.blocks || [];
+    const pracChecks = readJsonStore(STORAGE_KEYS.pracChecks, {});
+    const doneBlocks = blocks.filter((b) => !!pracChecks[b.id]).length;
+
+    const mapPickPills = ALL_MAPS.filter((m) => m.id !== "anubis").map((m) => {
+      const tier = MAP_TIERS[m.id] || { color: "#94a3b8" };
+      const isAct = activeMap && m.id === activeMap.id;
+      return `
+        <button type="button" class="filter-chip ${isAct ? "is-active" : ""}" data-action="select-map" data-map-id="${esc(m.id)}" style="display:inline-flex;align-items:center;gap:6px">
+          <span style="width:7px;height:7px;border-radius:50%;background:${tier.color};display:inline-block"></span>
+          <span>${esc(m.name)}</span>
+        </button>
+      `;
+    }).join("");
+
+    const activeMapStrats = activeMap ? (activeMap.tStrats || []).map((s) => s.name).join(" | ") : "";
+    const blocksHtml = blocks.map((b) => {
+      const checked = !!pracChecks[b.id];
+      return `
+        <article class="resource-card" style="${checked ? "opacity:0.65;border-color:rgba(34,197,94,0.35)" : ""}">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:var(--text-primary)">
+                <input type="checkbox" data-action="toggle-prac-block" data-block-id="${esc(b.id)}" ${checked ? "checked" : ""} style="width:18px;height:18px;accent-color:#22c55e;cursor:pointer">
+                <span style="${checked ? "text-decoration:line-through" : ""}">${esc(b.title)}</span>
+              </label>
+              <span class="badge">${esc(b.time)}</span>
+            </div>
+            <ul style="margin:0 0 10px 18px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-secondary)">
+              ${(b.steps || []).map((st) => `<li>${esc(st)}</li>`).join("")}
+            </ul>
+          </div>
+          <button type="button" class="btn btn-sm" data-action="${esc(b.ctaAction)}">
+            <span>${esc(b.ctaLabel)}</span>
+          </button>
+        </article>
+      `;
+    }).join("");
+
+    const fourWeekRows = (regimen.fourWeekPlan || []).map((w) => `
+      <tr>
+        <td style="font-weight:700;color:var(--text-primary)">${esc(w.week)}</td>
+        <td style="color:var(--cyan)">${esc(w.maps)}</td>
+        <td>${esc(w.focus)}</td>
+      </tr>
+    `).join("");
+
     return `
       <div class="stack-lg">
         <section class="card card-pad">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
             <div>
-              <h2 class="section-heading">Quick Practice Configs</h2>
-              <p class="section-sub">${esc(activeCfg.pathNote)} | Console: <span class="mono">${esc(activeCfg.usage)}</span></p>
+              <h2 class="section-heading">Tonight's 60-Min Practice Runbook (${esc(activeMap ? activeMap.name : "Select Map")})</h2>
+              <p class="section-sub">${esc(regimen.rule || "Pick one map per session and follow Blocks 1-4.")} | Progress: <strong style="color:var(--text-primary)">${doneBlocks}/${blocks.length}</strong></p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-action="copy-cfg" data-cfg-id="${esc(activeCfg.id)}">
-              ${ICONS.copy}
-              <span>Copy ${esc(activeCfg.filename)}</span>
-            </button>
+            <button type="button" class="btn btn-sm" data-action="reset-prac-checks">Reset Checklist</button>
           </div>
-          <div class="cfg-tabs">${cfgTabsHtml}</div>
-          <pre class="code-block"><code>${esc(activeCfg.content)}</code></pre>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${mapPickPills}</div>
+          ${activeMapStrats ? `<p style="margin:0 0 14px;font-size:12px;color:var(--text-muted)"><strong style="color:var(--amber)">Tonight's 4 T Strats (${esc(activeMap.name)}):</strong> ${esc(activeMapStrats)}</p>` : ""}
+
+          <div class="grid-2">${blocksHtml}</div>
         </section>
 
         <div class="prep-accordions-stack">
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">4-Week ESEA Season 60 Map Rotation</span>
+                <span class="prep-accordion-sub">Which map to drill each night (Core 3 -> Nuke -> Mirage/Inferno)</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">4-Week Plan</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Week</th><th>Practice Maps</th><th>Goal</th></tr></thead>
+                  <tbody>${fourWeekRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
+                <span class="prep-accordion-title">Quick Practice Configs (prac.cfg / dryrun.cfg)</span>
+                <span class="prep-accordion-sub">${esc(activeCfg.pathNote)} | Console: ${esc(activeCfg.usage)}</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">4 Configs</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div class="cfg-tabs" style="margin:0">${cfgTabsHtml}</div>
+                <button type="button" class="btn btn-primary btn-sm" data-action="copy-cfg" data-cfg-id="${esc(activeCfg.id)}">
+                  ${ICONS.copy}
+                  <span>Copy ${esc(activeCfg.filename)}</span>
+                </button>
+              </div>
+              <pre class="code-block"><code>${esc(activeCfg.content)}</code></pre>
+            </div>
+          </details>
           <details class="card prep-accordion">
             <summary class="prep-accordion-summary">
               <div>
@@ -2019,12 +2131,42 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         if (cfg) copyToClipboard(cfg.content, cfg.filename);
         break;
       }
+      case "copy-cfg-prac": {
+        const cfg = CONFIG_FILES.find((c) => c.id === "prac");
+        if (cfg) copyToClipboard(cfg.content, cfg.filename);
+        break;
+      }
+      case "jump-role-nades":
+        setWorkspace("role");
+        break;
+      case "jump-match-mode":
+        setWorkspace("match");
+        break;
+      case "jump-veto":
+        state.prepTab = "veto";
+        writeStore(STORAGE_KEYS.prepTab, "veto");
+        renderAll();
+        break;
+      case "reset-prac-checks":
+        writeJsonStore(STORAGE_KEYS.pracChecks, {});
+        renderAll();
+        showToast("Practice checklist reset");
+        break;
       default:
         break;
     }
   }
 
   function handleDelegatedChange(evt) {
+    const pracBox = evt.target.closest('input[data-action="toggle-prac-block"]');
+    if (pracBox) {
+      const id = pracBox.dataset.blockId;
+      const checks = readJsonStore(STORAGE_KEYS.pracChecks, {});
+      checks[id] = !!pracBox.checked;
+      writeJsonStore(STORAGE_KEYS.pracChecks, checks);
+      renderAll();
+      return;
+    }
     const input = evt.target.closest('input[data-action="toggle-nade"]');
     if (!input) return;
     const mapId = input.dataset.mapId;
