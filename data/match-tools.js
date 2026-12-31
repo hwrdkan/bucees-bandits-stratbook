@@ -121,5 +121,27 @@ window.STRATBOOK_DATA.matchTools = {
       title: "Geometry-Baked C4 Explosion Damage",
       detail: "Bomb damage now uses map-geometry simulation instead of flat radial distance, making late-round rifle saves behind thick cover far more predictable."
     }
+  ],
+  retakeRules2026: [
+    {
+      num: "1",
+      title: "Stop Trickling (Anchor Stays Alive)",
+      detail: "Never dry-peek 1v3 on site. Stay alive deep in a pocket for 4-6s so rotators arrive and turn a chaotic 1v3 into a synced 3v3 pinch."
+    },
+    {
+      num: "2",
+      title: "Kit & Plant Call First",
+      detail: "Before throwing a single nade, call two facts: who has the Defuse Kit and exact bomb spot (Default, Open, or Smoke-plant)."
+    },
+    {
+      num: "3",
+      title: "Molotov -> Flash -> Swing + HE Smoke-Break",
+      detail: "Molly the post-plant power spot first, pop-flash as Ts run out, and swing from 2+ angles together. Use HE to blow open T smokes for mystic7's AWP, or micro-pause 4-6s for MOUZ smoke-fade timing."
+    },
+    {
+      num: "4",
+      title: "12-Second Save Clock",
+      detail: "Defuse takes 5s with kit / 10s without. If <12s remain with no kit or you are 2v4 with zero utility, call SAVE immediately and protect rifles for next round."
+    }
   ]
 };

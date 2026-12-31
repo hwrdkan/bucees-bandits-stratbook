@@ -1463,6 +1463,21 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
             </table>
           </div>
         </section>
+
+        <section class="card card-pad">
+          <div style="margin-bottom:14px">
+            <h2 class="section-heading">4 Pro CT Retake Rules &amp; Save Clock</h2>
+            <p class="section-sub">Vitality / NAVI / MOUZ retake checklist: sync first, use HE smoke-breaks, and protect economy on unwinnable retakes.</p>
+          </div>
+          <div class="grid-2">
+            ${(MATCH_TOOLS.retakeRules2026 || []).map((r) => `
+              <article class="rule-card">
+                <h4>${esc(r.num)}. ${esc(r.title)}</h4>
+                <p style="margin:0;font-size:12.5px;color:var(--text-secondary)">${esc(r.detail)}</p>
+              </article>
+            `).join("")}
+          </div>
+        </section>
       </div>
     `;
   }

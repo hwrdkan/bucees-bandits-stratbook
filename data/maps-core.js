@@ -254,50 +254,52 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "mirage-ct-a-retake",
-        name: "A-Site 3-Lane Retake",
+        name: "A-Site Pro Sync Retake (Palace Smoke + Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-A",
         callShorthand: "A-RETAKE",
-        goal: "Pinch A-site simultaneously from CT Spawn, Jungle, and Connector with Firebox/Tetris flushed.",
+        goal: "Stop trickling, call kit/plant, smoke Palace, molly Default/Sandwich, and pinch Jungle/Con + CT off double flashes.",
         timeline: [
-          { time: "0:32", action: "Group up: slyme + dl337 CT Spawn, plactus + tmike + mystic Jungle/Con." },
-          { time: "0:25", action: "plactus mollies Default/Firebox; slyme flashes over Ticket for simultaneous swing." },
-          { time: "0:18", action: "tmike + dl337 clear Tetris/Ramp while slyme smokes bomb and sticks defuse." }
+          { time: "0:34", action: "slyme stays alive deep CT/Ticket, calls Kit + Bomb spot; wait 4-5s for 3-man sync (zero trickling)." },
+          { time: "0:28", action: "slyme smokes Palace; plactus mollies Default/Sandwich; dl337 HEs CT/Jungle smoke for mystic AWP (or pause 4s for fade)." },
+          { time: "0:23", action: "plactus + slyme throw double pop-flashes over Stairs and CT Ticket as Ts run from fire." },
+          { time: "0:19", action: "tmike + plactus swing Jungle/Con synced with dl337 + mystic CT; slyme smokes bomb and sticks defuse." }
         ],
         ifThen: [
-          "IF bomb is planted for Palace -> mystic holds Palace angle from Jungle/CT while tmike swings Sandwich/Under.",
-          "IF CT has no kit -> start retake 5 seconds earlier and smoke bomb immediately on clear."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately on plactus call.",
+          "IF bomb is planted open for Ramp/Palace -> dl337 breaks Ramp smoke with HE for mystic AWP while tmike clears Tetris."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Firebox/Default from Jungle/Stairs and call the 3-2-1 swing." },
-          tmike: { util: "Flash + Rifle", task: "Swing first from Connector/Jungle to clear Tetris and Ramp crossfires." },
-          mystic: { util: "AWP", task: "Hold Palace/Ramp post-plant peeks from Jungle or CT Spawn." },
-          dl337: { util: "Rifle", task: "Fast-rotate from B to CT Spawn; swing Ticket first to draw crosshairs." },
-          slyme: { util: "Smoke + Kit", task: "Stay alive CT/Ticket, pop-flash over Ticket, smoke bomb, and stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Stay Jungle/Stairs, molly Default/Sandwich, throw Stairs flash, call 3-2-1 swing." },
+          tmike: { util: "Flash + Rifle", task: "Pinch first from Con/Jungle on flash; trade Sandwich/Tetris and lock Ramp." },
+          mystic: { util: "AWP", task: "Hold CT/Ticket line off dl337 HE smoke-break to punish Ramp and Palace peeks." },
+          dl337: { util: "HE + Rifle", task: "Fast-rotate from B to CT; HE T post-plant smoke, swing Ticket synced with Con." },
+          slyme: { util: "Smoke + Flash + Kit", task: "Anchor alive CT/Ticket, call Kit/Plant, smoke Palace, pop-flash CT, stick defuse." }
         }
       },
       {
         id: "mirage-ct-b-retake",
-        name: "B-Site Market + Cat Retake",
+        name: "B-Site Pro Sync Retake (Apps Smoke + Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-B",
         callShorthand: "B-RETAKE",
-        goal: "Clear Bench and Apps simultaneously from Catwalk and Market Door/Window.",
+        goal: "Prioritize B-Apps smoke, flush Bench/Under-Balc, HE spam Apps, and swing Market Window + Door + Cat together.",
         timeline: [
-          { time: "0:32", action: "tmike + plactus stage Catwalk; mystic + slyme + dl337 stage Market." },
-          { time: "0:25", action: "plactus mollies Bench from Cat; mystic breaks Market Window smoke or holds Door." },
-          { time: "0:18", action: "Simultaneous swing from Cat Arches + Market Door; slyme smokes bomb and defuses." }
+          { time: "0:34", action: "dl337 stays alive deep Market, calls Kit + Bomb spot; wait 4-5s for Cat + Market sync." },
+          { time: "0:28", action: "slyme throws priority B-Apps smoke; plactus mollies Bench/Under-Balc; dl337 HE-spams Apps/Window smoke." },
+          { time: "0:23", action: "plactus flashes deep Site from Cat as Bench Ts run out; micro-pause 4s if Market smoke is fresh." },
+          { time: "0:19", action: "mystic + tmike swing Cat/Window synced with dl337 Market Door; slyme smokes bomb and sticks." }
         ],
         ifThen: [
-          "IF T holds Catwalk hard -> fake Cat util and flood 4-man through Market Window + Door on double flash.",
-          "IF bomb is planted for Apps -> tmike clears Apps balcony from Cat before slyme sticks defuse."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately; never dry-peek Market Door alone.",
+          "IF Ts hold Catwalk hard -> tmike HEs Market Window smoke for mystic AWP and 4-man floods Market on double flash."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Bench from Catwalk and throw deep site flash on 'RETAKE-B'." },
-          tmike: { util: "Rifle + Flash", task: "Swing Cat Arches to clear Apps Balcony and Forehead." },
-          mystic: { util: "AWP", task: "Hold Market Door/Window angle onto Van and Back-site." },
-          dl337: { util: "Rifle + HE", task: "Alive B anchor baiting from Market/Door, or first through Market Door." },
-          slyme: { util: "Smoke + Kit", task: "Throw bomb smoke from Market/Site and stick defuse under cover." }
+          plactus: { util: "Molly + Flash", task: "Rotate Cat, molly Bench/Under-Balc, pop-flash deep Site, call 3-2-1 swing." },
+          tmike: { util: "HE + Flash", task: "Stage Catwalk with mystic, HE Apps/Bench, swing Cat Arches synced with Market." },
+          mystic: { util: "AWP", task: "Post Cat or Market Window off dl337 HE smoke-break; punish Van/Apps post-plant." },
+          dl337: { util: "HE + Rifle", task: "Alive B anchor deep Market; call Kit/Plant, HE Apps/Window smoke, swing Door 1st." },
+          slyme: { util: "Smoke + Kit", task: "Rotate Market, throw priority B-Apps smoke (or bomb smoke), stick defuse with kit." }
         }
       }
     ],
@@ -628,50 +630,52 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "inferno-ct-a-retake",
-        name: "A-Site Arch + Library Retake",
+        name: "A-Site Pro Sync Retake (Pit Flush + Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-A",
         callShorthand: "A-RETAKE",
-        goal: "Clear Pit and Site simultaneously using Moto/Arch flashes and Library crossfire.",
+        goal: "Stay alive in Library/Moto, smoke or deep-molly Pit and Extended Balcony, pop-flash roof, and swing CT + Short/Boiler together.",
         timeline: [
-          { time: "0:32", action: "mystic + slyme stage Library/Moto; plactus + tmike + dl337 stage Arch/Long." },
-          { time: "0:24", action: "plactus mollies Pit/Extended Balcony; slyme flashes over Moto roof." },,
-          { time: "0:18", action: "dl337 + tmike swing Moto/Site together; slyme smokes bomb and sticks." }
+          { time: "0:34", action: "tmike/plactus stay alive deep Library or Short, call Kit + Bomb spot; wait 4-5s for 3-man sync." },
+          { time: "0:28", action: "plactus deep-mollies Pit/Extended Balcony (or slyme smokes Pit); tmike HEs Moto/Arch smoke for mystic AWP." },
+          { time: "0:23", action: "slyme throws high Moto roof pop-flash as Pit/Balcony Ts run from fire; pause 4s if smoke is fading." },
+          { time: "0:19", action: "dl337 + tmike swing CT/Moto synced with plactus Short/Boiler; slyme smokes bomb and sticks defuse." }
         ],
         ifThen: [
-          "IF Pit is occupied by 2 Ts -> smoke Pit off completely, clear Site/Short, and stick defuse inside smoke.",
-          "IF bomb is planted for Short -> mystic posts AWP on Short from Library while pack clears Site."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately on plactus call.",
+          "IF 2 Ts lock Pit + Extended Balcony -> slyme smokes Pit/Arch line, clear Site/Short first, and stick defuse inside smoke."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Pit/Extended Balcony from Arch and call the synchronized swing." },
-          tmike: { util: "Rifle + Flash", task: "Swing Moto/Long to trade dl337 and clear Short/Balcony." },
-          mystic: { util: "AWP", task: "Hold Library/Arch angle onto Short and Boiler." },
-          dl337: { util: "Rifle + HE", task: "First-in onto A Site from Moto to break crossfires." },
-          slyme: { util: "Smoke + Kit", task: "Throw Moto pop-flash, smoke bomb, and stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Deep-molly Pit/Extended Balcony, pinch Short/Boiler on flash, call 3-2-1 swing." },
+          tmike: { util: "HE + Flash", task: "Alive A anchor fallback Moto/Library; HE Moto smoke for mystic, trade CT swing." },
+          mystic: { util: "AWP", task: "Hold Library/Arch line off tmike HE smoke-break onto Short, Boiler, and Balcony." },
+          dl337: { util: "Rifle + HE", task: "Rotate CT/Moto; swing 1st off roof flash to clear Site and pull Pit crosshairs." },
+          slyme: { util: "Smoke + Flash + Kit", task: "Rotate Library, throw roof pop-flash, smoke Pit or Arch/bomb, stick defuse." }
         }
       },
       {
         id: "inferno-ct-b-retake",
-        name: "B-Site CT + Ruins Retake",
+        name: "B-Site Pro Sync Retake (Banana Smoke + HE Break)",
         category: "Retake",
         triggerWord: "RETAKE-B",
         callShorthand: "B-RETAKE",
-        goal: "Break CT smoke or wait fade, flush Newbox/Dark, and swing CT + Construction together.",
+        goal: "Never dry-peek Banana alone; smoke Banana, molly Dark/Newbox, HE-break CT smoke, and swing CT Ramp + Ruins together.",
         timeline: [
-          { time: "0:32", action: "Group 4-5 in CT/Ruins; hold Banana flank info." },
-          { time: "0:24", action: "plactus mollies Newbox/First; tmike HEs CT smoke or flashes over Ruins." },
-          { time: "0:18", action: "dl337 swings CT first, tmike swings Ruins/Coffins; slyme smokes bomb." }
+          { time: "0:34", action: "slyme stays alive deep CT/Church, calls Kit + Bomb spot; wait 4-5s for full CT/Ruins sync." },
+          { time: "0:28", action: "slyme smokes Banana; plactus mollies Dark/Newbox; dl337 HEs CT smoke for mystic AWP (or wait 4-6s fade)." },
+          { time: "0:23", action: "plactus + tmike throw synchronized CT Ramp flashes as Dark/Newbox Ts run out." },
+          { time: "0:19", action: "dl337 swings CT Ramp synced with tmike Ruins/Coffins; mystic locks Banana while slyme sticks defuse." }
         ],
         ifThen: [
-          "IF T holds Banana post-plant -> mystic holds Banana cross from Coffins/CT while slyme defuses.",
-          "IF CT has 3v5 disadvantage -> save rifles immediately on plactus call."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately (never dry-peek Banana alone).",
+          "IF T holds Banana post-plant through smoke -> dl337 HEs CT smoke for mystic AWP before slyme taps bomb."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Newbox from CT/Ruins and throw site pop-flash." },
-          tmike: { util: "HE + Rifle", task: "Swing Coffins/Ruins on flash to clear Oranges and Banana." },
-          mystic: { util: "AWP", task: "Post CT Spawn/Boost to punish Banana post-plant peekers." },
-          dl337: { util: "Rifle", task: "First-in through CT/Garden to clear Dark and Pool." },
-          slyme: { util: "Smoke + Kit", task: "Smoke bomb on site entry and stick defuse with kit." }
+          plactus: { util: "Molly + Flash", task: "Molly Dark/Newbox from CT/Ruins, throw synced CT Ramp flash, call 3-2-1 swing." },
+          tmike: { util: "Flash + Rifle", task: "Layer 2nd CT Ramp flash, swing Ruins/Coffins synced with dl337 to clear Oranges." },
+          mystic: { util: "AWP", task: "Post CT Spawn/Boost off dl337 HE smoke-break; lock Banana cross during defuse." },
+          dl337: { util: "HE + Rifle", task: "HE CT post-plant smoke for mystic, then swing CT Ramp 1st to clear Dark/Pool." },
+          slyme: { util: "Smoke + Kit", task: "Alive B anchor deep CT; call Kit/Plant, smoke Banana (or bomb), stick defuse." }
         }
       }
     ],
@@ -1002,50 +1006,52 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "ancient-ct-a-retake",
-        name: "A-Site CT + Donut Retake",
+        name: "A-Site Pro Sync Retake (Dual CT Smokes + Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-A",
         callShorthand: "A-RETAKE",
-        goal: "Flush Default/Platform and swing CT, Temple, and Donut simultaneously.",
+        goal: "Drop simultaneous CT-spawn smokes on A-Main and Donut, molly Boost/Default, high-flash Ruins, and swing CT + Short together.",
         timeline: [
-          { time: "0:32", action: "dl337 + tmike stage Donut; mystic + plactus + slyme stage CT/Temple." },
-          { time: "0:24", action: "plactus mollies Default/Triple from CT; slyme flashes over Temple." },
-          { time: "0:18", action: "Simultaneous swing Donut + Temple + CT; slyme smokes bomb and defuses." }
+          { time: "0:34", action: "slyme stays alive deep Temple/CT, calls Kit + Bomb spot; wait 4-5s for 3-man CT + Short sync." },
+          { time: "0:28", action: "slyme + plactus throw simultaneous CT-spawn smokes on A-Main and Donut; plactus mollies Boost/Default." },
+          { time: "0:23", action: "tmike throws high Ruins flash; dl337 HEs Temple/CT smoke for mystic AWP (or micro-pause 4s for fade)." },
+          { time: "0:19", action: "dl337 + tmike swing CT/Temple synced with plactus Short/Donut edge; slyme sticks defuse with kit." }
         ],
         ifThen: [
-          "IF T holds Donut hard -> fake Donut util and 4-man swing CT/Temple on double flash.",
-          "IF bomb is planted for A Main -> mystic locks A Main from Temple while tmike + dl337 clear Site."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately on plactus call.",
+          "IF Ts push through A-Main or Donut smoke -> mystic holds AWP cross from CT/Temple while tmike + dl337 trade Site."
         ],
         assignments: {
-          slyme: { util: "Smoke + Kit", task: "Stay alive Temple/CT, pop-flash Temple, smoke bomb, and stick defuse." },
-          dl337: { util: "Rifle + Flash", task: "First out Donut to clear Site/Triple and draw A Main crosshairs." },
-          tmike: { util: "Rifle + Flash", task: "Swing Donut 2nd behind dl337 to trade Site and clear Platform." },
-          mystic: { util: "AWP", task: "Hold A Main/Platform post-plant angles from CT/Temple." },
-          plactus: { util: "Molly + Flash", task: "Molly Default from CT/Temple and call the 3-2-1 retake swing." }
+          slyme: { util: "Smoke (A-Main) + Kit", task: "Alive A anchor deep Temple/CT; call Kit/Plant, smoke A-Main, stick defuse." },
+          dl337: { util: "HE + Rifle", task: "Fall Donut to CT/Short; HE T smoke for mystic, swing CT 1st on high Ruins flash." },
+          tmike: { util: "2x Flash + Rifle", task: "Throw high Ruins flash from CT, swing 2nd behind dl337 to clear Boost/Site." },
+          mystic: { util: "AWP", task: "Rotate from B to CT/Temple; punish A-Main and Donut smoke peeks." },
+          plactus: { util: "Smoke (Donut) + Molly", task: "Throw Donut smoke from CT, molly Boost/Default, swing Short synced, call 3-2-1." }
         }
       },
       {
         id: "ancient-ct-b-retake",
-        name: "B-Site Cave + Long/Short Retake",
+        name: "B-Site Pro Sync Retake (Curved Smoke + Dark Clear)",
         category: "Retake",
         triggerWord: "RETAKE-B",
         callShorthand: "B-RETAKE",
-        goal: "Pinch B Site from Cave and CT Lanes while flushing Pillar/Dark.",
+        goal: "Smoke B-Main/Curved Hall, molly Dark/Short and Default, pop-flash over Lane, and clear Dark before kit player taps bomb.",
         timeline: [
-          { time: "0:32", action: "tmike + dl337 take Cave; mystic + plactus + slyme group Long/Short CT." },
-          { time: "0:24", action: "plactus mollies Pillar/Ramp from Short; dl337 flashes out Cave." },
-          { time: "0:18", action: "Cave + Short + Long swing together; slyme smokes bomb and sticks." }
+          { time: "0:34", action: "mystic/plactus stay alive deep Long/Short CT, call Kit + Bomb spot; wait 4-5s for Cave + Lane sync." },
+          { time: "0:28", action: "slyme smokes B-Main/Curved Hall; plactus mollies Dark/Short and Default; tmike HEs Short/Long smoke." },
+          { time: "0:23", action: "dl337 throws pop-flash over B Lane as Dark/Default Ts run from fire." },
+          { time: "0:19", action: "tmike + dl337 clear Dark first synced with mystic Long-B AWP; only then slyme taps and sticks bomb." }
         ],
         ifThen: [
-          "IF Cave is smoked/watched -> mystic holds Long AWP while 3 CTs double-flash Short/Lane.",
-          "IF bomb is planted for Ramp -> tmike clears Ramp from Cave before slyme sticks."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately; never trickle through Short smoke.",
+          "IF Dark is not cleared yet -> DO NOT tap bomb; tmike + dl337 double-swing Dark off flash first."
         ],
         assignments: {
-          slyme: { util: "Smoke + Kit", task: "Smoke bomb on entry and stick defuse with kit." },
-          dl337: { util: "Flash + Rifle", task: "Flash Cave exit, swing Cave 1st to break crosshairs." },
-          tmike: { util: "Rifle + Flash", task: "Swing Cave 2nd behind dl337 to clear Site/Ramp and trade." },
-          mystic: { util: "AWP", task: "Hold Long-B lane onto Pillar and Ramp peekers." },
-          plactus: { util: "Molly + Smoke", task: "Molly Pillar/Back-site, swing Short lane, and call retake timing." }
+          slyme: { util: "Smoke (B-Main) + Kit", task: "Rotate from A, smoke B-Main/Curved Hall, hold tap until Dark is clear, stick defuse." },
+          dl337: { util: "Flash + Rifle", task: "Throw pop-flash over B Lane, swing Cave/Short 1st to clear Dark and Pillar." },
+          tmike: { util: "HE + Flash", task: "HE CT/Short post-plant smoke for mystic, swing 2nd to clear Dark/Default cleanly." },
+          mystic: { util: "AWP", task: "Alive B AWP deep Long-B; call Kit/Plant, lock Ramp/Curved Hall post-plant." },
+          plactus: { util: "Molly + Flash", task: "Alive B anchor fallback Short; molly Dark/Short and Default, call 3-2-1 swing." }
         }
       }
     ],
@@ -1376,50 +1382,52 @@ window.STRATBOOK_DATA.mapsCore = [
       },
       {
         id: "dust2-ct-a-retake",
-        name: "A-Site CT + Cat Retake",
+        name: "A-Site Pro Sync Retake (Long Smoke + Cat/Ramp Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-A",
         callShorthand: "A-RETAKE",
-        goal: "Flush Goose/Site and pinch simultaneously from Catwalk and CT/Ramp.",
+        goal: "Smoke Long Doors or bomb, molly Car/Default/Ninja, bounce high back-wall flash, and swing CT Ramp + Cat together.",
         timeline: [
-          { time: "0:32", action: "tmike + plactus wrap Catwalk; mystic + dl337 + slyme stage CT/Elevator." },
-          { time: "0:24", action: "plactus mollies Goose/Site; slyme flashes over A Ramp." },
-          { time: "0:18", action: "Cat + Ramp swing together; slyme smokes bomb and sticks defuse." }
+          { time: "0:34", action: "tmike/plactus stay alive deep CT/Cat, call Kit + Bomb spot; wait 4-5s for Ramp + Cat sync." },
+          { time: "0:28", action: "slyme smokes Long Doors (or bomb); plactus mollies Default/Ninja, dl337 mollies Car + HEs Cross smoke." },
+          { time: "0:23", action: "tmike bounces high A back-wall flash so CT Ramp and plactus on Cat swing unblinded together." },
+          { time: "0:19", action: "plactus swings Cat synced with dl337 + tmike CT Ramp; mystic holds Long/Pit while slyme sticks defuse." }
         ],
         ifThen: [
-          "IF T holds Pit with AWP -> smoke Ramp/Long edge completely and clear Site/Short first.",
-          "IF Catwalk is blocked -> mystic holds Short from CT while 3 CTs double-flash up Ramp."
+          "IF 2v4 with zero util or <12s with no kit -> SAVE rifles immediately on plactus call.",
+          "IF T holds Pit AWP -> slyme smokes bomb/Long edge, dl337 HEs Cross smoke for mystic AWP, clear Site/Short first."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Goose from Catwalk and call synchronized swing." },
-          tmike: { util: "Rifle + Flash", task: "Swing Catwalk first to clear Site/Boxes and Ramp." },
-          mystic: { util: "AWP", task: "Hold Long/Pit post-plant angles from CT/Elevator." },
-          dl337: { util: "Rifle", task: "First-in up A Ramp/Elevator to break crosshairs." },
-          slyme: { util: "Smoke + Kit", task: "Pop-flash A Ramp, smoke bomb, and stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Hold Catwalk, molly Default/Ninja, swing Cat synced with CT Ramp on high flash." },
+          tmike: { util: "Flash + Rifle", task: "Alive Long fallback CT/Elevator; throw high back-wall flash, trade Ramp swing." },
+          mystic: { util: "AWP", task: "Post CT/Elevator off dl337 HE smoke-break; punish Long/Pit post-plant peeks." },
+          dl337: { util: "Molly + HE", task: "Molly Car or HE Cross smoke, swing CT Ramp 1st synced with plactus Cat." },
+          slyme: { util: "Smoke + Kit", task: "Rotate from B to CT, smoke Long Doors or bomb, stick defuse with kit." }
         }
       },
       {
         id: "dust2-ct-b-retake",
-        name: "B-Site Window + Doors Retake",
+        name: "B-Site Pro Sync Retake (Tuns Smoke + Win/Door Pinch)",
         category: "Retake",
         triggerWord: "RETAKE-B",
         callShorthand: "B-RETAKE",
-        goal: "Break B Site crossfires by flushing Car/Back-plat and swinging Window + Doors together.",
+        goal: "Smoke Upper Tunnels exit, molly Back-Plat and Car/Default, flash upper Window/Door frame, and swing Window + Doors together.",
         timeline: [
-          { time: "0:32", action: "Group outside B: plactus + tmike Doors, dl337 + slyme Window, mystic Mid/Doors." },
-          { time: "0:24", action: "plactus mollies Back-plat/Car; slyme throws high B flash over Window." },
-          { time: "0:18", action: "dl337 drops Window as tmike swings Doors; slyme smokes bomb and sticks." }
+          { time: "0:34", action: "slyme stays alive deep Window/Doors, calls Kit + Bomb spot; wait 4-5s for full B retake sync." },
+          { time: "0:28", action: "slyme smokes Upper Tunnels exit; plactus mollies Back-Plat, tmike mollies Car/Default; dl337 HEs Door smoke." },
+          { time: "0:23", action: "plactus flashes off upper Window/Door frame as Back-Plat/Car Ts run out of fire." },
+          { time: "0:19", action: "dl337 jumps Window synced with tmike B Doors; mystic holds Tuns/Site AWP while slyme sticks defuse." }
         ],
         ifThen: [
-          "IF T holds Upper Tuns post-plant -> mystic holds Tuns cross from Doors/Window while slyme sticks.",
-          "IF CT is down 2v4 -> save immediately on plactus call (B retake is brutally hard down bodies)."
+          "IF 2v4 with zero util or <12s with no kit -> STRICT SAVE immediately (Dust II B is brutal down bodies).",
+          "IF T holds Upper Tuns post-plant -> dl337 HEs Doors smoke for mystic AWP to lock Tuns before slyme taps."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Car/Back-plat through Doors and call 3-2-1 swing." },
-          tmike: { util: "Rifle + Flash", task: "Swing B Doors first to clear Close-Right and Big Box." },
-          mystic: { util: "AWP", task: "Hold B Doors/Window angle onto Tuns and Back-plat." },
-          dl337: { util: "Rifle + HE", task: "Drop Window on flash to pull crosshairs off Doors." },
-          slyme: { util: "Smoke + Kit", task: "Flash over Window, drop smoke on bomb, stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Rotate Mid to B Doors, molly Back-Plat, flash upper Window/Door frame, call 3-2-1." },
+          tmike: { util: "Molly + Rifle", task: "Molly Car/Default through Doors, swing B Doors 1st synced with dl337 Window." },
+          mystic: { util: "AWP", task: "Post B Window/Doors off dl337 HE smoke-break; lock Upper Tuns and Back-Plat." },
+          dl337: { util: "HE + Rifle", task: "HE B Doors smoke for mystic, then drop Window on flash to split crosshairs." },
+          slyme: { util: "Smoke + Kit", task: "Alive B anchor deep Window/Doors; call Kit/Plant, smoke Upper Tuns, stick defuse." }
         }
       }
     ],
