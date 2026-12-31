@@ -9,43 +9,43 @@ window.STRATBOOK_DATA.mapsCore = [
     name: "Mirage",
     shortcut: "1",
     priority: "Core Week 1",
-    metaNote2026: "CS2 volumetric smokes reward fast Mid-Con fights and HE smoke-breaks on Window. Win Mid early to unlock 4-man splits while slyme punishes B-Apts or Palace rotators.",
+    metaNote2026: "Late-2026 A scaffolding/balcony and bullet-penetration fixes cleaned up A-site angles. T meta relies on instant T-spawn Window+Con smokes, while CTs run retake-oriented 3 A-Con crossfires (CT/Jungle/Stairs) with dl337 anchoring B solo.",
     csnadesUrl: "https://csnades.gg/mirage",
     cs2appUrl: "https://www.cs2.app/nade-directory?map=Mirage",
     instantGuideUrl: "https://csnades.gg/guides/mirage-instant-window-smokes",
     workshopPrefire: "setpos.gg Mirage Prefire + Yprac Mirage",
     positions: {
-      ctDefaultName: "2-1-2 Dynamic Mid (Con + Short Flex)",
+      ctDefaultName: "3 A-Con / 1 Mid-Cat / 1 B",
       ct: {
-        plactus: {
-          spot: "Connector / Stairs",
-          role: "Mid-A Rotator (IGL)",
-          job: "Support Window/Short, call Mid pressure, throw anti-A-exec molly/smoke.",
-          fallback: "Drop to Jungle or CT Ticket if Mid is lost."
-        },
-        tmike: {
-          spot: "Short / Catwalk",
-          role: "Mid-B Star Rotator",
-          job: "Jumpspot Top Mid/Underpass, trade Mid duels, swing B immediately on Apts contact.",
-          fallback: "Fall to Market Arch or Jail to crossfire with slyme."
+        dl337: {
+          spot: "B Site Anchor (Van / Bench)",
+          role: "Solo B Anchor (stalls B Apps 12-15s)",
+          job: "Stall B Apps 12-15s with deep molly + smoke + HE before taking a fight.",
+          fallback: "Play Pillar/Bench for multi-kill or stay alive in Market for retake."
         },
         mystic: {
-          spot: "Window / Jungle AWP",
-          role: "Dynamic Mid/A AWP",
-          job: "Contest Top Mid off spawn or post Jungle/Ticket to shut down Ramp/Con splits.",
-          fallback: "Reposition to CT Spawn or Market Window for retake line."
+          spot: "Mid Window / Catwalk AWP",
+          role: "Mid/Cat AWPer",
+          job: "Contest Top Mid off spawn, spot Short/Underpass, and call early Mid-to-B splits for dl337.",
+          fallback: "Drop to Market Window or Jungle for retake line."
         },
-        dl337: {
-          spot: "A Site / Ticket-Ramp",
-          role: "A Aggro / First Contact",
-          job: "Throw early Ramp smoke/molly, take info peeks Palace/Ramp, draw first contact.",
-          fallback: "Play Triple or Firebox for trade with plactus."
+        tmike: {
+          spot: "Connector / A Rotator",
+          role: "Mid-A Star Rifler",
+          job: "Trade Mid/Con duels with mystic, punish Underpass pushes, and flex A Site on execs.",
+          fallback: "Fall to Jungle or Stairs to crossfire with plactus."
         },
         slyme: {
-          spot: "B Anchor (Van / Bench)",
-          role: "Small-Site Anchor",
-          job: "Stall B Apts 12-15s with deep molly + smoke + HE before taking a fight.",
-          fallback: "Play Pillar/Bench for multi-kill or stay alive in Market for retake."
+          spot: "A Site Anchor (Ticket / Default)",
+          role: "A Anchor & Retake Utility",
+          job: "Hold Ramp/Palace crossfire from Ticket/Default; preserve smoke/molly for A-site stall or retake.",
+          fallback: "Play CT Spawn or Ticket for retake utility and defuse."
+        },
+        plactus: {
+          spot: "A Site / Jungle-Stairs (IGL)",
+          role: "A Crossfire & Mid-Round Caller",
+          job: "Anchor Jungle/Stairs crossfire with slyme and tmike, call mid-round rotates, throw anti-exec util.",
+          fallback: "Drop to Jungle or CT Spawn to coordinate A retake."
         }
       },
       tDefaultName: "1-3-1 Mid Control Default",
@@ -77,11 +77,11 @@ window.STRATBOOK_DATA.mapsCore = [
         }
       },
       ctPins: [
-        { player: "slyme", x: 24, y: 20, label: "B Anchor (Bench)" },
-        { player: "tmike", x: 46, y: 36, label: "Short / Cat" },
-        { player: "mystic", x: 42, y: 50, label: "Window AWP" },
-        { player: "plactus", x: 54, y: 58, label: "Connector" },
-        { player: "dl337", x: 56, y: 78, label: "A Ticket/Ramp" }
+        { player: "dl337", x: 23, y: 22, label: "B Anchor (Van/Bench)" },
+        { player: "mystic", x: 40, y: 45, label: "Mid Window/Cat AWP" },
+        { player: "tmike", x: 50, y: 54, label: "Connector / A Rotator" },
+        { player: "plactus", x: 48, y: 63, label: "Jungle / Stairs (IGL)" },
+        { player: "slyme", x: 52, y: 76, label: "A Ticket / Default" }
       ],
       tPins: [
         { player: "slyme", x: 64, y: 18, label: "B Apts Lurk" },
@@ -205,50 +205,50 @@ window.STRATBOOK_DATA.mapsCore = [
     ctSetups: [
       {
         id: "mirage-ct-default",
-        name: "Standard 2-1-2 Dynamic Mid",
+        name: "Standard 3 A-Con / 1 Mid-Cat / 1 B",
         category: "Default",
-        triggerWord: "HOLD-212",
+        triggerWord: "HOLD-311",
         callShorthand: "DEFAULT",
-        goal: "Deny free Mid control, trade util early, and keep 3 rotators ready for either site hit.",
+        goal: "Run retake-oriented A crossfires (Ticket/Jungle/Stairs), contest Mid with AWP + Con, and let dl337 stall B solo.",
         timeline: [
-          { time: "1:55", action: "dl337 smokes/mollies Ramp; mystic peeks Window; tmike jumpspots Short." },
-          { time: "1:35", action: "plactus plays Con/Stairs crossfire; slyme holds deep B with full anti-rush util." },
-          { time: "1:10", action: "Mid duo calls T pack location; off-site player fast-rotates through CT/Market." }
+          { time: "1:55", action: "slyme smokes/mollies Ramp; mystic peeks Window/Cat; tmike holds Connector." },
+          { time: "1:35", action: "plactus plays Jungle/Stairs crossfire with slyme; dl337 holds deep B with full anti-rush util." },
+          { time: "1:10", action: "mystic calls early Mid-to-B splits for dl337; tmike/plactus flex fast through CT/Jungle." }
         ],
         ifThen: [
-          "IF T smokes Window + Con early -> mystic falls Jungle/Ticket, plactus plays Stairs, tmike holds Short/Ladder.",
-          "IF T fakes A with 1 smoke -> dl337 stays alive at Ticket until bomb or 3+ Ts are confirmed."
+          "IF T throws instant Window + Con smokes -> mystic shifts Cat/Market, tmike holds Stairs/Con edge, plactus plays Jungle.",
+          "IF T fakes A with 1 smoke -> slyme stays alive at Ticket/CT until bomb or 3+ Ts are confirmed."
         ],
         assignments: {
-          plactus: { util: "Smoke + Molly + Flash", task: "Hold Con/Mid crossfire; drop Stairs molly if A exec starts." },
-          tmike: { util: "Smoke + HE + Flash", task: "Spot Mid/Underpass from Short; rotate fast to B or Ladder." },
-          mystic: { util: "AWP + Flash", task: "Take 1 Window pick then flex Jungle/Ticket; never die blind in Window." },
-          dl337: { util: "Smoke + Molly + Flash", task: "Early Ramp smoke/molly, play anti-flash Ticket/Triple for first contact." },
-          slyme: { util: "Smoke + Molly + HE", task: "Solo B Anchor; layer molly -> smoke -> HE in Apts to stall 12-15s." }
+          dl337: { util: "Smoke + Molly + HE", task: "Solo B Anchor (Van/Bench); layer molly -> smoke -> HE in Apps to stall 12-15s." },
+          mystic: { util: "AWP + Flash", task: "Hold Mid Window/Catwalk; call early Mid-to-B splits for dl337 and never die blind." },
+          tmike: { util: "Smoke + HE + Flash", task: "Anchor Connector; trade Mid duels, punish Underpass, rotate A on execs." },
+          slyme: { util: "Smoke + Molly + Flash", task: "Anchor A Ticket/Default; throw early Ramp util and save retake kit/smoke." },
+          plactus: { util: "Smoke + Molly + Flash", task: "Play Jungle/Stairs crossfire with slyme; drop anti-exec molly and call rotates." }
         }
       },
       {
         id: "mirage-ct-aggro",
-        name: "Fast Mid + Underpass Crunch",
+        name: "Fast Mid + Connector Crunch",
         category: "Aggression",
         triggerWord: "MID-NOW",
         callShorthand: "MID-CRUNCH",
-        goal: "Punish greedy T Mid defaults by breaking Window smoke and flashing Con + Short together.",
+        goal: "Punish greedy T Mid defaults by breaking Window smoke and flashing Connector + Catwalk together.",
         timeline: [
-          { time: "1:52", action: "plactus flashes Mid over Con; mystic HEs Window smoke if it lands." },
-          { time: "1:48", action: "dl337 swings Ramp info or stays A solo while tmike + plactus crunch Top Mid." },
-          { time: "1:38", action: "Grab 1 pick or clear Top Mid, then immediately fall back to 2-1-2." }
+          { time: "1:52", action: "plactus flashes Top Mid from Stairs/Con; mystic HEs Window smoke if it lands." },
+          { time: "1:48", action: "tmike swings Connector onto Mid Boxes while mystic holds Window/Cat crossfire." },
+          { time: "1:38", action: "Grab 1 pick or clear Top Mid, then immediately fall back to 3 A-Con / 1 Mid / 1 B." }
         ],
         ifThen: [
-          "IF 3+ Ts are spotted Top Mid -> throw return smoke and fall back without over-peeking.",
-          "IF Mid is completely empty -> tmike takes Underpass info while plactus checks Ramp."
+          "IF 3+ Ts are spotted Top Mid -> tmike throws return smoke and falls back to Stairs without over-peeking.",
+          "IF Mid is completely empty -> tmike takes Underpass info while slyme holds Ramp passive."
         ],
         assignments: {
-          plactus: { util: "2x Flash + Smoke", task: "Pop-flash Top Mid from Con, swing with tmike to clear Mid Boxes." },
-          tmike: { util: "HE + Flash", task: "Swing Short onto Mid Boxes off plactus flash; trade and retreat." },
-          mystic: { util: "AWP + HE", task: "HE Window smoke to clear vision and pick Top Mid riflers." },
-          dl337: { util: "Smoke + Molly", task: "Solo anchor A Ramp/Palace defensively during Mid fight; stay alive." },
-          slyme: { util: "Smoke + Molly", task: "Hold B passive from Bench/Market; do not push Apts solo." }
+          dl337: { util: "Smoke + Molly", task: "Hold B passive from Van/Bench; do not push Apps solo during Mid fight." },
+          mystic: { util: "AWP + HE", task: "HE Window smoke to clear vision and pick Top Mid riflers from Window/Cat." },
+          tmike: { util: "HE + Flash", task: "Swing Connector onto Mid Boxes off plactus flash; trade and retreat." },
+          slyme: { util: "Smoke + Molly", task: "Solo anchor A Ticket/Default defensively during Mid fight; stay alive." },
+          plactus: { util: "2x Flash + Smoke", task: "Pop-flash Top Mid over Con from Stairs, support tmike, and call reset." }
         }
       },
       {
@@ -259,20 +259,20 @@ window.STRATBOOK_DATA.mapsCore = [
         callShorthand: "A-RETAKE",
         goal: "Pinch A-site simultaneously from CT Spawn, Jungle, and Connector with Firebox/Tetris flushed.",
         timeline: [
-          { time: "0:32", action: "Group up: mystic + slyme CT Spawn, plactus + tmike Jungle/Con." },
+          { time: "0:32", action: "Group up: slyme + dl337 CT Spawn, plactus + tmike + mystic Jungle/Con." },
           { time: "0:25", action: "plactus mollies Default/Firebox; slyme flashes over Ticket for simultaneous swing." },
-          { time: "0:18", action: "dl337/tmike clear Tetris/Ramp while slyme smokes bomb and sticks defuse." }
+          { time: "0:18", action: "tmike + dl337 clear Tetris/Ramp while slyme smokes bomb and sticks defuse." }
         ],
         ifThen: [
-          "IF bomb is planted for Palace -> mystic holds Palace angle from CT while tmike swings Sandwich/Under.",
+          "IF bomb is planted for Palace -> mystic holds Palace angle from Jungle/CT while tmike swings Sandwich/Under.",
           "IF CT has no kit -> start retake 5 seconds earlier and smoke bomb immediately on clear."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Firebox/Default from Stairs/Jungle and call the 3-2-1 swing." },
-          tmike: { util: "Flash + Rifle", task: "Swing first from Jungle/Con to clear Tetris and Ramp crossfires." },
-          mystic: { util: "AWP", task: "Hold Palace/Ramp post-plant peeks from CT Spawn/Ticket." },
-          dl337: { util: "Rifle", task: "First contact from CT/Ticket or alive anchor baiting for tmike trade." },
-          slyme: { util: "Smoke + Kit", task: "Pop-flash over Ticket, smoke bomb, and tap/stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Molly Firebox/Default from Jungle/Stairs and call the 3-2-1 swing." },
+          tmike: { util: "Flash + Rifle", task: "Swing first from Connector/Jungle to clear Tetris and Ramp crossfires." },
+          mystic: { util: "AWP", task: "Hold Palace/Ramp post-plant peeks from Jungle or CT Spawn." },
+          dl337: { util: "Rifle", task: "Fast-rotate from B to CT Spawn; swing Ticket first to draw crosshairs." },
+          slyme: { util: "Smoke + Kit", task: "Stay alive CT/Ticket, pop-flash over Ticket, smoke bomb, and stick defuse." }
         }
       },
       {
@@ -281,21 +281,21 @@ window.STRATBOOK_DATA.mapsCore = [
         category: "Retake",
         triggerWord: "RETAKE-B",
         callShorthand: "B-RETAKE",
-        goal: "Clear Bench and Apts simultaneously from Catwalk and Market Door/Window.",
+        goal: "Clear Bench and Apps simultaneously from Catwalk and Market Door/Window.",
         timeline: [
-          { time: "0:32", action: "tmike + plactus stage Catwalk; mystic + dl337 + slyme stage Market." },
+          { time: "0:32", action: "tmike + plactus stage Catwalk; mystic + slyme + dl337 stage Market." },
           { time: "0:25", action: "plactus mollies Bench from Cat; mystic breaks Market Window smoke or holds Door." },
-          { time: "0:18", action: "Simultaneous swing from Cat Arches + Market Door; smoke bomb and defuse." }
+          { time: "0:18", action: "Simultaneous swing from Cat Arches + Market Door; slyme smokes bomb and defuses." }
         ],
         ifThen: [
           "IF T holds Catwalk hard -> fake Cat util and flood 4-man through Market Window + Door on double flash.",
-          "IF bomb is planted for Apts -> tmike clears Apts balcony from Cat before slyme sticks defuse."
+          "IF bomb is planted for Apps -> tmike clears Apps balcony from Cat before slyme sticks defuse."
         ],
         assignments: {
           plactus: { util: "Molly + Flash", task: "Molly Bench from Catwalk and throw deep site flash on 'RETAKE-B'." },
-          tmike: { util: "Rifle + Flash", task: "Swing Cat Arches to clear Apts Balcony and Forehead." },
+          tmike: { util: "Rifle + Flash", task: "Swing Cat Arches to clear Apps Balcony and Forehead." },
           mystic: { util: "AWP", task: "Hold Market Door/Window angle onto Van and Back-site." },
-          dl337: { util: "Rifle + HE", task: "First through Market Door/Window to clear Pillar and draw crosshairs." },
+          dl337: { util: "Rifle + HE", task: "Alive B anchor baiting from Market/Door, or first through Market Door." },
           slyme: { util: "Smoke + Kit", task: "Throw bomb smoke from Market/Site and stick defuse under cover." }
         }
       }
@@ -355,7 +355,7 @@ window.STRATBOOK_DATA.mapsCore = [
         name: "Deep B Apts Anti-Rush Molly",
         side: "CT",
         type: "Molly",
-        player: "slyme",
+        player: "dl337",
         throwType: "Running left-click",
         from: "B Van / Bench",
         usedIn: "CT Default",
@@ -382,43 +382,43 @@ window.STRATBOOK_DATA.mapsCore = [
     name: "Inferno",
     shortcut: "2",
     priority: "Core Week 1",
-    metaNote2026: "Banana control dictates the entire economy of Inferno. Win early Banana util trades with dl337 + slyme on CT and dl337 + tmike on T, then abuse late-round smoke fades.",
+    metaNote2026: "March 2026 overhaul sealed off the old A-site back corner, EXTENDED Balcony, opened Church windows above Coffins, and patched the Church-to-Dark molly exploit. Banana control still dictates Inferno economy, while A-site holds now revolve around Pit and Extended Balcony.",
     csnadesUrl: "https://csnades.gg/inferno",
     cs2appUrl: "https://www.cs2.app/nade-directory?map=Inferno",
     instantGuideUrl: "https://csnades.gg/guides/inferno-ct-instant-bottom-mid-smokes",
     workshopPrefire: "setpos.gg Inferno Prefire + Yprac Inferno",
     positions: {
-      ctDefaultName: "2B - 3A (Arch AWP Flex)",
+      ctDefaultName: "3 A / 2 B (Arch AWP Flex)",
       ct: {
-        plactus: {
-          spot: "Short / Porch",
-          role: "A-Mid Rotator (IGL)",
-          job: "Hold Brackets/Mid cross, call Banana vs A-Short rotates, support Pit with flashes.",
-          fallback: "Drop to Site/Graveyard or Moto to crossfire with tmike."
-        },
-        tmike: {
-          spot: "Pit / Apts",
-          role: "A Star Rifler",
-          job: "Own Apts/Balcony and Pit multi-kill angles; stay alive to anchor late A hits.",
-          fallback: "Play Mini-Pit or Graveyard to stall bomb plant."
-        },
-        mystic: {
-          spot: "Arch / Long AWP",
-          role: "Dynamic Mid/B AWP",
-          job: "Hold Top Mid/Boiler early; rotate fast to B CT/Coffins if Banana is lost.",
-          fallback: "Fall to Library for A retake or CT Spawn for B support."
-        },
         dl337: {
-          spot: "Banana Aggro (Car / Halfwall)",
-          role: "B Info / First Contact",
+          spot: "B / Banana Aggro (Car / Halfwall)",
+          role: "Early Banana Control & Utility",
           job: "Contest Banana early with HE/molly + flash, take first contact, trade with slyme.",
           fallback: "Fall to Sandbags or First Oranges once early util is spent."
         },
         slyme: {
-          spot: "B Anchor (Coffins / Newbox)",
-          role: "Small-Site Anchor",
+          spot: "B Site Anchor (Coffins / Newbox)",
+          role: "B Stall Anchor",
           job: "Flash dl337 in Banana, then anchor deep B and stall 12-15s with smoke/molly.",
           fallback: "Play Newbox/Dark to guarantee 1-2 kills or survive in CT for retake."
+        },
+        mystic: {
+          spot: "Mid / Arch AWP",
+          role: "Arch / Long AWPer & B Rotator",
+          job: "Hold Top Mid/Boiler early; rotate fast to B CT/Coffins if Banana is lost.",
+          fallback: "Fall to Library for A retake or CT Spawn for B support."
+        },
+        plactus: {
+          spot: "A Lane / Short (IGL)",
+          role: "Short / Porch Caller",
+          job: "Hold Brackets/Mid cross, call Banana vs A-Short rotates, support Pit with flashes.",
+          fallback: "Drop to Site/Pit or Moto to crossfire with tmike."
+        },
+        tmike: {
+          spot: "Apts / Pit (Extended Balcony)",
+          role: "A Star Rifler (Pit + Extended Balcony)",
+          job: "Own Apts/Extended Balcony and Pit multi-kill angles; stay alive to anchor late A hits.",
+          fallback: "Play Mini-Pit or Extended Balcony/Site to stall bomb plant."
         }
       },
       tDefaultName: "Banana Control + 2nd Mid Default",
@@ -450,11 +450,11 @@ window.STRATBOOK_DATA.mapsCore = [
         }
       },
       ctPins: [
-        { player: "slyme", x: 38, y: 18, label: "B Coffins/Site" },
-        { player: "dl337", x: 42, y: 36, label: "Banana Car" },
-        { player: "mystic", x: 64, y: 36, label: "Arch AWP" },
-        { player: "plactus", x: 70, y: 54, label: "Short / Porch" },
-        { player: "tmike", x: 84, y: 66, label: "Pit / Apts" }
+        { player: "slyme", x: 53, y: 18, label: "B Coffins / Newbox" },
+        { player: "dl337", x: 47, y: 42, label: "Banana (Car/Halfwall)" },
+        { player: "mystic", x: 74, y: 42, label: "Mid / Arch AWP" },
+        { player: "plactus", x: 70, y: 58, label: "A Lane / Short (IGL)" },
+        { player: "tmike", x: 87, y: 73, label: "Apts / Pit (Balcony)" }
       ],
       tPins: [
         { player: "dl337", x: 36, y: 54, label: "Banana Entry" },
@@ -484,7 +484,7 @@ window.STRATBOOK_DATA.mapsCore = [
           { time: "1:55", action: "4-man sprints Mid -> Brackets; slyme sprints 2nd Mid -> Apts." },
           { time: "1:42", action: "plactus smokes Long/Arch cross and throws 2 pop-flashes over Boiler." },
           { time: "1:38", action: "dl337 + tmike sprint up Short to clear Porch/Site; slyme swings Balcony onto Pit." },
-          { time: "1:30", action: "Plant safe for Short/Graveyard; mystic holds Long flank." }
+          { time: "1:30", action: "Plant safe for Short/Pit; mystic holds Long flank." }
         ],
         ifThen: [
           "IF CT stacks 3 on Short -> plactus calls instant drop through Boiler to 2nd Mid -> Banana -> B.",
@@ -492,7 +492,7 @@ window.STRATBOOK_DATA.mapsCore = [
         ],
         assignments: {
           dl337: { util: "Armor + Glock", task: "First up Short; sprint past Porch onto Site to break crosshairs." },
-          tmike: { util: "Armor + Glock", task: "Second up Short; trade Porch/Graveyard and clear Pit." },
+          tmike: { util: "Armor + Glock", task: "Second up Short; trade Porch/Site and clear Pit/Extended Balcony." },
           plactus: { util: "Smoke + 2x Flash", task: "Smoke Arch/Long cross, throw Boiler pop-flashes, call plant spot." },
           mystic: { util: "Armor + P250/Glock", task: "Third up Short; clear Moto/Library and hold Long retake." },
           slyme: { util: "Armor + Bomb", task: "Fast Apts lurk; swing Balcony on 'BOILER-GO' to kill Pit player." }
@@ -542,7 +542,7 @@ window.STRATBOOK_DATA.mapsCore = [
           "IF Arch AWPer kills dl337 -> tmike trades Arch immediately and plactus calls Arch-to-B wrap."
         ],
         assignments: {
-          dl337: { util: "Flash + HE", task: "First up Short/Porch; clear Graveyard and push into Site." },
+          dl337: { util: "Flash + HE", task: "First up Short/Porch; clear Extended Balcony/Pit and push into Site." },
           tmike: { util: "Molly + Flash", task: "2nd-in behind dl337; trade Porch/Site and flush Pit/Mini-Pit." },
           plactus: { util: "Smoke + 2x Flash + Bomb", task: "Smoke Moto, throw Short pop-flashes, carry bomb for Default plant." },
           mystic: { util: "AWP + Smoke", task: "Hold Arch/Library crossfire with AWP; lock Moto post-plant." },
@@ -579,26 +579,26 @@ window.STRATBOOK_DATA.mapsCore = [
     ctSetups: [
       {
         id: "inferno-ct-default",
-        name: "Standard 2B - 3A Default",
+        name: "Standard 3 A / 2 B Default",
         category: "Default",
-        triggerWord: "HOLD-23",
+        triggerWord: "HOLD-32",
         callShorthand: "DEFAULT",
-        goal: "Burn T Banana utility early, keep Pit untouchable, and pivot Arch AWP to whichever side gets hit.",
+        goal: "Burn T Banana utility early, own Pit + Extended Balcony, and pivot Arch AWP to whichever side gets hit.",
         timeline: [
-          { time: "1:53", action: "dl337 + slyme throw Car molly + HE; plactus checks Mid from Short." },
+          { time: "1:53", action: "dl337 + slyme throw Car molly + HE; plactus checks Mid from A Lane/Short." },
           { time: "1:35", action: "dl337 falls to Sandbags/Site; slyme anchors Coffins/Newbox." },
-          { time: "1:15", action: "mystic holds Arch/Mid and rotates to CT/B if T commits 3+ Banana." }
+          { time: "1:15", action: "mystic holds Mid/Arch and rotates to CT/B if T commits 3+ Banana." }
         ],
         ifThen: [
           "IF T takes Banana fast with 4 -> slyme smokes B choke at 1:35 and mystic immediately rotates CT.",
           "IF T hits Apts/Short early -> dl337 fast-rotates through CT/Library while slyme holds B solo."
         ],
         assignments: {
-          plactus: { util: "Smoke + Molly + Flash", task: "Hold Short/Porch; molly Boiler/Short on exec and call rotates." },
-          tmike: { util: "Smoke + Molly + Flash", task: "Anchor Pit/Balcony; hold Apts push and play for 2+ kills on A hit." },
-          mystic: { util: "AWP + Flash", task: "Play Arch/Long AWP; flex fast to B CT if Banana pressure spikes." },
-          dl337: { util: "Molly + HE + Flash", task: "Early Banana contest with slyme; play Car/Sandbags first contact." },
-          slyme: { util: "Smoke + Molly + Flash", task: "Deep B Anchor; flash dl337 early, then stall B choke 12-15s." }
+          plactus: { util: "Smoke + Molly + Flash", task: "Hold A Lane/Short; molly Boiler/Short on exec and call rotates." },
+          tmike: { util: "Smoke + Molly + Flash", task: "Anchor Apts/Pit (Extended Balcony); hold Apts push and play for 2+ kills." },
+          mystic: { util: "AWP + Flash", task: "Play Mid/Arch AWP; flex fast to B CT if Banana pressure spikes." },
+          dl337: { util: "Molly + HE + Flash", task: "Early Banana contest with slyme; play Car/Halfwall first contact." },
+          slyme: { util: "Smoke + Molly + Flash", task: "Deep B Anchor (Coffins/Newbox); flash dl337 early, then stall B choke 12-15s." }
         }
       },
       {
@@ -634,7 +634,7 @@ window.STRATBOOK_DATA.mapsCore = [
         goal: "Clear Pit and Site simultaneously using Moto/Arch flashes and Library crossfire.",
         timeline: [
           { time: "0:32", action: "mystic + slyme stage Library/Moto; plactus + tmike + dl337 stage Arch/Long." },
-          { time: "0:24", action: "plactus mollies Pit/Graveyard; slyme flashes over Moto roof." },
+          { time: "0:24", action: "plactus mollies Pit/Extended Balcony; slyme flashes over Moto roof." },,
           { time: "0:18", action: "dl337 + tmike swing Moto/Site together; slyme smokes bomb and sticks." }
         ],
         ifThen: [
@@ -642,7 +642,7 @@ window.STRATBOOK_DATA.mapsCore = [
           "IF bomb is planted for Short -> mystic posts AWP on Short from Library while pack clears Site."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Graveyard/Pit from Arch and call the synchronized swing." },
+          plactus: { util: "Molly + Flash", task: "Molly Pit/Extended Balcony from Arch and call the synchronized swing." },
           tmike: { util: "Rifle + Flash", task: "Swing Moto/Long to trade dl337 and clear Short/Balcony." },
           mystic: { util: "AWP", task: "Hold Library/Arch angle onto Short and Boiler." },
           dl337: { util: "Rifle + HE", task: "First-in onto A Site from Moto to break crossfires." },
@@ -756,43 +756,43 @@ window.STRATBOOK_DATA.mapsCore = [
     name: "Ancient",
     shortcut: "3",
     priority: "Core Week 1",
-    metaNote2026: "Ancient is won in Mid and Cave. Master the T-Spawn Insta-Redroom smoke (slyme) and CT early Mid HE/molly denial so your team controls Cave and Donut rotations.",
+    metaNote2026: "2026 Long A Hall and Jaguar grenade-clip fixes cleaned up utility bounces. Tier 1 meta (Vitality/Spirit/MOUZ) runs 2-man Mid/Donut pressure with disciplined B Cave/Lane crossfires and a solo A Temple anchor.",
     csnadesUrl: "https://csnades.gg/ancient",
     cs2appUrl: "https://www.cs2.app/nade-directory?map=Ancient",
     instantGuideUrl: "https://csnades.gg/guides/ancient-instant-t-top-mid-smokes",
     workshopPrefire: "setpos.gg Ancient Prefire + Yprac Ancient",
     positions: {
-      ctDefaultName: "1A - 2Mid - 2B (Donut + Cave Rotators)",
+      ctDefaultName: "1 A / 2 Mid-Donut / 2 B",
       ct: {
-        plactus: {
-          spot: "Donut / Mid Rotator",
-          role: "Mid-A Rotator (IGL)",
-          job: "Throw early Elbow/Mid util, support A solo anchor or collapse Cave with tmike.",
-          fallback: "Fall to Temple or CT Spawn to set up A/B crossfires."
-        },
-        tmike: {
-          spot: "Cave / Cheetah",
-          role: "B-Mid Star Rotator",
-          job: "Control Cave/House, trade B Lane info, fast-rotate Mid when Elbow is quiet.",
-          fallback: "Drop to Site Pillar or Back-B to anchor with dl337."
-        },
-        mystic: {
-          spot: "Redroom / Mid AWP",
-          role: "Dynamic Mid/A AWP",
-          job: "Contest Mid off spawn or flex Donut/A Main to shut down T splits.",
-          fallback: "Reposition to CT Lane or Temple for retake angle."
+        slyme: {
+          spot: "A Site Anchor (Temple / Site)",
+          role: "Solo A Anchor (stalls 12-15s)",
+          job: "Solo A anchor; stall A Main 12-15s with smoke + molly + flash before taking a duel.",
+          fallback: "Stay alive in Temple/CT for multi-kill or 5v5 retake."
         },
         dl337: {
-          spot: "B Lane / Ramp Aggro",
-          role: "B Info / First Contact",
-          job: "Throw early B Ramp molly/HE, take info peek Door/Ramp, trade with tmike.",
-          fallback: "Play Pillar or Short-B for crossfire."
+          spot: "Donut (A / Mid Connector)",
+          role: "Donut Info & Trade Support",
+          job: "Hold Donut info, trade Mid/Redroom fights with tmike, and swing fast to help slyme on A.",
+          fallback: "Drop to A Site or CT Spawn to set up crossfire."
         },
-        slyme: {
-          spot: "A Anchor (Temple / Site)",
-          role: "Small-Site Anchor",
-          job: "Solo A anchor; stall A Main 12-15s with smoke + molly + flash before fighting.",
-          fallback: "Stay alive in Temple/CT for multi-kill or 5v5 retake."
+        tmike: {
+          spot: "Mid (Redroom / House)",
+          role: "Mid Star Rifler",
+          job: "Throw early Elbow/Mid HE, contest Redroom/House off spawn, and pinch Cave or A.",
+          fallback: "Fall to Donut or CT Lane to crossfire with dl337."
+        },
+        mystic: {
+          spot: "B Site AWP (Lane / Site)",
+          role: "B Anchor / Lane AWPer",
+          job: "Hold B Lane/Site crossfire with plactus; shut down Ramp and Cave splits with AWP.",
+          fallback: "Reposition to Long-B or CT Spawn for retake line."
+        },
+        plactus: {
+          spot: "B Site (Cave / Ramp IGL)",
+          role: "B Cave & Ramp Caller",
+          job: "Throw early B Ramp molly, control Cave/Ramp info, and call Mid/Donut rotations.",
+          fallback: "Fall to Pillar or Short-B to crossfire with mystic."
         }
       },
       tDefaultName: "Mid + Cave Control Default",
@@ -824,11 +824,11 @@ window.STRATBOOK_DATA.mapsCore = [
         }
       },
       ctPins: [
-        { player: "slyme", x: 24, y: 26, label: "A Anchor (Temple)" },
-        { player: "plactus", x: 42, y: 38, label: "Donut / Mid" },
-        { player: "mystic", x: 50, y: 30, label: "Redroom AWP" },
-        { player: "tmike", x: 66, y: 42, label: "Cave / Cheetah" },
-        { player: "dl337", x: 78, y: 44, label: "B Lane / Ramp" }
+        { player: "slyme", x: 25, y: 27, label: "A Anchor (Temple/Site)" },
+        { player: "dl337", x: 31, y: 45, label: "Donut (Info/Trade)" },
+        { player: "tmike", x: 48, y: 34, label: "Mid (Redroom/House)" },
+        { player: "plactus", x: 66, y: 49, label: "B Cave / Ramp (IGL)" },
+        { player: "mystic", x: 75, y: 40, label: "B Site AWP (Lane)" }
       ],
       tPins: [
         { player: "slyme", x: 26, y: 66, label: "A Main Lurk" },
@@ -951,50 +951,50 @@ window.STRATBOOK_DATA.mapsCore = [
     ctSetups: [
       {
         id: "ancient-ct-default",
-        name: "Standard 1A - 2Mid - 2B",
+        name: "Standard 1 A / 2 Mid-Donut / 2 B",
         category: "Default",
         triggerWord: "HOLD-122",
         callShorthand: "DEFAULT",
-        goal: "Punish T Mid/Elbow entry with early HE/molly, lock down Cave, and let slyme solo stall A.",
+        goal: "Run 2-man Mid/Donut pressure with tmike + dl337, lock B Cave/Lane with plactus + mystic, and let slyme solo stall A.",
         timeline: [
-          { time: "1:53", action: "mystic + plactus throw Mid HE/molly; dl337 mollies B Ramp." },
-          { time: "1:35", action: "tmike holds Cave/House; slyme anchors A Site/Temple with full util." },
-          { time: "1:15", action: "plactus calls Mid/Cave info and swings to reinforce whichever site gets hit." }
+          { time: "1:53", action: "tmike + dl337 throw Mid/Elbow HE + flash; plactus mollies B Ramp." },
+          { time: "1:35", action: "plactus holds Cave/Ramp with mystic AWP on Lane; slyme anchors A Temple with full util." },
+          { time: "1:15", action: "plactus calls B/Cave info while tmike + dl337 flex fast to whichever site gets hit." }
         ],
         ifThen: [
-          "IF T takes Mid fast -> mystic falls Donut/CT, plactus holds Donut/A crossfire, tmike locks Cave.",
-          "IF T hits A Main early -> slyme smokes A Main + mollies Site; plactus + mystic fast-rotate Temple/Donut."
+          "IF T takes Mid fast -> tmike falls Redroom/CT, dl337 holds Donut/A crossfire, plactus locks Cave.",
+          "IF T hits A Main early -> slyme smokes A Main + mollies Site; dl337 + tmike fast-rotate Donut/Temple."
         ],
         assignments: {
-          plactus: { util: "Smoke + Molly + Flash", task: "Early Mid/Elbow util, play Donut rotator to help A or Mid." },
-          tmike: { util: "Smoke + HE + Flash", task: "Own Cave/House; trade dl337 on B Lane or pinch Mid." },
-          mystic: { util: "AWP + HE", task: "Throw Mid HE or take Redroom pick, then flex Donut/CT AWP." },
-          dl337: { util: "Molly + HE + Flash", task: "Early B Ramp molly/info, play Pillar/Lane first contact." },
-          slyme: { util: "Smoke + Molly + Flash", task: "Solo A Anchor; stall A Main 12-15s with smoke/molly, stay alive in Temple." }
+          slyme: { util: "Smoke + Molly + Flash", task: "Solo A Anchor; stall A Main 12-15s with smoke/molly, stay alive in Temple." },
+          dl337: { util: "Smoke + Flash + HE", task: "Hold Donut (A/Mid); trade tmike in Mid and reinforce slyme on A execs." },
+          tmike: { util: "HE + Smoke + Flash", task: "Contest Mid (Redroom/House) off spawn; trade Elbow duels and flex A/B." },
+          mystic: { util: "AWP + Flash", task: "Anchor B Site/Lane with AWP; hold Ramp/Cave crossfire with plactus." },
+          plactus: { util: "Molly + Smoke + Flash", task: "Throw early B Ramp molly, control Cave/Ramp info, and call rotations." }
         }
       },
       {
         id: "ancient-ct-aggro",
-        name: "Fast Cave + Mid Pinch",
+        name: "Fast Mid + Cave Pinch",
         category: "Aggression",
         triggerWord: "PINCH-MID",
-        callShorthand: "CAVE-PINCH",
-        goal: "Catch T Mid pack off-guard by flashing Cave + Redroom simultaneously at 1:44.",
+        callShorthand: "MID-PINCH",
+        goal: "Catch T Mid pack off-guard by flashing Redroom/Donut and pinching from Cave simultaneously at 1:44.",
         timeline: [
-          { time: "1:50", action: "tmike sprints Cave -> House; plactus stages Donut/Redroom with flash." },
-          { time: "1:44", action: "plactus pops Mid flash; tmike swings House while mystic/plactus peek Redroom." },
+          { time: "1:50", action: "plactus creeps Cave -> House; dl337 stages Donut with flash for tmike." },
+          { time: "1:44", action: "dl337 pops Mid flash; tmike swings Redroom while plactus pinches out House." },
           { time: "1:36", action: "Take 1-2 picks, throw return smoke in Mid, and reset to 1-2-2." }
         ],
         ifThen: [
-          "IF T rushes B Ramp during pinch -> dl337 stalls with molly/smoke and tmike immediately sprints back Cave.",
-          "IF Mid is empty -> tmike clears Water/Yard info and calls 3-stack on A or B."
+          "IF T rushes B Ramp during pinch -> mystic holds Lane/Pillar with AWP while plactus sprints back Cave.",
+          "IF Mid is empty -> tmike clears Water/Yard info and plactus calls 3-stack on A or B."
         ],
         assignments: {
-          plactus: { util: "2x Flash + Smoke", task: "Pop-flash Mid from Redroom/Donut, swing with mystic to pinch." },
-          tmike: { util: "HE + Flash", task: "Swing out House into Mid on plactus flash; trade and fall back Cave." },
-          mystic: { util: "AWP + Smoke", task: "Hold Redroom/Mid crossfire on pinch, then reposition Donut." },
-          dl337: { util: "Smoke + Molly", task: "Anchor B Ramp solo passively for 15s while tmike pinches Mid." },
-          slyme: { util: "Smoke + Molly", task: "Hold A passive from Temple; stay alive." }
+          slyme: { util: "Smoke + Molly", task: "Hold A passive from Temple; stay alive during Mid pinch." },
+          dl337: { util: "2x Flash + Smoke", task: "Pop-flash Mid from Donut, trade tmike, and hold Donut crossfire." },
+          tmike: { util: "HE + Flash", task: "Swing Redroom into Mid on dl337 flash; take first duel and reset." },
+          mystic: { util: "AWP + Smoke", task: "Anchor B Lane/Site solo for 15s while plactus pinches House." },
+          plactus: { util: "Molly + Flash", task: "Pinch out Cave/House on dl337 flash, then immediately reset B Cave." }
         }
       },
       {
@@ -1005,20 +1005,20 @@ window.STRATBOOK_DATA.mapsCore = [
         callShorthand: "A-RETAKE",
         goal: "Flush Default/Platform and swing CT, Temple, and Donut simultaneously.",
         timeline: [
-          { time: "0:32", action: "plactus + tmike stage Donut; mystic + dl337 + slyme stage CT/Temple." },
-          { time: "0:24", action: "plactus mollies Default/Triple; slyme flashes over Temple." },
+          { time: "0:32", action: "dl337 + tmike stage Donut; mystic + plactus + slyme stage CT/Temple." },
+          { time: "0:24", action: "plactus mollies Default/Triple from CT; slyme flashes over Temple." },
           { time: "0:18", action: "Simultaneous swing Donut + Temple + CT; slyme smokes bomb and defuses." }
         ],
         ifThen: [
           "IF T holds Donut hard -> fake Donut util and 4-man swing CT/Temple on double flash.",
-          "IF bomb is planted for A Main -> mystic locks A Main from Temple while tmike clears Site."
+          "IF bomb is planted for A Main -> mystic locks A Main from Temple while tmike + dl337 clear Site."
         ],
         assignments: {
-          plactus: { util: "Molly + Flash", task: "Molly Default from Donut and call the 3-2-1 retake swing." },
-          tmike: { util: "Rifle + Flash", task: "Swing Donut first to clear Site and A Main crossfires." },
+          slyme: { util: "Smoke + Kit", task: "Stay alive Temple/CT, pop-flash Temple, smoke bomb, and stick defuse." },
+          dl337: { util: "Rifle + Flash", task: "First out Donut to clear Site/Triple and draw A Main crosshairs." },
+          tmike: { util: "Rifle + Flash", task: "Swing Donut 2nd behind dl337 to trade Site and clear Platform." },
           mystic: { util: "AWP", task: "Hold A Main/Platform post-plant angles from CT/Temple." },
-          dl337: { util: "Rifle", task: "First-in from Temple/CT to break crosshairs for tmike." },
-          slyme: { util: "Smoke + Kit", task: "Pop-flash Temple, smoke bomb, and stick defuse." }
+          plactus: { util: "Molly + Flash", task: "Molly Default from CT/Temple and call the 3-2-1 retake swing." }
         }
       },
       {
@@ -1029,8 +1029,8 @@ window.STRATBOOK_DATA.mapsCore = [
         callShorthand: "B-RETAKE",
         goal: "Pinch B Site from Cave and CT Lanes while flushing Pillar/Dark.",
         timeline: [
-          { time: "0:32", action: "tmike + plactus take Cave; mystic + dl337 + slyme group Long/Short CT." },
-          { time: "0:24", action: "plactus flashes out Cave; dl337 mollies Pillar/Ramp." },
+          { time: "0:32", action: "tmike + dl337 take Cave; mystic + plactus + slyme group Long/Short CT." },
+          { time: "0:24", action: "plactus mollies Pillar/Ramp from Short; dl337 flashes out Cave." },
           { time: "0:18", action: "Cave + Short + Long swing together; slyme smokes bomb and sticks." }
         ],
         ifThen: [
@@ -1038,11 +1038,11 @@ window.STRATBOOK_DATA.mapsCore = [
           "IF bomb is planted for Ramp -> tmike clears Ramp from Cave before slyme sticks."
         ],
         assignments: {
-          plactus: { util: "Flash + Smoke", task: "Flash Cave exit and call synchronized B retake timing." },
-          tmike: { util: "Rifle + Flash", task: "Swing Cave first to clear Site/Ramp and trade." },
+          slyme: { util: "Smoke + Kit", task: "Smoke bomb on entry and stick defuse with kit." },
+          dl337: { util: "Flash + Rifle", task: "Flash Cave exit, swing Cave 1st to break crosshairs." },
+          tmike: { util: "Rifle + Flash", task: "Swing Cave 2nd behind dl337 to clear Site/Ramp and trade." },
           mystic: { util: "AWP", task: "Hold Long-B lane onto Pillar and Ramp peekers." },
-          dl337: { util: "Molly + Rifle", task: "Molly Pillar/Back-site and swing Short lane first." },
-          slyme: { util: "Smoke + Kit", task: "Smoke bomb on entry and stick defuse with kit." }
+          plactus: { util: "Molly + Smoke", task: "Molly Pillar/Back-site, swing Short lane, and call retake timing." }
         }
       }
     ],
@@ -1101,7 +1101,7 @@ window.STRATBOOK_DATA.mapsCore = [
         name: "CT Anti-Rush Mid/Elbow HE",
         side: "CT",
         type: "HE",
-        player: "mystic",
+        player: "tmike",
         throwType: "Running left-click",
         from: "Mid / Redroom",
         usedIn: "CT Default",
@@ -1111,11 +1111,11 @@ window.STRATBOOK_DATA.mapsCore = [
         name: "CT B-Ramp Anti-Rush Molly",
         side: "CT",
         type: "Molly",
-        player: "dl337",
+        player: "plactus",
         throwType: "Running left-click",
-        from: "B Site / Lane",
+        from: "B Site / Cave",
         usedIn: "CT Default",
-        tip: "Stops fast B-Swarm cold and buys time for Cave rotator."
+        tip: "Stops fast B-Swarm cold and protects mystic's B Lane AWP."
       }
     ]
   },
@@ -1128,41 +1128,41 @@ window.STRATBOOK_DATA.mapsCore = [
     name: "Dust II",
     shortcut: "4",
     priority: "Expand Week 3",
-    metaNote2026: "Dust II rewards crisp Long Doors utility duels and fast Mid-to-B splits. Use spawn-dependent Long aggression with dl337 + tmike, and let mystic dominate Mid/A AWP lanes.",
+    metaNote2026: "Mid-2026 uncovered Mid Xbox (enabling faster solo T Cat jumps without a boost) and fixed Tunnels pixel-gaps. 2026 pro meta relies on fast Long utility battles, respecting early Cat timings, and A-fake to B splits.",
     csnadesUrl: "https://csnades.gg/dust2",
     cs2appUrl: "https://www.cs2.app/nade-directory?map=Dust2",
     instantGuideUrl: "https://csnades.gg/guides/dust2",
     workshopPrefire: "setpos.gg Dust2 Prefire + Yprac Dust2",
     positions: {
-      ctDefaultName: "2 Long - 1 Short - 1 Mid AWP - 1 B",
+      ctDefaultName: "2 Long / 1 Cat / 1 Mid / 1 B",
       ct: {
-        plactus: {
-          spot: "Short / Catwalk",
-          role: "A-Mid Rotator (IGL)",
-          job: "Hold Catwalk/Mid info, flash Long or fast-rotate B on Mid-to-B calls.",
-          fallback: "Drop to A Site/Goose or CT Spawn to crossfire with mystic."
-        },
-        tmike: {
-          spot: "Long Corner / Car",
-          role: "Long Star Rifler",
-          job: "Flash dl337 at Long Doors, trade Long fights, or anchor A Ramp/Car.",
-          fallback: "Fall to A Site/Elevator to hold Long + Cat crossfire."
-        },
-        mystic: {
-          spot: "Mid Doors / CT AWP",
-          role: "Dynamic Mid/B AWP",
-          job: "Spot Mid cross/Xbox, punish Mid-to-B splits, or flex to A Ramp/Long.",
-          fallback: "Fall to B Window or CT A-Ramp depending on T pack."
-        },
         dl337: {
-          spot: "Long Aggro / Pit",
-          role: "Long Info / First Contact",
+          spot: "A Long (Pit / Aggro)",
+          role: "Long First Contact",
           job: "Take early Long Doors fight off tmike flash; hold Pit/Corner first contact.",
           fallback: "Play Blue/Car for trade with tmike."
         },
+        tmike: {
+          spot: "A Long (Corner / Car)",
+          role: "Long Star Rifler / Trade",
+          job: "Flash dl337 at Long Doors, trade Long fights, or anchor A Ramp/Car.",
+          fallback: "Fall to A Site/Elevator to hold Long + Cat crossfire."
+        },
+        plactus: {
+          spot: "Cat / Short (IGL)",
+          role: "A-Mid Rotator",
+          job: "Hold Catwalk/Mid info (respect faster 2026 solo Xbox jump timings!), flash Long, or rotate B.",
+          fallback: "Drop to A Site/Goose or CT Spawn to crossfire with mystic."
+        },
+        mystic: {
+          spot: "Mid Doors / CT AWP",
+          role: "Dynamic Mid/B AWPer",
+          job: "Spot Mid cross/Xbox, punish Mid-to-B splits, or flex to A Ramp/Long.",
+          fallback: "Fall to B Window or CT A-Ramp depending on T pack."
+        },
         slyme: {
-          spot: "B Anchor (Site / Window)",
-          role: "Small-Site Anchor",
+          spot: "B Site Anchor (Site / Window)",
+          role: "Solo B Anchor",
           job: "Solo B anchor; stall Upper Tuns 12-15s with molly + smoke + HE.",
           fallback: "Play Back-plat/Car for 2+ kills or stay alive Window/Doors for retake."
         }
@@ -1196,11 +1196,11 @@ window.STRATBOOK_DATA.mapsCore = [
         }
       },
       ctPins: [
-        { player: "slyme", x: 18, y: 20, label: "B Anchor (Site)" },
-        { player: "mystic", x: 44, y: 26, label: "Mid / CT AWP" },
-        { player: "plactus", x: 64, y: 34, label: "Short / Cat" },
-        { player: "tmike", x: 84, y: 34, label: "Long / Car" },
-        { player: "dl337", x: 82, y: 50, label: "Long Corner" }
+        { player: "slyme", x: 21, y: 15, label: "B Anchor (Site/Win)" },
+        { player: "mystic", x: 47, y: 28, label: "Mid Doors / CT AWP" },
+        { player: "plactus", x: 63, y: 32, label: "Cat / Short (IGL)" },
+        { player: "tmike", x: 86, y: 36, label: "A Long (Corner/Car)" },
+        { player: "dl337", x: 86, y: 54, label: "A Long (Pit/Aggro)" }
       ],
       tPins: [
         { player: "slyme", x: 24, y: 52, label: "Upper Tuns Lurk" },
@@ -1325,14 +1325,14 @@ window.STRATBOOK_DATA.mapsCore = [
     ctSetups: [
       {
         id: "dust2-ct-default",
-        name: "Standard 2L - 1S - 1Mid - 1B",
+        name: "Standard 2 Long / 1 Cat / 1 Mid / 1 B",
         category: "Default",
         triggerWord: "HOLD-STD",
         callShorthand: "DEFAULT",
-        goal: "Contest Long Doors early, spot Mid/Cat cleanly, and let slyme solo anchor B Tuns.",
+        goal: "Contest Long Doors early, respect faster 2026 solo Xbox Cat jumps, and let slyme solo anchor B.",
         timeline: [
           { time: "1:54", action: "tmike flashes Long Doors for dl337; mystic spots Mid cross from CT." },
-          { time: "1:35", action: "plactus holds Catwalk; slyme anchors B Site with full anti-rush util." },
+          { time: "1:35", action: "plactus holds Catwalk (respecting solo Xbox jumps); slyme anchors B Site with full util." },
           { time: "1:15", action: "If Long is quiet, tmike rotates A Site/Short while dl337 holds Pit." }
         ],
         ifThen: [
