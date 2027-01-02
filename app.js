@@ -6,6 +6,7 @@
   const PLAYERS = Array.isArray(RAW_DATA.players) ? RAW_DATA.players : [];
   const FACEIT_AUDIT = RAW_DATA.faceitAudit || {};
   const MATCH_TOOLS = RAW_DATA.matchTools || {};
+  const STRAT_ROUTES = RAW_DATA.stratRoutes || {};
   const RAW_MAPS = [
     ...(RAW_DATA.mapsCore || []),
     ...(RAW_DATA.mapsExpanded || [])
@@ -83,7 +84,9 @@
     maximize: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
     refresh: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
     alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-    map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`
+    map: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+    play: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+    pause: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
   };
 
   const CONFIG_FILES = [
@@ -402,6 +405,8 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     showAudibles: false,
     showTimeline: false,
     showMobileRadar: false,
+    radarPhase: 0,
+    radarPlaying: false,
     masteredNades: loadMastered(),
     nadeSideFilter: "ALL",
     nadeTypeFilter: "ALL",
@@ -446,6 +451,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   };
 
   let toastTimer = null;
+  let radarPlayTimer = null;
 
   // Helpers
   function esc(value) {
@@ -631,6 +637,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   }
 
   function lockPortal() {
+    stopRadarPlayback(false);
     state.isUnlocked = false;
     removeStore(STORAGE_KEYS.unlocked);
     syncGate();
@@ -666,6 +673,9 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   function setWorkspace(ws) {
     if (!VALID_WORKSPACES.has(ws)) return;
     const changed = state.workspace !== ws;
+    if (ws !== "match") {
+      stopRadarPlayback(false);
+    }
     state.workspace = ws;
     if (ws !== "match" && state.focusMode) {
       state.focusMode = false;
@@ -680,6 +690,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
 
   function setMap(mapId) {
     if (!ALL_MAPS.some((m) => m.id === mapId)) return;
+    resetRadarState();
     state.mapId = mapId;
     state.stratIdx = 0;
     state.showAllTeammates = false;
@@ -690,6 +701,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
   }
 
   function setSide(side) {
+    resetRadarState();
     state.side = side === "ct" ? "ct" : "t";
     state.stratIdx = 0;
     state.showAllTeammates = false;
@@ -703,6 +715,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
     const map = getActiveMap();
     const list = state.side === "ct" ? (map.ctSetups || []) : (map.tStrats || []);
     if (idx >= 0 && idx < list.length) {
+      resetRadarState();
       state.stratIdx = idx;
       state.showAllTeammates = false;
       state.showAudibles = false;
@@ -830,6 +843,223 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         ${ICONS.external}
       </a>
     `;
+  }
+
+  // =========================================================================
+  // Dynamic Per-Strat Radar Routes & Phase Playback
+  // =========================================================================
+  function getActiveStratContext() {
+    const map = getActiveMap();
+    const isCt = state.side === "ct";
+    const strats = isCt ? (map.ctSetups || []) : (map.tStrats || []);
+    const activeIdx = Math.min(state.stratIdx, Math.max(0, strats.length - 1));
+    const strat = strats[activeIdx] || strats[0] || null;
+    return { map, isCt, strats, activeIdx, strat };
+  }
+
+  function getStratPhases(strat) {
+    if (!strat || !strat.id) return null;
+    const routesMap = (window.STRATBOOK_DATA && window.STRATBOOK_DATA.stratRoutes) || STRAT_ROUTES;
+    const route = routesMap && routesMap[strat.id];
+    if (!route || !Array.isArray(route.phases) || route.phases.length === 0) {
+      return null;
+    }
+    return route.phases;
+  }
+
+  function buildRadarArrowsSvg(phases, phaseIdx, activePlayerId) {
+    if (!Array.isArray(phases) || phaseIdx <= 0 || phaseIdx >= phases.length) return "";
+    const prevPins = phases[phaseIdx - 1]?.pins || {};
+    const currPins = phases[phaseIdx]?.pins || {};
+    const hasSelectedPlayer = Boolean(activePlayerId && activePlayerId !== "all");
+
+    // Draw dimmed arrows first so the selected player's arrow sits cleanly on top
+    const orderedPlayers = hasSelectedPlayer
+      ? PLAYERS.filter((p) => p.id !== activePlayerId).concat(PLAYERS.filter((p) => p.id === activePlayerId))
+      : PLAYERS;
+
+    return orderedPlayers.map((p) => {
+      const from = prevPins[p.id];
+      const to = currPins[p.id];
+      if (!from || !to) return "";
+
+      const dx = Number(to.x) - Number(from.x);
+      const dy = Number(to.y) - Number(from.y);
+      const dist = Math.hypot(dx, dy);
+      if (dist < 3) return "";
+
+      const isFocus = hasSelectedPlayer && p.id === activePlayerId;
+      const strokeOpacity = hasSelectedPlayer ? (isFocus ? 0.95 : 0.18) : 0.82;
+      const strokeWidth = hasSelectedPlayer ? (isFocus ? 1.15 : 0.75) : 0.9;
+      const headLen = isFocus ? 2.8 : 2.3;
+      const headHalfW = isFocus ? 1.55 : 1.25;
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const px = -uy;
+      const py = ux;
+
+      const startTrim = Math.min(1.5, dist * 0.15);
+      const endTrim = Math.min(3.1, dist * 0.34);
+
+      const sx = Number(from.x) + ux * startTrim;
+      const sy = Number(from.y) + uy * startTrim;
+      const tx = Number(to.x) - ux * endTrim;
+      const ty = Number(to.y) - uy * endTrim;
+      const lx = tx - ux * (headLen * 0.72);
+      const ly = ty - uy * (headLen * 0.72);
+
+      const ax1 = tx;
+      const ay1 = ty;
+      const ax2 = tx - ux * headLen + px * headHalfW;
+      const ay2 = ty - uy * headLen + py * headHalfW;
+      const ax3 = tx - ux * headLen - px * headHalfW;
+      const ay3 = ty - uy * headLen - py * headHalfW;
+
+      const pts = `${ax1.toFixed(2)},${ay1.toFixed(2)} ${ax2.toFixed(2)},${ay2.toFixed(2)} ${ax3.toFixed(2)},${ay3.toFixed(2)}`;
+
+      return `
+        <g data-arrow-player="${esc(p.id)}">
+          <line
+            class="radar-route-line"
+            x1="${sx.toFixed(2)}"
+            y1="${sy.toFixed(2)}"
+            x2="${lx.toFixed(2)}"
+            y2="${ly.toFixed(2)}"
+            stroke="${esc(p.color)}"
+            stroke-width="${strokeWidth}"
+            stroke-opacity="${strokeOpacity}"
+            stroke-dasharray="2.4 1.8"
+            stroke-linecap="round"
+          />
+          <polygon
+            points="${pts}"
+            fill="${esc(p.color)}"
+            fill-opacity="${strokeOpacity}"
+          />
+        </g>
+      `;
+    }).join("");
+  }
+
+  function stopRadarPlayback(syncDom) {
+    if (radarPlayTimer) {
+      window.clearInterval(radarPlayTimer);
+      radarPlayTimer = null;
+    }
+    state.radarPlaying = false;
+    if (syncDom) {
+      const playBtn = document.getElementById("radar-play-btn");
+      if (playBtn) {
+        playBtn.classList.remove("is-playing");
+        playBtn.setAttribute("aria-pressed", "false");
+        playBtn.setAttribute("aria-label", "Play phase animation");
+        playBtn.innerHTML = `${ICONS.play}<span>Play</span>`;
+      }
+    }
+  }
+
+  function resetRadarState() {
+    stopRadarPlayback(false);
+    state.radarPhase = 0;
+  }
+
+  function updateRadarPhaseDOM() {
+    const { strat } = getActiveStratContext();
+    const phases = getStratPhases(strat);
+    if (!phases) return;
+
+    const phaseIdx = Math.max(0, Math.min(state.radarPhase, phases.length - 1));
+    state.radarPhase = phaseIdx;
+    const activePhase = phases[phaseIdx];
+
+    const badgeEl = document.getElementById("radar-phase-badge");
+    if (badgeEl) {
+      badgeEl.textContent = activePhase.label || `Phase ${phaseIdx + 1}`;
+    }
+
+    const noteEl = document.getElementById("radar-phase-note");
+    if (noteEl) {
+      noteEl.textContent = activePhase.note || "";
+    }
+
+    const phaseBtns = document.querySelectorAll('.radar-phase-btn[data-action="select-radar-phase"]');
+    phaseBtns.forEach((btn) => {
+      const active = Number(btn.dataset.phaseIdx) === phaseIdx;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    const playBtn = document.getElementById("radar-play-btn");
+    if (playBtn) {
+      playBtn.classList.toggle("is-playing", state.radarPlaying);
+      playBtn.setAttribute("aria-pressed", String(state.radarPlaying));
+      playBtn.setAttribute("aria-label", state.radarPlaying ? "Pause phase playback" : "Play phase animation");
+      playBtn.innerHTML = `${state.radarPlaying ? ICONS.pause : ICONS.play}<span>${state.radarPlaying ? "Pause" : "Play"}</span>`;
+    }
+
+    const svgEl = document.getElementById("radar-routes-svg");
+    if (svgEl) {
+      svgEl.innerHTML = buildRadarArrowsSvg(phases, phaseIdx, state.playerId);
+    }
+
+    const pinsLayer = document.getElementById("radar-pins-layer");
+    if (pinsLayer) {
+      const pinEls = pinsLayer.querySelectorAll(".radar-pin[data-pin-player]");
+      pinEls.forEach((pinEl) => {
+        const pid = pinEl.dataset.pinPlayer;
+        const pin = activePhase.pins && activePhase.pins[pid];
+        if (pin) {
+          pinEl.style.left = `${pin.x}%`;
+          pinEl.style.top = `${pin.y}%`;
+          pinEl.style.visibility = "visible";
+          const tagText = pin.tag || getHandle(pid);
+          const tagEl = pinEl.querySelector(".pin-tag");
+          if (tagEl) tagEl.textContent = tagText;
+          pinEl.setAttribute("title", `${getHandle(pid)}: ${tagText}`);
+        } else {
+          pinEl.style.visibility = "hidden";
+        }
+      });
+    }
+  }
+
+  function selectRadarPhase(idx) {
+    const { strat } = getActiveStratContext();
+    const phases = getStratPhases(strat);
+    if (!phases || idx < 0 || idx >= phases.length) return;
+    stopRadarPlayback(false);
+    state.radarPhase = idx;
+    updateRadarPhaseDOM();
+  }
+
+  function toggleRadarPlay() {
+    if (state.radarPlaying) {
+      stopRadarPlayback(true);
+      return;
+    }
+    const { strat } = getActiveStratContext();
+    const phases = getStratPhases(strat);
+    if (!phases || phases.length < 2) return;
+
+    state.radarPlaying = true;
+    state.radarPhase = (state.radarPhase + 1) % phases.length;
+    updateRadarPhaseDOM();
+
+    radarPlayTimer = window.setInterval(() => {
+      if (state.workspace !== "match") {
+        stopRadarPlayback(false);
+        return;
+      }
+      const current = getActiveStratContext();
+      const currentPhases = getStratPhases(current.strat);
+      if (!currentPhases || currentPhases.length < 2) {
+        stopRadarPlayback(true);
+        return;
+      }
+      state.radarPhase = (state.radarPhase + 1) % currentPhases.length;
+      updateRadarPhaseDOM();
+    }, 2200);
   }
 
   // =========================================================================
@@ -1043,21 +1273,68 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       `;
     }
 
-    // Right Column: Real CS2 Radar Image + Player Pins
-    const pins = isCt ? (map.positions?.ctPins || []) : (map.positions?.tPins || []);
+    // Right Column: Dynamic Per-Strat CS2 Radar + Phase Scrubber
     const defaultSetupName = isCt ? (map.positions?.ctDefaultName || "CT Default") : (map.positions?.tDefaultName || "T Default");
-    const pinsHtml = pins.map((pin) => {
-      const p = getPlayerById(pin.player);
-      const color = p ? p.color : "#38bdf8";
-      const isHighlighted = activePlayer && activePlayer.id === pin.player;
-      const shortInit = p ? p.shortTag : pin.player.slice(0, 3).toUpperCase();
-      return `
-        <div class="radar-pin ${isHighlighted ? "is-highlighted" : ""}" style="left:${pin.x}%;top:${pin.y}%;color:${color}">
-          <span class="pin-dot" style="background:${color}">${esc(shortInit)}</span>
-          <span class="pin-tag">${esc(getHandle(pin.player))}</span>
+    const phases = getStratPhases(strat);
+    const hasRoutes = Boolean(phases);
+    const phaseIdx = hasRoutes ? Math.max(0, Math.min(state.radarPhase, phases.length - 1)) : 0;
+    const activePhase = hasRoutes ? phases[phaseIdx] : null;
+    const radarSubLabel = strat?.name || defaultSetupName;
+    const radarBadgeLabel = activePhase ? (activePhase.label || `Phase ${phaseIdx + 1}`) : (isCt ? "CT DEFAULT" : "T DEFAULT");
+
+    let pinsHtml = "";
+    if (hasRoutes && activePhase) {
+      pinsHtml = PLAYERS.map((p) => {
+        const pin = activePhase.pins && activePhase.pins[p.id];
+        if (!pin) return "";
+        const isHighlighted = activePlayer && activePlayer.id === p.id;
+        const isDimmed = activePlayer && activePlayer.id !== p.id;
+        const shortInit = p.shortTag || p.id.slice(0, 3).toUpperCase();
+        const tagText = pin.tag || getHandle(p.id);
+        return `
+          <div class="radar-pin ${isHighlighted ? "is-highlighted" : ""} ${isDimmed ? "is-dimmed" : ""}" data-pin-player="${esc(p.id)}" title="${esc(`${getHandle(p.id)}: ${tagText}`)}" style="left:${pin.x}%;top:${pin.y}%;color:${p.color}">
+            <span class="pin-dot" style="background:${p.color}">${esc(shortInit)}</span>
+            <span class="pin-tag">${esc(tagText)}</span>
+          </div>
+        `;
+      }).join("");
+    } else {
+      const staticPins = isCt ? (map.positions?.ctPins || []) : (map.positions?.tPins || []);
+      pinsHtml = staticPins.map((pin) => {
+        const p = getPlayerById(pin.player);
+        const color = p ? p.color : "#38bdf8";
+        const isHighlighted = activePlayer && activePlayer.id === pin.player;
+        const isDimmed = activePlayer && activePlayer.id !== pin.player;
+        const shortInit = p ? p.shortTag : pin.player.slice(0, 3).toUpperCase();
+        return `
+          <div class="radar-pin ${isHighlighted ? "is-highlighted" : ""} ${isDimmed ? "is-dimmed" : ""}" data-pin-player="${esc(pin.player)}" style="left:${pin.x}%;top:${pin.y}%;color:${color}">
+            <span class="pin-dot" style="background:${color}">${esc(shortInit)}</span>
+            <span class="pin-tag">${esc(getHandle(pin.player))}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const phaseScrubberHtml = hasRoutes ? `
+      <div class="radar-scrubber-wrap">
+        <div class="radar-scrubber">
+          <div class="radar-phase-pills" role="group" aria-label="Round phases">
+            ${phases.map((ph, idx) => `
+              <button type="button" class="radar-phase-btn ${isCt ? "is-ct" : ""} ${idx === phaseIdx ? "is-active" : ""}" data-action="select-radar-phase" data-phase-idx="${idx}" aria-pressed="${idx === phaseIdx}">
+                ${esc(ph.label || `Phase ${idx + 1}`)}
+              </button>
+            `).join("")}
+          </div>
+          <button type="button" id="radar-play-btn" class="radar-play-btn ${state.radarPlaying ? "is-playing" : ""}" data-action="toggle-radar-play" aria-pressed="${state.radarPlaying}" aria-label="${state.radarPlaying ? "Pause phase playback" : "Play phase animation"}">
+            ${state.radarPlaying ? ICONS.pause : ICONS.play}
+            <span>${state.radarPlaying ? "Pause" : "Play"}</span>
+          </button>
         </div>
-      `;
-    }).join("");
+        <p id="radar-phase-note" class="radar-phase-note">${esc(activePhase?.note || "")}</p>
+      </div>
+    ` : "";
+
+    const arrowsSvgHtml = hasRoutes ? buildRadarArrowsSvg(phases, phaseIdx, state.playerId) : "";
 
     const mapNotesHtml = map.metaNote2026 ? `
       <details class="map-notes-toggle">
@@ -1114,16 +1391,19 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
 
         <aside class="card radar-card ${state.showMobileRadar ? "is-mobile-open" : ""}">
           <div class="radar-top">
-            <div>
+            <div class="radar-top-meta">
               <h2 class="radar-title">${esc(map.name.toUpperCase())} RADAR</h2>
-              <span class="radar-sub">${esc(defaultSetupName)}</span>
+              <span class="radar-sub">${esc(radarSubLabel)}</span>
             </div>
-            <span class="badge ${isCt ? "badge-cyan" : "badge-amber"}">${isCt ? "CT PINS" : "T PINS"}</span>
+            <span id="radar-phase-badge" class="badge radar-phase-badge ${isCt ? "badge-cyan" : "badge-amber"}">${esc(radarBadgeLabel)}</span>
           </div>
+
+          ${phaseScrubberHtml}
 
           <div class="radar-frame">
             <img class="radar-img" src="assets/radars/${esc(map.id)}.png" alt="${esc(map.name)} official CS2 radar">
-            <div class="radar-pins-layer">${pinsHtml}</div>
+            <svg class="radar-routes-svg" id="radar-routes-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${arrowsSvgHtml}</svg>
+            <div class="radar-pins-layer" id="radar-pins-layer">${pinsHtml}</div>
           </div>
 
           <div class="radar-actions">
@@ -2114,7 +2394,16 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         break;
       case "toggle-mobile-radar":
         state.showMobileRadar = !state.showMobileRadar;
+        if (!state.showMobileRadar) {
+          stopRadarPlayback(false);
+        }
         renderAll();
+        break;
+      case "select-radar-phase":
+        selectRadarPhase(Number(target.dataset.phaseIdx));
+        break;
+      case "toggle-radar-play":
+        toggleRadarPlay();
         break;
       case "open-nade-drawer":
         openNadeDrawer(target.dataset.playerId, target.dataset.util);
@@ -2130,6 +2419,7 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
         }
         break;
       case "jump-map-match":
+        resetRadarState();
         state.mapId = target.dataset.mapId;
         state.stratIdx = 0;
         writeStore(STORAGE_KEYS.mapId, state.mapId);
