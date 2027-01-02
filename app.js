@@ -227,6 +227,114 @@ bind "o" "mp_restartgame 1"
 say "[BUCEES BANDITS] 5 CT BOTS READY! N=Fly | P=Place Bot | [=Toggle Shooting | ]=Crouch | O=Reset"`
     },
     {
+      id: "bots_live",
+      filename: "bots_live.cfg",
+      usage: "exec bots_live",
+      pathNote: "game/csgo/cfg/bots_live.cfg (10 live CT bots + \\ Backslash Camp-Freeze bind)",
+      content: `// ============================================================================
+// Bucees Bandits | 10 Max Live CT Bots (Auto-Defend A, Mid & B Every Round)
+// Path: ...\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\bots_live.cfg
+// Usage in console: exec bots_live
+// ============================================================================
+
+sv_cheats 1
+mp_autoteambalance 0
+mp_limitteams 30
+bot_quota_mode normal
+bot_join_team ct
+bot_kick
+
+// 10 Active Expert CT Bots
+bot_stop 0
+bot_dont_shoot 0
+bot_allow_rogues 0
+bot_crouch 0
+bot_difficulty 3
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+bot_add_ct
+
+// 1:55 round | 10s freeze time | $60,000
+mp_roundtime 1.92
+mp_roundtime_defuse 1.92
+mp_freezetime 10
+mp_buytime 9999
+mp_buy_anywhere 1
+mp_maxmoney 60000
+mp_startmoney 60000
+mp_ignore_round_win_conditions 0
+mp_respawn_on_death_ct 0
+mp_respawn_on_death_t 0
+sv_infinite_ammo 0
+sv_grenade_trajectory_prac_pipreview 1
+
+bind "o" "mp_restartgame 1"
+bind "\\" "toggle bot_stop 1 0"
+
+mp_restartgame 1
+say "[BUCEES BANDITS] 10 LIVE CT BOTS! Wait 10s for them to reach A/B, then press \\ to freeze them camping on site (they still shoot!). O=Reset."`
+    },
+    {
+      id: "bots_live_t",
+      filename: "bots_live_t.cfg",
+      usage: "exec bots_live_t",
+      pathNote: "game/csgo/cfg/bots_live_t.cfg (10 live T bots attacking your CT setup)",
+      content: `// ============================================================================
+// Bucees Bandits | 10 Max Live T Bots (Attack Your CT Setup Every Round)
+// Path: ...\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\bots_live_t.cfg
+// Usage in console: exec bots_live_t
+// ============================================================================
+
+sv_cheats 1
+mp_autoteambalance 0
+mp_limitteams 30
+bot_quota_mode normal
+bot_join_team t
+bot_kick
+
+// 10 Active Expert T Bots
+bot_stop 0
+bot_dont_shoot 0
+bot_crouch 0
+bot_difficulty 3
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+bot_add_t
+
+// 1:55 round | 10s freeze time | $60,000
+mp_roundtime 1.92
+mp_roundtime_defuse 1.92
+mp_freezetime 10
+mp_buytime 9999
+mp_buy_anywhere 1
+mp_maxmoney 60000
+mp_startmoney 60000
+mp_ignore_round_win_conditions 0
+mp_respawn_on_death_ct 0
+mp_respawn_on_death_t 0
+sv_infinite_ammo 0
+sv_grenade_trajectory_prac_pipreview 1
+
+bind "o" "mp_restartgame 1"
+
+mp_restartgame 1
+say "[BUCEES BANDITS] 10 LIVE T BOTS ACTIVE! Hold your CT positions! Press O to reset."`
+    },
+    {
       id: "esea_scrim",
       filename: "esea_scrim.cfg",
       usage: "exec esea_scrim",
@@ -2186,6 +2294,31 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
           <details class="card prep-accordion">
             <summary class="prep-accordion-summary">
               <div>
+                <span class="prep-accordion-title">7 Core Team Philosophies (Bucees Bandits Rules)</span>
+                <span class="prep-accordion-sub">The 7 habits that turn a 5-stack PUG into an ESEA League team</span>
+              </div>
+              <span class="prep-accordion-meta">
+                <span class="count-pill">${(regimen.corePhilosophies || []).length} Rules</span>
+                ${ICONS.chevron}
+              </span>
+            </summary>
+            <div class="prep-accordion-body">
+              <div class="grid-2">
+                ${(regimen.corePhilosophies || []).map((p) => `
+                  <article class="resource-card">
+                    <div>
+                      <h4 style="margin-bottom:6px;color:var(--amber)">${esc(p.num)}. ${esc(p.title)}</h4>
+                      <p>${esc(p.detail)}</p>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </details>
+
+          <details class="card prep-accordion">
+            <summary class="prep-accordion-summary">
+              <div>
                 <span class="prep-accordion-title">How Any Teammate Hosts Practice (Step-by-Step Guide)</span>
                 <span class="prep-accordion-sub">Zero dedicated server needed: built-in CS2 Practice + exec prac / bots / dryrun + 3v2 drills</span>
               </div>
@@ -2491,6 +2624,16 @@ echo "[BUCEES BANDITS] Player binds loaded! N=Noclip | L=Rethrow | K=Clear | V=L
       }
       case "copy-cfg-bots": {
         const cfg = CONFIG_FILES.find((c) => c.id === "bots");
+        if (cfg) copyToClipboard(cfg.content, cfg.filename);
+        break;
+      }
+      case "copy-cfg-bots-live": {
+        const cfg = CONFIG_FILES.find((c) => c.id === "bots_live");
+        if (cfg) copyToClipboard(cfg.content, cfg.filename);
+        break;
+      }
+      case "copy-cfg-bots-live-t": {
+        const cfg = CONFIG_FILES.find((c) => c.id === "bots_live_t");
         if (cfg) copyToClipboard(cfg.content, cfg.filename);
         break;
       }

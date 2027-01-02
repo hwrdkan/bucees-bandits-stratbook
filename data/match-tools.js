@@ -168,26 +168,26 @@ window.STRATBOOK_DATA.matchTools = {
       {
         id: "b2",
         time: "0:15 - 0:30 (15m)",
-        title: "Block 2: T-Side Executes vs. 5 Shooting CT Bots (exec bots)",
+        title: "Block 2: T-Side Executes vs. Live Camping CT Bots (exec bots_live)",
         steps: [
-          "Host types exec bots -> flies in noclip (N) and taps P 5 times to place CT bots in site angles -> taps [ to turn live shooting ON.",
-          "Everyone opens Match Mode with their own name selected (3-step YOUR PLAY card).",
-          "Run 3 clean reps of Pistol, Default (mystic7 opener + dl337/tmike Buddy trade), A Exec, and B Split against live shooting bots."
+          "Host types exec bots_live -> wait 10 seconds for the CT bots to spread onto A, Mid, and B -> tap \\ (Backslash) to freeze them camping on site while still shooting!",
+          "Everyone opens Match Mode with their own name selected (3-step YOUR PLAY card) and hits Play on the radar to see their route.",
+          "Run 3 clean reps of Pistol, Default, A Exec, and B Split. Tap O to reset round, tap \\ to unfreeze bots for 10s, then \\ to lock them camping again."
         ],
-        ctaLabel: "Copy bots.cfg",
-        ctaAction: "copy-cfg-bots"
+        ctaLabel: "Copy bots_live.cfg",
+        ctaAction: "copy-cfg-bots-live"
       },
       {
         id: "b3",
         time: "0:30 - 0:45 (15m)",
-        title: "Block 3: 3v2 Half-Map CT Holds & Retakes (exec dryrun)",
+        title: "Block 3: CT Holds (exec bots_live_t) & 3v2 Half-Map Retakes (exec dryrun)",
         steps: [
-          "Host types exec dryrun (real 1:55 clock + 4-nade limit). Split your 5 humans into 2 CTs vs. 3 Ts on ONE site!",
-          "CT Hold Drill: 2 CTs hold their real locked-in site spots (e.g., dl337 + slyme5 on B) while 3 Ts execute at them with real smokes/flashes, then swap to A.",
+          "CT Hold Warmup: Type exec bots_live_t (10 live T bots attacking your CT positions) to drill your locked-in CT crossfires and stall utility.",
+          "3v2 Half-Map Splits: Type exec dryrun -> put 2 CTs in their real site spots vs. 3 teammates executing at them with real smokes/flashes, then swap sites.",
           "Final 5 min: 2 Ts defend post-plant vs. 3 CTs drilling A/B Retakes (Kit call + Molotov -> Flash -> 3-man swing)."
         ],
-        ctaLabel: "Open Match Mode",
-        ctaAction: "jump-match-mode"
+        ctaLabel: "Copy bots_live_t.cfg",
+        ctaAction: "copy-cfg-bots-live-t"
       },
       {
         id: "b4",
@@ -204,29 +204,38 @@ window.STRATBOOK_DATA.matchTools = {
     ],
     hostGuide: [
       {
-        step: "1. Save the 3 Config Files Once (2 Min)",
-        detail: "Open 'Quick Practice Configs' below, copy prac.cfg, bots.cfg, and dryrun.cfg, and save them as plain text files inside: C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\ (Make sure Windows does NOT add .txt at the end!)."
+        step: "1. Save the Config Files Once (2 Min)",
+        detail: "Open 'Quick Practice Configs' below and save prac.cfg, bots_live.cfg, bots_live_t.cfg, and dryrun.cfg inside: C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\ (Make sure Windows does NOT add .txt at the end!)."
       },
       {
         step: "2. Launch Built-In Practice Competitive (10 Sec)",
         detail: "Invite all 4 teammates to your normal CS2 lobby -> Play -> Practice -> Competitive -> pick tonight's map -> GO. No dedicated server, no port forwarding, and 100% VAC-safe."
       },
       {
-        step: "3. Run Team Drills With 3 Console Commands",
-        detail: "Open console (~) and type: 'exec prac' for infinite nades/cam | 'exec bots' to spawn 5 CT bots for T-side executes | 'exec dryrun' for timed 1:55 executes and 3v2 Half-Map CT holds."
+        step: "3. Load ONE Config at a Time (Never All at Once!)",
+        detail: "Open console (~): 'exec prac' for infinite nades | 'exec bots_live' for 10 active CT bots defending sites | 'exec bots_live_t' for 10 active T bots attacking your CT setup | 'exec dryrun' for real 1:55 timed executes & 3v2 holds."
       },
       {
-        step: "4. Host Bot Hotkeys (After Typing exec bots)",
-        detail: "N = Fly (noclip) | P = Drop CT bot right at your crosshair (place 5 bots in 8 seconds) | [ = Toggle bots shooting back ON/OFF | ] = Toggle bot crouch | O = Reset round cleanly."
+        step: "4. Camp-Freeze Trick (Keep CT Bots From Rushing)",
+        detail: "After typing 'exec bots_live', wait ~10 seconds for CT bots to reach A, Mid, and B, then press \\ (Backslash) to freeze them camping on site while still shooting! Press \\ again next round so they run back out, or press O to reset round."
       },
       {
-        step: "5. Why 3v2 Half-Map Beats Bots for CT Defense",
-        detail: "Built-in CS2 bots cannot throw real smokes or flashes when attacking. Putting 2 CTs in their real site spots vs. 3 teammates executing at them gives you real human flashes, trades, and retake timing for $0."
+        step: "5. Manual Bot Placement & Practice Hotkeys",
+        detail: "In 'exec prac' / 'exec bots': N = Fly (noclip, tap N again to stop flying) | L = Rethrow last nade | K = Clear smokes/fire | P = Drop bot at crosshair | [ = Toggle shooting | ] = Toggle crouch | O = Reset round."
       },
       {
         step: "6. Free Public Executes & Retakes Servers (Zero Setup)",
         detail: "If nobody wants to host, open xplay.gg or cybershoke.net (free tier), pick a low-pop NA 'Executes' or 'Retakes' server, and have all 5 join together."
       }
+    ],
+    corePhilosophies: [
+      { num: "1", title: "Trade Everything (1.5s Buddy Rule)", detail: "Never take a dry 1v1 when a teammate is 5s away. When dl337 swings, tmike is glued within 1.5s to refrag immediately. Trading 1-for-1 on T side is always a win." },
+      { num: "2", title: "Utility Creates Easy Kills (No Dry Swings)", detail: "Never dry-peek a held angle with a flash or molly in your pocket. Force CTs to move, turn away, or give up space before swinging." },
+      { num: "3", title: "CT Anchors Stay Alive, Not Heroic", detail: "An anchor's #1 job (slyme5, dl337, Plactusss) is buying 12-15 seconds for rotators. Get 1 pick or throw delay utility, fall back alive, and retake together." },
+      { num: "4", title: "Never Rotate on Utility Alone", detail: "Do not leave your site because of one smoke or flash. Rotate only when bomb is spotted or 3+ players are confirmed with footsteps/utility." },
+      { num: "5", title: "Respect Your Role's Win Condition", detail: "Entry (dl337) = space & trades, not K/D. AWP (mystic7) = 1 pick and fall back. IGL (Plactusss) = stay alive past 1:15 to call pivots. Lurk (slyme5) = activate ONLY on pack contact." },
+      { num: "6", title: "Sync Economy (Buy & Save Together)", detail: "Never force alone when 4 teammates save. Respect MR12 floors ($3,900+ T / $4,500+ CT) and save rifles on unwinnable 2v4 retakes with zero utility." },
+      { num: "7", title: "Short Comms (Name -> Location -> Action)", detail: "Call what you see and need in 3-5 words ('2 Ramp, flashing Short in 2'), then stay quiet for footsteps. Save fixes for the 5-min post-game debrief." }
     ]
   }
 };
